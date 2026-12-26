@@ -19,6 +19,13 @@ WORDS = {
     "wear": ("Stan", "Condition"), "new": ("Nowa", "New"), "overgrown": ("Zarośnięta", "Overgrown"),
     "ruined": ("Ruina", "Ruined"),
     "loot": ("Łup", "Loot"), "cellar": ("Piwnica", "Cellar"),
+    "gadget": ("Mechanizm", "Gadget"), "gadget_no": ("Bez mechanizmu", "None"), "gadget_heal": ("Leczenie", "Healing"),
+    "gadget_speed": ("Szybkość", "Speed"), "gadget_jump": ("Wysoki skok", "High jump"), "gadget_night_eyes": ("Widzenie w ciemności", "Night vision"),
+    "gadget_gills": ("Oddychanie pod wodą", "Water breathing"), "gadget_unseen": ("Niewidzialność", "Invisibility"),
+    "gadget_float": ("Lewitacja", "Levitation"), "gadget_day_night": ("Dzień i noc", "Day and night"), "gadget_weather": ("Pogoda", "Weather"),
+    "gadget_fireworks": ("Fajerwerki", "Fireworks"), "gadget_gift": ("Prezent za szmaragd", "Gift for an emerald"),
+    "gadget_music": ("Muzyka", "Music"), "gadget_guard": ("Żelazny strażnik", "Iron guard"),
+    "commands": ("Na serwerze muszą być włączone bloki poleceń.", "A server must have command blocks turned on."),
     "yes": ("Tak", "Yes"), "no": ("Nie", "No"),
     "generate": ("Generuj", "Generate"), "save": ("Zapisz", "Save"), "world": ("Świat", "World"),
     "name": ("Nazwa", "Name"), "other_folder": ("Inny folder…", "Another folder…"),
@@ -110,6 +117,10 @@ KIND_NAMES = {
     "bubble_lift": ("Winda wodna", "Bubble lift"), "night_light": ("Lampy nocne", "Night lamps"),
     "vault_door": ("Skarbiec z dźwignią", "Vault with a lever"), "arrow_trap": ("Pułapka ze strzałami", "Arrow trap"),
     "roller_coaster": ("Kolejka górska", "Roller coaster"),
+    "magic_hut": ("Chatka maga", "Wizard's hut"), "weather_tower": ("Wieża pogody", "Weather tower"),
+    "teleport_tower": ("Wieża teleportów", "Teleport tower"), "fortune_wheel": ("Koło fortuny", "Wheel of fortune"), "arena": ("Arena", "Arena"),
+    "secret_house": ("Dom z tajnym przejściem", "House with a secret"), "music_box": ("Pozytywka", "Music box"),
+    "shooting_range": ("Strzelnica", "Shooting range"),
 }
 
 MOB_NAMES = {

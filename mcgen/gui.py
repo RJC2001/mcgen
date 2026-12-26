@@ -22,6 +22,7 @@ from . import sounds
 from .assets import Assets, find_jars, words
 from .animals import ANIMALS
 from .blocks import State
+from .gadgets import GADGETS
 from .generator import (KINDS, RANDOM, SIZES, WEARS, Config, Structure, generate, give_command, needs, suited, to_nbt,
                         world_folders)
 from .i18n import LANGUAGES, tr
@@ -41,6 +42,10 @@ DIE = "block:mcgen_die"
 LOGO = "block:structure_block[mode=load]"
 TAB_ICONS = {"buildings": "block:bricks", "water": "item:water_bucket", "crops": "item:wheat", "nature": "block:grass_block",
              "decor": "item:painting", "machines": "item:redstone", "animals": "item:cow_spawn_egg", "monsters": "block:spawner"}
+GADGET_ICONS = {"no": "item:barrier", "heal": "item:golden_apple", "speed": "item:sugar", "jump": "item:rabbit_foot", "night_eyes": "item:golden_carrot",
+                "gills": "item:pufferfish", "unseen": "item:fermented_spider_eye", "float": "item:phantom_membrane", "day_night": "item:clock_00",
+                "weather": "item:water_bucket", "fireworks": "item:firework_rocket", "gift": "item:emerald", "music": "item:music_disc_cat",
+                "guard": "item:iron_golem_spawn_egg"}
 LIVING = {"animals": ("habitat", ANIMALS), "monsters": ("spawner", LAIRS)}         # tabs of creatures, not of things
 
 
@@ -289,7 +294,7 @@ class App(tk.Tk):
         self.pointers = self.skin.pointers(app_data_dir() / "pointers")
         self.lock = self.skin.lock                       # the models are read by one thread at a time
         kept = self.settings.get("choices", {})
-        self.choices = {k: kept.get(k, RANDOM) for k in ("group", "kind", "mob", "biome", "size", "wear", "cellar")}
+        self.choices = {k: kept.get(k, RANDOM) for k in ("group", "kind", "mob", "biome", "size", "wear", "cellar", "gadget")}
         self.choices["loot"] = kept.get("loot", "yes")
         if Config(**self.choices).errors():
             self.choices = {**dict.fromkeys(self.choices, RANDOM), "loot": "yes"}
@@ -477,6 +482,13 @@ class App(tk.Tk):
             self.buttons["biome", key] = grid.add(Button(
                 grid, self, lambda k=key: self._choose("biome", k), icon=DIE if key == RANDOM else "block:" +
                 STYLES[key].icon, tip=self.tr(key), side=u(32), wide=u(36), high=u(36), bg=PANEL))
+        self.gadget_box, self.gadget_word = self._section(parent, "gadget")
+        grid = Grid(self.gadget_box, 15, u(3))
+        grid.pack(fill="x", padx=(u(8), u(5)), pady=(0, u(6)))
+        for key in (RANDOM, "no", *GADGETS):
+            self.buttons["gadget", key] = grid.add(Button(
+                grid, self, lambda k=key: self._choose("gadget", k), icon=DIE if key == RANDOM else GADGET_ICONS[key],
+                tip=self.tr("gadget_" + key if key != RANDOM else key), side=u(32), wide=u(36), high=u(36), bg=PANEL))
         box, _ = self._section(parent, "options")
         grid = tk.Frame(box, bg=PANEL)
         grid.pack(fill="x", padx=u(10), pady=(0, u(8)))
@@ -624,6 +636,10 @@ class App(tk.Tk):
             button.choose(group in TABS[key] if what == "tab" else self.choices[what] == key)
         self.kind_word.say(self.tr(self.choices["mob" if group in LIVING else "kind"]))
         self.biome_word.say(self.tr(self.choices["biome"]))
+        gadget = self.choices["gadget"]
+        self.gadget_word.say(self.tr("gadget_" + gadget if gadget != RANDOM else gadget))
+        for key in GADGETS:                # the sea would wash the button away
+            self.buttons["gadget", key].enable(self.choices["kind"] not in KINDS or KINDS[self.choices["kind"]].place != "seabed")
         for what, groups in (("wear", AGEING), ("cellar", CELLARS)):       # only where it means something
             for widget in self.rows[what]:
                 widget.grid() if group in groups else widget.grid_remove()
@@ -680,6 +696,8 @@ class App(tk.Tk):
         c = s.config
         found = s.materials()
         what = self.tr(c.mob if c.group in LIVING else c.kind)
+        if c.gadget != "no":
+            what += " + " + self.tr("gadget_" + c.gadget)
         self.fact.say(f"{what}, {self.tr(c.biome)}  {s.size[0]}×{s.size[1]}×{s.size[2]}  {self.tr('blocks')}: {sum(found.values())}")
         room = max(4, (self.winfo_width() * 6 // 11 - u(60)) // u(64))
         for name, many in found.most_common(room if self.winfo_width() > 200 else 12):
@@ -818,7 +836,7 @@ class App(tk.Tk):
             except OSError:
                 biome = kind.biomes[0] if kind.biomes else "plains"
                 size = "small" if key in ("maze", "market", "farm", "graveyard", "camp", "garden") else "medium"
-                s = generate(Config(kind=key, biome=biome, size=size, wear="new", cellar="no"), 3)
+                s = generate(Config(kind=key, biome=biome, size=size, wear="new", cellar="no", gadget="no"), 3)
                 with self.lock:
                     mesh = Mesh(self.assets, s.scene(), s.style)
                 picture = mesh.draw(side, side, YAW, PITCH, smooth=2)
@@ -918,7 +936,8 @@ class App(tk.Tk):
         place = f"1 {-1 - self.structure.ground} 0"
         where = KINDS[self.structure.config.kind].place
         Dialog(self, f"{self.tr('saved')}: {name}", self.tr("how_to") + ("\n" + self.tr("at_" + where) if where != "ground" else "") +
-               ("\n" + self.tr("needs").format(v=since) if (since := needs(self.structure.config)) else "") + "\n\n" +
+               ("\n" + self.tr("needs").format(v=since) if (since := needs(self.structure.config)) else "") +
+               ("\n" + self.tr("commands") if any("command_block" in s.name for s in self.structure.cells.values()) else "") + "\n\n" +
                self.tr("by_hand").format(name=name, place=place), copy=give_command(name, self.structure))
 
     # -- the bar above -----------------------------------------------------

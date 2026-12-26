@@ -113,7 +113,7 @@ THIN = PLANTS | {
     "weeping_vines_plant", "twisting_vines", "twisting_vines_plant", "honey_block", "candle", "nether_portal",
     "end_portal_frame", "daylight_detector", "amethyst_cluster", "large_amethyst_bud", "sculk_vein",
     "sculk_sensor", "sculk_shrieker", "chorus_plant", "chorus_flower", "structure_void", "kelp", "kelp_plant",
-    "heavy_core", "string", "cocoa", "tripwire", "frogspawn", "fire", "soul_fire"}
+    "heavy_core", "string", "cocoa", "tripwire", "repeater", "piston_head", "frogspawn", "fire", "soul_fire"}
 THIN_ENDS = ("_stairs", "_slab", "_fence", "_fence_gate", "_wall", "_door", "_trapdoor", "_pane", "_carpet",
              "_button", "_pressure_plate", "_sign", "_banner", "_candle", "_bed", "_head", "_skull",
              "_coral", "_coral_fan", "_coral_wall_fan")

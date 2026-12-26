@@ -28,6 +28,9 @@ _MORE = {
     "bridge": (*CAVES, *NETHER, *END), "camp": (*CAVES, *NETHER), "graveyard": ("deep_dark", "soul_valley", "crimson_forest"),
     "portal": (*CAVES, *NETHER),
     "smelter": ("dripstone", *NETHER), "bubble_lift": (*CAVES, *END), "vault_door": (*CAVES, *NETHER, *END),
+    "magic_hut": ("lush_caves", "crimson_forest", "warped_forest"), "secret_house": ("lush_caves", "crimson_forest", "warped_forest"),
+    "teleport_tower": (*CAVES, *NETHER, *END), "fortune_wheel": (*CAVES, *NETHER, *END), "arena": (*CAVES, *NETHER, *END),
+    "music_box": (*CAVES, *NETHER, *END), "shooting_range": (*CAVES, *NETHER, *END),
     "arrow_trap": (*CAVES, *NETHER, *END), "roller_coaster": (*CAVES, *NETHER, *END),
 }
 # And these only here.

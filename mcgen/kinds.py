@@ -26,7 +26,8 @@ ORDER = {
                "pond", "oasis", "geyser", "lava_pool", "volcano", "crater", "iceberg", "floating_island"),
     "decor": ("well", "fountain", "statue", "giant_item", "garden", "pavilion", "maze",
               "bridge", "camp", "graveyard", "portal", "playground", "carousel", "balloon", "train"),
-    "machines": ("auto_farm", "smelter", "bubble_lift", "night_light", "vault_door", "arrow_trap", "roller_coaster"),
+    "machines": ("auto_farm", "smelter", "bubble_lift", "night_light", "vault_door", "arrow_trap", "roller_coaster",
+                 "magic_hut", "weather_tower", "teleport_tower", "fortune_wheel", "arena", "secret_house", "music_box", "shooting_range"),
     "animals": ("habitat",),
     "monsters": ("spawner",),
 }
@@ -60,5 +61,5 @@ def kind(key: str, biomes: tuple = (), place: str = "ground"):
 def load() -> dict[str, Kind]:
     """All kinds, in the order of the window."""
     from . import (ancient, animals, crops, decor, future, houses, lairs, machines, modern,  # noqa: F401
-                   nature, sites, water)
+                   nature, sites, water, wonders)
     return {key: KINDS[key] for keys in ORDER.values() for key in keys}

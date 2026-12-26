@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from .animals import ANIMALS
+from .gadgets import GADGETS
 from .generator import KINDS, RANDOM, SIZES, WEARS, Config, generate, give_command, to_nbt, world_folders
 from .kinds import GROUPS, TABS
 from .lairs import LAIRS
@@ -17,7 +18,7 @@ from .styles import STYLES
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="mcgen", description="Random structures for Minecraft's structure block.")
     for name, values in (("group", (*GROUPS, *TABS)), ("kind", KINDS), ("mob", {**LAIRS, **ANIMALS}), ("biome", STYLES), ("size", SIZES), ("wear", WEARS),
-                         ("cellar", ("yes", "no")), ("loot", ("yes", "no"))):
+                         ("cellar", ("yes", "no")), ("loot", ("yes", "no")), ("gadget", ("no", *GADGETS))):
         p.add_argument("--" + name, choices=[RANDOM, *values], default="yes" if name == "loot" else RANDOM,
                        metavar=name.upper(), help=", ".join(values))
     p.add_argument("--seed", type=int, help="the same seed and choices give the same structure")
@@ -25,7 +26,7 @@ def main(argv=None) -> int:
     p.add_argument("--picture", type=Path, help="also draw the structure to this PNG file")
     p.add_argument("file", nargs="?", type=Path, help="the .nbt file to write")
     a = p.parse_args(argv)
-    s = generate(Config(**{k: getattr(a, k) for k in ("group", "kind", "mob", "biome", "size", "wear", "cellar", "loot")}), a.seed)
+    s = generate(Config(**{k: getattr(a, k) for k in ("group", "kind", "mob", "biome", "size", "wear", "cellar", "loot", "gadget")}), a.seed)
     name = structure_name(a.file.stem if a.file else s.suggested_name()) or s.suggested_name()
     if a.world:
         paths = [folder / f"{name}.nbt" for folder in world_folders(a.world)]

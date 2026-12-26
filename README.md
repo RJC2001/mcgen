@@ -42,7 +42,11 @@ load them. The newest creatures and biomes need a newer game; the window says so
 - On and under the water: 15 kinds, from a pier to a dome on the seabed.
 - Crops: 15 kinds, from a field to a vertical farm.
 - Terrain: 23 kinds, such as trees, caves, a volcano or a floating island.
-- Decorations (15) and redstone machines that work (7).
+- Decorations (15) and redstone machines that work (15). Eight are there to play
+  with: a wizard's hut, a weather tower, teleports, a wheel of fortune, an arena,
+  a secret door, a music box and a shooting range.
+- 13 gadgets, such as healing, weather or fireworks: a post with a button by any
+  building, whatever its kind. They need command blocks to be turned on.
 - Homes for 44 animals, villagers and golems, which live there, and
   lairs with a spawner for 44 mobs: every spawn egg of the game but the Wither
   and the Ender Dragon, which wreck the land.

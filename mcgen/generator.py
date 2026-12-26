@@ -13,6 +13,7 @@ from . import nbt, wear
 from .blocks import AIR, State
 from .build import LIMIT, Build
 from .animals import ANIMALS
+from .gadgets import GADGETS, post
 from .kinds import AGEING, CELLARS, GROUPS, TABS, load
 from .lairs import LAIRS
 from .places import with_kin
@@ -36,10 +37,11 @@ class Config:
     loot: str = "yes"                  # things in chests: yes, no or random
     cellar: str = RANDOM
     mob: str = RANDOM
+    gadget: str = RANDOM              # what a post with a button does: a key of GADGETS or no
 
     def errors(self) -> list[str]:
         allowed = {"kind": KINDS, "group": (*GROUPS, *TABS), "biome": STYLES, "size": SIZES, "wear": WEARS, "loot": ("yes", "no"),
-                   "cellar": ("yes", "no"), "mob": {**LAIRS, **ANIMALS}}
+                   "cellar": ("yes", "no"), "mob": {**LAIRS, **ANIMALS}, "gadget": ("no", *GADGETS)}
         return [f"{key}: {getattr(self, key)}" for key, values in allowed.items()
                 if getattr(self, key) != RANDOM and getattr(self, key) not in values] or (
                     [f"{self.biome}: not for {self.mob if self.mob != RANDOM else self.kind if self.kind != RANDOM else self.group}"]
@@ -106,6 +108,11 @@ def needs(config: Config) -> str:
     return STYLES[config.biome].since or _SINCE.get(config.mob, "")
 
 
+def gadgets_fit(config: Config) -> bool:
+    """Whether a post with a button can stand there: water would wash it away."""
+    return config.kind not in KINDS or KINDS[config.kind].place != "seabed"
+
+
 def decide(config: Config, rng: random.Random) -> Config:
     """Replaces every ``random`` with a choice that suits the others."""
     c = config
@@ -128,6 +135,10 @@ def decide(config: Config, rng: random.Random) -> Config:
         c = replace(c, wear="new")
     if c.group not in CELLARS:
         c = replace(c, cellar="no")
+    if c.gadget == RANDOM:
+        c = replace(c, gadget=rng.choice(list(GADGETS)) if rng.random() < .35 else "no")
+    if not gadgets_fit(c):
+        c = replace(c, gadget="no")
     return c
 
 
@@ -143,6 +154,8 @@ def generate(config: Config, seed: int | None = None) -> Structure:
     KINDS[c.kind].make(b)
     B.join(b.cells)
     b.settle()
+    if c.gadget != "no" and not post(b, c.gadget, KINDS[c.kind].place == "ground"):
+        c = replace(c, gadget="no")
     if c.wear == "overgrown":
         wear.overgrow(b)
     elif c.wear == "ruined":

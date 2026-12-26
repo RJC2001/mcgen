@@ -10,6 +10,7 @@ from mcgen import blocks as B
 from mcgen import nbt
 from mcgen.animals import ANIMALS
 from mcgen.assets import Assets, find_jars
+from mcgen.gadgets import GADGETS
 from mcgen.generator import KINDS, SIZES, WEARS, Config, generate, suited, to_nbt
 from mcgen.kinds import ERAS, ORDER, TABS
 from mcgen.lairs import LAIRS
@@ -49,7 +50,8 @@ class Structures(unittest.TestCase):
                     self.assertEqual(s.data[spots[0]]["SpawnData"]["entity"]["id"], "minecraft:" + {
                         "spider_jockey": "spider", "chicken_jockey": "chicken"}.get(config.mob, config.mob))
                 for p in s.data:
-                    self.assertIn(s.cells[p].name, ("chest", "barrel", "spawner", "dispenser"))
+                    self.assertIn(s.cells[p].name, ("chest", "barrel", "spawner", "dispenser", "dropper", "command_block",
+                                                          "chain_command_block") + ((s.cells[p].name,) if s.cells[p].name.endswith("_sign") else ()))
                 if config.kind == "habitat":
                     self.assertGreater(len([e for e in s.entities if e[2]["id"] == "minecraft:" + config.mob]), 0)
                 for p, _, _ in s.entities:
@@ -110,6 +112,26 @@ class Structures(unittest.TestCase):
                 if key not in ("spawner", "habitat", "playground"):
                     s = generate(Config(kind=key, biome=biome, size="small"), i)
                     self.assertFalse([b.name for b in s.cells.values() if "sandstone" in b.name], (key, biome))
+
+    def test_every_gadget(self):
+        """A post stands by nearly any building, and its button reaches all its commands."""
+        missing = 0
+        kinds = [k for k, v in KINDS.items() if v.place != "seabed"]
+        for i, key in enumerate(kinds):
+            what = list(GADGETS)[i % len(GADGETS)]
+            s = generate(Config(kind=key, gadget=what, size=SIZES[i % 3]), i)
+            if s.config.gadget == "no":
+                missing += 1
+                continue
+            for x, y, z in (p for p, b in s.cells.items() if b.name == "stone_button" and b.get("face") == "wall"):
+                if s.cells.get((x, y - 1, z - 1), B.AIR).name == "command_block":
+                    found = [s.data[x, y - 1 - n, z - 1]["Command"] for n in range(len(GADGETS[what][2]))]
+                    if found == [c.lstrip("?") for c in GADGETS[what][2]]:
+                        break
+            else:
+                self.fail(f"{key}: no {what}")
+        self.assertLess(missing, 5)
+        self.assertEqual(generate(Config(kind="coral_reef", gadget="heal"), 1).config.gadget, "no")
 
     def test_same_seed(self):
         for config, seed in list(samples())[::9]:
