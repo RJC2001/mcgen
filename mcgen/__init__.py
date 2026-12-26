@@ -1,1 +1,1 @@
-"""mcgen - a random structure generator for Minecraft."""
+"""MCgen - a random structure generator for Minecraft."""

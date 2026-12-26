@@ -247,9 +247,9 @@ def battlement(b: Build, x0, z0, x1, z1, y, material, gap: int = 2) -> None:
         for z in range(z0, z1 + 1):
             if x in (x0, x1) or z in (z0, z1):
                 along, last = (x - x0, x1 - x0) if z in (z0, z1) else (z - z0, z1 - z0)
-                b.set(x, y, z, B.full(material))
+                b.set(x, y, z, b.mix(material) if isinstance(material, list) else B.full(material))
                 if min(along, last - along) % gap == 0:
-                    b.set(x, y + 1, z, b.slab(material))
+                    b.set(x, y + 1, z, b.slab(material[0][0] if isinstance(material, list) else material))
 
 
 def cone(b: Build, cx, cz, r, y, roof, trim, rise: float = 1.6) -> int:

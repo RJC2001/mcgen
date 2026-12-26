@@ -62,7 +62,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "The tag was not moved" }
           $notes = "Download **mcgen-setup.exe** and run it; Python is not needed. / Pobierz **mcgen-setup.exe** i uruchom; Python nie jest potrzebny."
           gh release view app *> $null
-          if ($LASTEXITCODE -ne 0) { gh release create app --title mcgen --notes $notes }
+          if ($LASTEXITCODE -ne 0) { gh release create app --title MCgen --notes $notes }
+          gh release edit app --title MCgen
           gh release upload app dist/mcgen-setup.exe dist/SHA256SUMS.txt --clobber
           if ($LASTEXITCODE -ne 0) { throw "The installer was not uploaded" }
           gh release edit app --latest

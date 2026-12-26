@@ -1,10 +1,10 @@
-# mcgen
+# MCgen
 
 Random structure generator for **Minecraft: Java Edition**: buildings,
 terrain, farms and machines of up to 32×32×32 blocks, saved as `.nbt` files that a structure block loads
 without any mods. A desktop window (Polish/English) shows the structure in 3D.
 
-![mcgen icon](assets/icon.png)
+![MCgen icon](assets/icon.png)
 
 ## Installation
 
@@ -38,14 +38,16 @@ load them. The newest creatures and biomes need a newer game; the window says so
 
 ## What it builds
 
-- 144 buildings in 16 styles: Quiet village, Sword and magic, Old gods, Imperial East,
-  Northern saga, Black flag, Wild West, Fairyland, House of horror, Brass and steam
-  (steampunk), Oil and steel (dieselpunk), Big city, Neon night (cyberpunk), Green
-  tomorrow (solarpunk), After the end and Space age.
+- 232 buildings in 24 styles: Quiet village, Sword and magic, Elven woods,
+  Mountain halls, Cloud kingdom, Necropolis, Pit of hell, Orc horde, Misty
+  marshes, Arabian nights, Old gods, Imperial East, Northern saga, Black flag,
+  Wild West, Fairyland, House of horror, Brass and steam (steampunk), Oil and
+  steel (dieselpunk), Big city, Neon night (cyberpunk), Green tomorrow
+  (solarpunk), After the end and Space age.
 - On and under the water: 15 kinds, from a pier to a dome on the seabed.
 - Crops: 15 kinds, from a field to a vertical farm.
 - Terrain: 23 kinds, such as trees, caves, a volcano or a floating island.
-- Decorations (15) and redstone machines that work (15). Eight are there to play
+- Decorations and places of adventure (31) and redstone machines that work (15). Eight are there to play
   with: a wizard's hut, a weather tower, teleports, a wheel of fortune, an arena,
   a secret door, a music box and a shooting range.
 - 13 gadgets, such as healing, weather or fireworks: a post with a button by any
@@ -67,7 +69,7 @@ load them. The newest creatures and biomes need a newer game; the window says so
 Turn the preview with the mouse, zoom with the wheel, and lower the layer
 slider to look inside. Textures, icons, letters and mouse pointers are read
 from the copy of Minecraft installed on the computer; none of them come with
-mcgen. Without the game everything works too, with a preview in plain colours.
+MCgen. Without the game everything works too, with a preview in plain colours.
 
 ## Running from source
 
@@ -81,7 +83,7 @@ python -m mcgen --help
 python -m unittest tests.test_structures
 ```
 
-The same seed and choices give the same structure in the same version of mcgen.
+The same seed and choices give the same structure in the same version of MCgen.
 
 ## Building the installer
 

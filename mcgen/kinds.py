@@ -9,8 +9,20 @@ from .places import places
 # Every list has a length that fills whole rows of eight together with the dice.
 ORDER = {
     "medieval": ("cottage", "tavern", "town_hall", "church", "library", "market", "warehouse", "blacksmith",
-                 "mason", "tailor", "butcher", "bakery", "mill", "stable", "cartographer"),
-    "sword": ("castle", "watchtower", "gate", "prison", "wizard_tower", "alchemist", "tree_house"),
+                 "mason", "tailor", "butcher", "bakery", "mill", "stable", "cartographer",
+                 "inn", "manor", "guildhall", "monastery", "village_square", "bathhouse", "barn", "granary",
+                 "dovecote", "sawmill", "brewery", "pottery", "tannery", "hunter_lodge", "charcoal_burner", "toll_house"),
+    "sword": ("castle", "watchtower", "gate", "prison", "wizard_tower", "alchemist", "tree_house",
+              "keep", "royal_palace", "barracks", "archery_range", "armoury", "treasury", "mage_guild", "griffin_tower",
+              "drawbridge", "signal_tower", "tournament", "war_camp", "trebuchet", "siege_tower", "dungeon_entrance", "hall_of_heroes"),
+    "elves": ("elf_house", "elf_tower", "elf_palace", "unicorn_glade", "moon_well", "living_gate", "ent"),
+    "dwarves": ("dwarf_hall", "mountain_gate", "great_forge", "crystal_mine", "rune_vault", "dwarf_king", "stone_golem"),
+    "clouds": ("cloud_castle", "sky_temple", "gargoyle_tower", "titan", "pegasus", "angel_gate", "storm_altar"),
+    "necropolis": ("necro_castle", "lich_tower", "bone_tower", "mausoleum", "black_pyramid", "soul_altar", "bone_dragon"),
+    "inferno": ("infernal_fortress", "hell_tower", "demon_gate", "hellforge", "lava_altar", "imp_burrow", "demon_statue"),
+    "orcs": ("orc_fort", "orc_hut", "wolf_den", "cyclops_cave", "fighting_pit", "war_drums", "orc_totem"),
+    "marsh": ("lizard_hut", "mud_fort", "boardwalk", "hydra", "serpent_nest", "frog_idol", "witch_cauldron"),
+    "arabia": ("sultan_palace", "minaret", "bazaar", "caravanserai", "flying_carpet", "genie_lamp", "cave_of_wonders"),
     "ancient": ("pyramid", "sphinx", "obelisk", "tomb", "ziggurat", "step_pyramid", "stone_circle",
                 "temple", "roman_villa", "baths", "colosseum", "amphitheatre", "triumphal_arch", "aqueduct", "great_wall"),
     "orient": ("pagoda", "shrine", "tea_house", "dojo", "shogun_castle", "zen_garden", "dragon_gate"),
@@ -36,14 +48,16 @@ ORDER = {
                "mountain", "cliff", "rock_arch", "spires", "cave", "ore_outcrop", "geode", "fossil",
                "pond", "oasis", "geyser", "lava_pool", "volcano", "crater", "iceberg", "floating_island"),
     "decor": ("well", "fountain", "statue", "giant_item", "garden", "pavilion", "maze",
-              "bridge", "camp", "graveyard", "portal", "playground", "carousel", "balloon", "train"),
+              "bridge", "camp", "graveyard", "portal", "playground", "carousel", "balloon", "train",
+              "signpost", "merchant_wagon", "refugee_camp", "treasure_hoard", "key_tent", "border_gate", "monolith", "learning_stone",
+              "knowledge_tree", "youth_fountain", "swan_pond", "crystal_pond", "star_axis", "elemental_altar", "sundial", "wishing_idol"),
     "machines": ("auto_farm", "smelter", "bubble_lift", "night_light", "vault_door", "arrow_trap", "roller_coaster",
                  "magic_hut", "weather_tower", "teleport_tower", "fortune_wheel", "arena", "secret_house", "music_box", "shooting_range"),
     "animals": ("habitat",),
     "monsters": ("spawner",),
 }
 GROUPS = tuple(ORDER)
-ERAS = ("medieval", "sword", "ancient", "orient", "viking", "pirate", "west", "fairy",
+ERAS = ("medieval", "sword", "elves", "dwarves", "clouds", "necropolis", "inferno", "orcs", "marsh", "arabia", "ancient", "orient", "viking", "pirate", "west", "fairy",
         "gothic", "steam", "diesel", "modern", "cyber", "solar", "wasteland", "future")      # the styles of buildings
 TABS = {"buildings": ERAS, **{g: (g,) for g in GROUPS if g not in ERAS}}
 AGEING = {*ERAS, "water", "crops", "decor", "monsters"}    # groups that can be overgrown or ruined
@@ -72,6 +86,7 @@ def kind(key: str, biomes: tuple = (), place: str = "ground"):
 
 def load() -> dict[str, Kind]:
     """All kinds, in the order of the window."""
-    from . import (ancient, animals, crops, cyber, decor, east, future, houses, lairs, machines, modern,  # noqa: F401
-                   nature, north, pirates, sites, solar, steam, tales, wasteland, water, west, wonders)
+    from . import (adventure, ancient, animals, arabia, clouds, crops, cyber, decor, dwarves, east, elves, future, houses,  # noqa: F401
+                   inferno, knights, lairs, machines, marsh, modern, nature, necropolis, north, orcs, pirates, sites, solar,
+                   steam, tales, trades, wasteland, water, west, wonders)
     return {key: KINDS[key] for keys in ORDER.values() for key in keys}

@@ -43,7 +43,10 @@ DIE = "block:mcgen_die"
 LOGO = "block:structure_block[mode=load]"
 TAB_ICONS = {"buildings": "block:bricks", "water": "item:water_bucket", "crops": "item:wheat", "nature": "block:grass_block",
              "decor": "item:painting", "machines": "item:redstone", "animals": "item:cow_spawn_egg", "monsters": "block:spawner"}
-ERA_ICONS = {"medieval": "item:bread", "sword": "item:iron_sword", "ancient": "block:chiseled_sandstone", "orient": "block:cherry_leaves", "viking": "item:iron_axe",
+ERA_ICONS = {"medieval": "item:bread", "sword": "item:iron_sword", "elves": "item:bow", "dwarves": "item:iron_pickaxe", "clouds": "item:feather",
+             "necropolis": "block:bone_block[axis=y]",
+             "inferno": "item:blaze_powder", "orcs": "item:leather", "marsh": "item:slime_ball", "arabia": "item:spyglass",
+             "ancient": "block:chiseled_sandstone", "orient": "block:cherry_leaves", "viking": "item:iron_axe",
              "pirate": "item:filled_map", "west": "item:lead", "fairy": "block:red_mushroom_block", "gothic": "block:carved_pumpkin[facing=south]",
              "steam": "block:waxed_copper_bulb[lit=true]", "diesel": "block:blast_furnace[facing=south,lit=true]", "modern": "block:light_blue_stained_glass", "cyber": "item:end_crystal",
              "solar": "block:azalea", "wasteland": "item:bone", "future": "item:nether_star"}
@@ -255,11 +258,11 @@ class Grid(tk.Frame):
         return button
 
     def _fit(self, wide: int):
-        """Words are never cut: half as many buttons across when the longest one does not fit."""
+        """Words are never cut: fewer buttons across, still in full rows, when the longest one does not fit."""
         need = max((b.need for b in self.items if b.words), default=0)
         across = self.most
         while across > 1 and wide // across - self.gap < need:
-            across //= 2
+            across = next(n for n in range(across - 1, 0, -1) if len(self.items) % n == 0)
         if across != self.across:
             self.across, self.side = across, 0
             for n, button in enumerate(self.items):
@@ -325,7 +328,7 @@ class App(tk.Tk):
         kept = self.settings.get("choices", {})
         self.choices = {k: kept.get(k, RANDOM) for k in ("group", "kind", "mob", "biome", "size", "wear", "cellar", "gadget")}
         self.choices["loot"] = kept.get("loot", "yes")
-        self.choices["gadget"] = "no"      # commands only for who asks for them
+        self.choices |= {"group": ERAS[0], "kind": RANDOM, "mob": RANDOM, "gadget": "no"}       # every start is in the village, without commands
         if Config(**self.choices).errors():
             self.choices = {**dict.fromkeys(self.choices, RANDOM), "loot": "yes", "gadget": "no"}
         self._sort_out()
@@ -458,7 +461,7 @@ class App(tk.Tk):
 
         def paint(event):
             wall = self.skin.backdrop(event.width, u(56), "block/deepslate_tiles", self.px, .62).convert("RGBA")
-            name = self.skin.text("mcgen", GREEN, self.px * 2)
+            name = self.skin.text("MCgen", GREEN, self.px * 2)
             wall.alpha_composite(self.logo(u(44)), (u(12), u(6)))
             wall.alpha_composite(name, (u(68), u(6)))
             wall.alpha_composite(self.skin.text(self.tr("subtitle"), TEXT, self.px), (u(84) + name.width, u(18)))
@@ -1007,7 +1010,7 @@ class Dialog(tk.Toplevel):
         super().__init__(app, bg=BG, cursor=app.pointer("arrow"))
         self.withdraw()
         self.app, self.answer, u = app, False, app.u
-        self.title("mcgen")
+        self.title("MCgen")
         self.resizable(False, False)
         Words(self, app, title, GREEN if copy else GOLD).pack(anchor="w", padx=u(20), pady=(u(16), u(8)))
         for line in words_.split("\n"):

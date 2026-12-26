@@ -1,8 +1,8 @@
-; Inno Setup script for mcgen.
+; Inno Setup script for MCgen.
 ; Build with packaging\build.ps1; the application is expected in build\out.
 
-#define AppName "mcgen"
-#define AppPublisher "mcgen contributors"
+#define AppName "MCgen"
+#define AppPublisher "MCgen contributors"
 #define AppUrl "https://github.com/RJC2001/mcgen"
 
 [Setup]
@@ -14,7 +14,7 @@ AppPublisherURL={#AppUrl}
 AppSupportURL={#AppUrl}
 AppUpdatesURL={#AppUrl}
 DefaultDirName={localappdata}\Programs\mcgen
-DefaultGroupName=mcgen
+DefaultGroupName=MCgen
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\build\out
@@ -42,10 +42,15 @@ Source: "..\build\out\mcgen.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion isreadme
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
+; the shortcuts were once called mcgen
+[InstallDelete]
+Type: files; Name: "{group}\mcgen.lnk"
+Type: files; Name: "{autodesktop}\mcgen.lnk"; Tasks: desktopicon
+
 [Icons]
-Name: "{group}\mcgen"; Filename: "{app}\mcgen.exe"
-Name: "{group}\{cm:UninstallProgram,mcgen}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\mcgen"; Filename: "{app}\mcgen.exe"; Tasks: desktopicon
+Name: "{group}\MCgen"; Filename: "{app}\mcgen.exe"
+Name: "{group}\{cm:UninstallProgram,MCgen}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\MCgen"; Filename: "{app}\mcgen.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\mcgen.exe"; Description: "{cm:LaunchProgram,mcgen}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\mcgen.exe"; Description: "{cm:LaunchProgram,MCgen}"; Flags: nowait postinstall skipifsilent
