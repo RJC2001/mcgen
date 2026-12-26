@@ -45,7 +45,7 @@ AIR = State("air")
 # families
 # ---------------------------------------------------------------------------
 WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak",
-         "bamboo", "crimson", "warped")
+         "bamboo", "crimson", "warped", "poplar")
 _STEMS = {"stone_bricks": "stone_brick", "bricks": "brick", "quartz_block": "quartz",
           "purpur_block": "purpur", "deepslate_tiles": "deepslate_tile", "resin_bricks": "resin_brick"}
 
@@ -84,7 +84,7 @@ def stripped(wood: str) -> str:
 
 def leaves(wood: str) -> str:
     return {"crimson": "nether_wart_block", "warped": "warped_wart_block",
-            "bamboo": "jungle_leaves"}.get(wood, wood + "_leaves")
+            "bamboo": "jungle_leaves", "poplar": "orange_poplar_leaves"}.get(wood, wood + "_leaves")
 
 
 # ---------------------------------------------------------------------------
@@ -98,7 +98,7 @@ PLANTS = FLOWERS | {"short_grass", "fern", "dead_bush", "brown_mushroom", "red_m
                     "pink_petals", "azalea", "flowering_azalea", "tall_grass", "large_fern", "rose_bush",
                     "peony", "lilac", "sunflower", "oak_sapling", "spruce_sapling", "birch_sapling",
                     "cherry_sapling", "wheat", "carrots", "potatoes", "beetroots", "nether_wart", "bush",
-                    "sugar_cane", "bamboo", "cactus", "seagrass", "pumpkin_stem", "melon_stem", "firefly_bush"}
+                    "sugar_cane", "bamboo", "cactus", "seagrass", "pumpkin_stem", "melon_stem", "firefly_bush", "red_shrub"}
 THIN = PLANTS | {
     "air", "water", "lava", "torch", "wall_torch", "soul_torch", "soul_wall_torch", "redstone_torch",
     "redstone_wall_torch", "lantern", "soul_lantern", "chain", "campfire", "soul_campfire", "ladder",
@@ -106,7 +106,7 @@ THIN = PLANTS | {
     "lectern", "grindstone", "stonecutter", "bell", "hopper", "cauldron", "water_cauldron",
     "lava_cauldron", "powder_snow_cauldron", "composter", "anvil", "chipped_anvil", "damaged_anvil",
     "dirt_path", "farmland", "snow", "lily_pad", "end_rod", "lightning_rod", "conduit", "sea_pickle",
-    "pointed_dripstone", "rail", "powered_rail", "scaffolding", "decorated_pot", "flower_pot", "cake",
+    "pointed_dripstone", "sulfur_spike", "rail", "powered_rail", "scaffolding", "decorated_pot", "flower_pot", "cake",
     "iron_bars", "glass_pane", "sniffer_egg", "turtle_egg", "dragon_egg", "bamboo", "lever", "tripwire_hook",
     "moss_carpet", "pale_moss_carpet", "pale_hanging_moss", "glow_lichen", "hanging_roots", "spore_blossom",
     "big_dripleaf", "small_dripleaf_plant", "cave_vines", "cave_vines_plant", "weeping_vines",
@@ -266,7 +266,7 @@ FALLING = SAND | {"gravel", "anvil", "chipped_anvil", "damaged_anvil"}
 DRY = {"lantern": "ochre_froglight", "soul_lantern": "pearlescent_froglight", "chest": "barrel", "trapped_chest": "barrel",
        "campfire": "furnace", "candle": "", "ladder": "", "iron_bars": "iron_block", "decorated_pot": "flower_pot", "end_rod": "sea_lantern",
        "lightning_rod": "", "glass_pane": "glass", "chain": "", "rail": "", "hanging_roots": "", "scaffolding": "oak_planks"}
-_WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "crimson", "warped", "bamboo")
+_WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "crimson", "warped", "bamboo", "poplar")
 
 
 def dry(state: State) -> State | None:
@@ -307,6 +307,8 @@ def held(cells: dict, pos: tuple) -> bool:
     if name in PLANTS or name == "small_dripleaf_plant":
         if state.get("half") == "upper":
             return below.name == name
+        if state.get("half") == "lower" and at(0, 1, 0).name != name:
+            return False
         if name in ("wheat", "carrots", "potatoes", "beetroots", "pumpkin_stem", "melon_stem"):
             return below.name == "farmland"
         if name == "nether_wart":
@@ -370,7 +372,7 @@ def held(cells: dict, pos: tuple) -> bool:
     if name == "vine":
         # One that only hangs from the vine above is lost when a structure is placed, and so is one on mud.
         return any(state.get(s) == "true" and is_full(side(s).name) and side(s).name not in ("mud", "soul_sand") for s in SIDES)
-    if name == "pointed_dripstone":
+    if name in ("pointed_dripstone", "sulfur_spike"):
         up = state.get("vertical_direction", "up") == "up"
         near = below if up else at(0, 1, 0)
         return near.name == name or sturdy(near, "up" if up else "down")
@@ -409,7 +411,7 @@ WITH_STAIRS = set(WOODS) | {
     "prismarine_bricks", "dark_prismarine", "nether_bricks", "red_nether_bricks", "blackstone",
     "polished_blackstone", "polished_blackstone_bricks", "quartz_block", "smooth_quartz", "purpur_block",
     "end_stone_bricks", "cobbled_deepslate", "polished_deepslate", "deepslate_bricks", "deepslate_tiles",
-    "tuff", "polished_tuff", "tuff_bricks", "resin_bricks"}
+    "tuff", "polished_tuff", "tuff_bricks", "resin_bricks", "sulfur", "sulfur_bricks", "polished_sulfur", "cinnabar", "cinnabar_bricks", "polished_cinnabar"}
 WITH_WALL = {
     "cobblestone", "mossy_cobblestone", "stone_bricks", "mossy_stone_bricks", "granite", "diorite", "andesite",
     "bricks", "mud_bricks", "sandstone", "red_sandstone", "prismarine", "nether_bricks", "red_nether_bricks",

@@ -172,7 +172,9 @@ class Build:
     def spawner(self, x: int, y: int, z: int, mob: str, **more) -> None:
         self.set(x, y, z, "spawner")
         entity = {"id": "minecraft:" + mob, **more}
-        self.data[x, y, z] = {"id": "minecraft:mob_spawner", "SpawnData": {"entity": entity}}
+        self.data[x, y, z] = {"id": "minecraft:mob_spawner", "SpawnData": {"entity": entity, "custom_spawn_rules": {
+            # lamps nearby do not stop it, only light right by it does
+            "block_light_limit": {"min_inclusive": 0, "max_inclusive": 11}, "sky_light_limit": {"min_inclusive": 0, "max_inclusive": 15}}}}
         self.fixed.add((x, y, z))
 
     def entity(self, x: int, y: int, z: int, name: str, turn: int = 0, **tags) -> None:

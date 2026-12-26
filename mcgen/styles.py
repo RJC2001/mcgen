@@ -6,7 +6,7 @@ and walls (``stone_bricks``); a pattern is a list of blocks with weights.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace
 
 
 @dataclass(frozen=True)
@@ -37,14 +37,19 @@ class Style:
     grass: str = "#79c05a"
     foliage: str = "#59ae30"
     water: str = "#3f76e4"
-    extra: dict = field(default_factory=dict)
+    like: str = ""                     # the biome it is a kind of, which decides what suits it
+    since: str = ""                    # the version of the game that has its blocks
+
+    @property
+    def family(self) -> str:
+        return self.like or self.key
 
 
 def _s(*args, **kwargs) -> Style:
     return Style(*args, **kwargs)
 
 
-STYLES = {s.key: s for s in (
+_MAIN = {s.key: s for s in (
     _s("plains", "grass_block", "grass_block", "dirt", "dirt_path", "cobblestone", "white_terracotta",
        "oak", "oak", "spruce", "dark_oak", "stone_bricks", "cobblestone", grass="#91bd59", foliage="#77ab2f",
        plants=("short_grass", "short_grass", "dandelion", "poppy", "cornflower", "oxeye_daisy", "azure_bluet")),
@@ -143,3 +148,39 @@ STYLES = {s.key: s for s in (
        "birch", "birch", "purpur_block", "purpur_block", "end_stone_bricks", "purpur_block",
        tree=("chorus", "chorus"), light="end_rod", dye="magenta", dye2="black", plants=(), old=("end", "end")),
 )}
+
+
+def _kin(key: str, like: str, icon: str, **changes) -> Style:
+    """A biome that differs from another in a few things."""
+    return replace(_MAIN[like], key=key, like=like, icon=icon, **changes)
+
+
+_KIN = (
+    _kin("sunflower_plains", "plains", "hay_block", wall="yellow_terracotta", dye="yellow", dye2="brown", roof="dark_oak",
+         plants=("sunflower", "short_grass", "sunflower", "dandelion", "tall_grass")),
+    _kin("meadow", "plains", "mossy_cobblestone", wall="calcite", post="spruce", floor="spruce", roof="spruce", base="stone_bricks", dye="light_blue",
+         tree=("birch", "birch"), grass="#83bb6d", foliage="#63a948", water="#0e4ecf",
+         plants=("short_grass", "short_grass", "tall_grass", "cornflower", "allium", "azure_bluet", "dandelion")),
+    _kin("flower_forest", "forest", "pink_wool", wall="white_terracotta", post="birch", floor="birch", roof="bricks", trim="birch", dye="magenta", dye2="yellow",
+         tree=("birch", "birch"), plants=("lilac", "peony", "rose_bush", "allium", "red_tulip", "pink_tulip", "orange_tulip", "azure_bluet", "poppy", "short_grass")),
+    _kin("dappled_forest", "birch_forest", "poplar_log", wall="poplar_planks", post="poplar", floor="poplar", roof="mud_bricks", trim="poplar",
+         tree=("poplar", "poplar"), plants=("red_shrub", "short_grass", "short_grass", "fern"), dye="red", dye2="yellow", grass="#df6827", foliage="#e68e30",
+         water="#375154", since="26.3"),
+    _kin("old_growth_taiga", "taiga", "podzol", base="mossy_cobblestone", wall="stripped_spruce_wood", stone="mossy_cobblestone", accent="mossy_stone_bricks",
+         dye="brown", dye2="green", plants=("large_fern", "fern", "fern", "brown_mushroom", "dead_bush")),
+    _kin("snowy_taiga", "taiga", "powder_snow", ground="snow_block", cold=True, plants=(), old=("snow", "ice"), dye="light_blue", dye2="white", grass="#80b497",
+         foliage="#60a17b", water="#3d57d6"),
+    _kin("ice_spikes", "snowy", "packed_ice", wall="packed_ice", stone="polished_diorite", accent="stone_bricks", base="stone_bricks", dye="blue"),
+    _kin("windswept_hills", "mountains", "gravel", ground="grass_block", under="dirt", wall="spruce_planks", tree=("spruce", "spruce"),
+         plants=("short_grass", "short_grass", "fern", "dandelion")),
+    _kin("wooded_badlands", "badlands", "coarse_dirt", ground="coarse_dirt", under="terracotta", base="bricks", stone="bricks", accent="terracotta", roof="dark_oak",
+         trim="spruce", path="gravel", flat=False, tree=("oak", "oak"), plants=("dead_bush", "short_grass", "short_grass"), old=("vine", "mossy")),
+    _kin("bamboo_jungle", "jungle", "bamboo_block", wall="bamboo_planks", post="bamboo", floor="bamboo", trim="bamboo", ground="podzol", dye="green", dye2="yellow"),
+    _kin("stony_shore", "mountains", "andesite", base="cobblestone", wall="white_concrete", post="spruce", roof="dark_prismarine", water="#3d57d6", dye="light_blue"),
+    _kin("warm_ocean", "ocean", "brain_coral_block", dye="pink", dye2="yellow", water="#43d5ee"),
+    _kin("frozen_ocean", "ocean", "blue_ice", ground="gravel", under="stone", plants=(), dye="light_blue", water="#3938c9"),
+    _kin("sulfur_caves", "dripstone", "sulfur", ground="sulfur", under="cinnabar", base="cinnabar", wall="polished_sulfur", roof="cinnabar_bricks", trim="polished_cinnabar",
+         stone="sulfur_bricks", accent="cinnabar_bricks", dye="yellow", dye2="red", grass="#aba64f", water="#34bf89", since="26.3"),
+)
+# In the window every biome stands next to its kin.
+STYLES = {s.key: s for main in _MAIN.values() for s in (main, *(k for k in _KIN if k.like == main.key))}

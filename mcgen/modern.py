@@ -507,7 +507,7 @@ def train_station(b: Build) -> None:
     for x in range(4, w, 6):
         b.lamp(x, 4, 10, hanging=True)
     for z in (13, 17) if b.size != "small" else (13,):
-        b.fill(0, 0, z - 1, w, 0, z + 1, "gravel" if st.key != "soul_valley" else "soul_soil")
+        b.fill(0, 0, z - 1, w, 0, z + 1, "gravel" if st.family != "soul_valley" else "soul_soil")
         for x in range(0, w + 1):
             if x % 2 == 0:
                 b.fill(x, 0, z - 1, x, 0, z + 1, "spruce_planks")

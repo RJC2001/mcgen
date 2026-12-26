@@ -46,7 +46,8 @@ class Structures(unittest.TestCase):
                 if config.kind == "spawner":
                     spots = [p for p, b in s.cells.items() if b.name == "spawner"]
                     self.assertEqual(len(spots), 1)
-                    self.assertEqual(s.data[spots[0]]["SpawnData"]["entity"]["id"], "minecraft:" + config.mob)
+                    self.assertEqual(s.data[spots[0]]["SpawnData"]["entity"]["id"], "minecraft:" + {
+                        "spider_jockey": "spider", "chicken_jockey": "chicken"}.get(config.mob, config.mob))
                 for p in s.data:
                     self.assertIn(s.cells[p].name, ("chest", "barrel", "spawner", "dispenser"))
                 if config.kind == "habitat":
@@ -93,18 +94,19 @@ class Structures(unittest.TestCase):
             self.assertEqual(biome in suited(Config(kind=kind)), fits, kind)
         with self.assertRaises(ValueError):
             generate(Config(kind="farm", biome="deep_dark"), 1)
+        self.assertFalse({"wither", "ender_dragon"} & set(LAIRS))       # they would wreck the land
         for biome in STYLES:
             self.assertTrue(any(biome in kind.biomes for kind in KINDS.values()), biome)
 
     def test_trees_only_where_they_grow(self):
-        for biome in ("deep_dark", "dripstone", "end", "basalt", "nether_wastes", "soul_valley"):
+        for biome in ("deep_dark", "dripstone", "sulfur_caves", "end", "basalt", "nether_wastes", "soul_valley"):
             for i, kind in enumerate(k for k, v in KINDS.items() if biome in v.biomes and k != "habitat_dome"):
                 s = generate(Config(kind=kind, biome=biome, size=SIZES[i % 3], wear="new"), i)
                 self.assertFalse([p for p, b in s.cells.items() if b.name.endswith("_leaves")], (kind, biome))
 
     def test_sandstone_only_by_the_sand(self):
         for i, (key, kind) in enumerate(KINDS.items()):
-            for biome in set(kind.biomes) - {"desert", "badlands", "beach", "ocean"}:
+            for biome in set(kind.biomes) - {"desert", "badlands", "beach", "ocean", "warm_ocean", "frozen_ocean"}:
                 if key not in ("spawner", "habitat", "playground"):
                     s = generate(Config(kind=key, biome=biome, size="small"), i)
                     self.assertFalse([b.name for b in s.cells.values() if "sandstone" in b.name], (key, biome))

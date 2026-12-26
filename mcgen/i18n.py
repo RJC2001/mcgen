@@ -37,6 +37,7 @@ WORDS = {
                "In the game (creative mode, commands on):\n1. Paste the command into the chat.\n"
                "2. Put the structure block you get on the ground.\n3. Click it and press LOAD."),
     "at_surface": ("Postaw blok na brzegu, równo z taflą wody.", "Put the block on the shore, level with the water."),
+    "needs": ("Wymaga gry w wersji {v} lub nowszej.", "Needs version {v} of the game or newer."),
     "at_seabed": ("Postaw blok na dnie, pod wodą.", "Put the block on the bottom, under water."),
     "by_hand": ("Ręcznie: nazwa {name}, położenie względne {place}", "By hand: name {name}, relative position {place}"),
     "copy": ("Kopiuj komendę", "Copy command"), "copied": ("Skopiowano", "Copied"), "close": ("Zamknij", "Close"),
@@ -127,8 +128,8 @@ MOB_NAMES = {
     "skeleton_horse": ("Koń-szkielet", "Skeleton Horse"), "parched": ("Oschlak", "Parched"), "camel_husk": ("Wielbłąd-posuch", "Camel Husk"),
     "elder_guardian": ("Prastrażnik", "Elder Guardian"), "zombie_nautilus": ("Łodzik-zombie", "Zombie Nautilus"), "phantom": ("Fantom", "Phantom"),
     "creaking": ("Trzeszcz", "Creaking"), "vex": ("Dręczyciel", "Vex"), "ravager": ("Dewastator", "Ravager"), "endermite": ("Endermit", "Endermite"),
-    "ender_dragon": ("Smok Endu", "Ender Dragon"), "piglin_brute": ("Piglin okrutnik", "Piglin Brute"), "zoglin": ("Zoglin", "Zoglin"),
-    "wither": ("Wither", "Wither"), "sulfur_cube": ("Kostka siarki", "Sulfur Cube"),
+    "piglin_brute": ("Piglin okrutnik", "Piglin Brute"), "zoglin": ("Zoglin", "Zoglin"),
+    "spider_jockey": ("Jeździec na pająku", "Spider Jockey"), "chicken_jockey": ("Jeździec na kurze", "Chicken Jockey"), "sulfur_cube": ("Kostka siarki", "Sulfur Cube"),
 }
 
 ANIMAL_NAMES = {
@@ -160,7 +161,13 @@ BIOME_NAMES = {
     "deep_dark": ("Mroczna głębia", "Deep Dark"), "nether_wastes": ("Netherowe pustkowia", "Nether Wastes"),
     "crimson_forest": ("Szkarłatny las", "Crimson Forest"), "warped_forest": ("Spaczony las", "Warped Forest"),
     "soul_valley": ("Dolina dusz", "Soul Sand Valley"), "basalt": ("Bazaltowe delty", "Basalt Deltas"),
-    "end": ("End", "The End"),
+    "end": ("End", "The End"), "sunflower_plains": ("Słonecznikowe równiny", "Sunflower Plains"), "meadow": ("Górska łąka", "Meadow"),
+    "flower_forest": ("Kwiecisty las", "Flower Forest"), "dappled_forest": ("Pstrokaty las", "Dappled Forest"),
+    "old_growth_taiga": ("Starodrzew", "Old Growth Taiga"), "snowy_taiga": ("Zaśnieżona tajga", "Snowy Taiga"),
+    "ice_spikes": ("Lodowe kolce", "Ice Spikes"), "windswept_hills": ("Wyżyny", "Windswept Hills"),
+    "wooded_badlands": ("Zalesione badlandy", "Wooded Badlands"), "bamboo_jungle": ("Las bambusowy", "Bamboo Jungle"),
+    "stony_shore": ("Skaliste wybrzeże", "Stony Shore"), "warm_ocean": ("Ciepły ocean", "Warm Ocean"), "frozen_ocean": ("Zamarznięty ocean", "Frozen Ocean"),
+    "sulfur_caves": ("Jaskinie siarkowe", "Sulfur Caves"),
 }
 
 

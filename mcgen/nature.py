@@ -91,7 +91,7 @@ def big_mushrooms(b: Build) -> None:
     r = b.pick(6, 9, 13)
     f = waves(b, 7)
     tall = land(b, r, lambda x, z, far: 2 * f(x, z) * (1 - far))
-    nether = st.key in ("crimson_forest", "warped_forest")
+    nether = st.family in ("crimson_forest", "warped_forest")
     spots = [(0, 0, b.pick(8, 13, 19), b.pick(3, 5, 7))]
     for i in range(b.pick(2, 4, 6)):
         a = i * 2 * math.pi / b.pick(2, 4, 6) + b.rng.uniform(-.3, .3)
@@ -172,7 +172,7 @@ def mountain(b: Build) -> None:
     r, h = b.pick(9, 13, 15), b.pick(13, 20, 27)
     f, g = waves(b, 5), waves(b, 3)
     ridge = b.rng.uniform(0, 3.1)
-    snow = h * .68 if not b.style.hot and b.style.key not in ("desert", "badlands", "end", "savanna") else 99
+    snow = h * .68 if not b.style.hot and b.style.family not in ("desert", "badlands", "end", "savanna") else 99
 
     def shape(x, z, far):
         a = math.atan2(z, x)
@@ -252,7 +252,8 @@ def spires(b: Build) -> None:
              "desert": ("sandstone", "smooth_sandstone", "cut_sandstone"), "snowy": ("packed_ice", "blue_ice", "packed_ice", "snow_block"),
              "end": ("end_stone", "end_stone_bricks", "end_stone"), "basalt": ("smooth_basalt", "blackstone", "smooth_basalt"),
              "nether_wastes": ("netherrack", "nether_bricks", "netherrack", "red_nether_bricks"),
-             "dripstone": ("dripstone_block", "dripstone_block", "granite")}.get(st.key, ("terracotta", "granite", "stone", "brown_terracotta"))
+             "dripstone": ("dripstone_block", "dripstone_block", "granite")}.get(
+        st.family if st.key != "sulfur_caves" else "", ("sulfur", "cinnabar", "sulfur") if st.key == "sulfur_caves" else ("terracotta", "granite", "stone", "brown_terracotta"))
     done: list = []
     for i in range(200):
         far = r * .8 * math.sqrt(b.rng.random()) if done else 0
@@ -299,7 +300,7 @@ def cave(b: Build) -> None:
             b.set(x, y, z, "air")
     stone = rock(b)
     ores = [("coal_ore", 3), ("iron_ore", 2), ("copper_ore", 2), ("gold_ore", 1), ("emerald_ore", .5), ("diamond_ore", .4)]
-    glow = {"lush_caves": "shroomlight", "deep_dark": "sculk_catalyst", "basalt": "magma_block"}.get(st.key, "glowstone")
+    glow = {"lush_caves": "shroomlight", "deep_dark": "sculk_catalyst", "basalt": "magma_block"}.get(st.family, "glowstone")
     for x, y, z in sorted(inside):
         for way, (dx, dy, dz) in B.FACES.items():
             p = (x + dx, y + dy, z + dz)
@@ -310,11 +311,11 @@ def cave(b: Build) -> None:
                 drop = b.rng.randint(1, 2)
                 for k in range(drop):
                     if (x, y - k, z) in inside and y - k > 1:
-                        b.set(x, y - k, z, sign("pointed_dripstone", vertical_direction="down", thickness="tip" if k == drop - 1 else "frustum"))
+                        b.set(x, y - k, z, sign("pointed_dripstone" if b.style.key != "sulfur_caves" else "sulfur_spike", vertical_direction="down", thickness="tip" if k == drop - 1 else "frustum"))
                 if (x, y - 1, z) not in inside or y - 1 <= 1:
-                    b.set(x, y, z, sign("pointed_dripstone", vertical_direction="down", thickness="tip"))
+                    b.set(x, y, z, sign("pointed_dripstone" if b.style.key != "sulfur_caves" else "sulfur_spike", vertical_direction="down", thickness="tip"))
             elif way == "down" and b.chance(.08) and z < q - 2:
-                b.set(x, y, z, sign("pointed_dripstone", vertical_direction="up", thickness="tip"))
+                b.set(x, y, z, sign("pointed_dripstone" if b.style.key != "sulfur_caves" else "sulfur_spike", vertical_direction="up", thickness="tip"))
     pool(b, [(x, z) for x, z in round_cells(b.pick(1, 1.6, 2.4), .3, b, -1, -2) if (x, 1, z) in inside], 0, liquid(b), stone)
     b.set(2, 0, -q + 1, b.mix(stone)), b.chest(2, 1, -q + 1, "south", "abandoned_mineshaft")
     for x, z in ((-3, r - 2), (3, r - 1)):
@@ -325,7 +326,7 @@ def cave(b: Build) -> None:
 @kind("ore_outcrop", ("mountains", "badlands", "dripstone", "deep_dark", "taiga", "savanna", "snowy", "nether_wastes"))
 def ore_outcrop(b: Build) -> None:
     r = b.pick(6, 8, 11)
-    deep, nether = b.style.key == "deep_dark", b.style.hot
+    deep, nether = b.style.family == "deep_dark", b.style.hot
     ore = b.rng.choice(("nether_gold_ore", "nether_quartz_ore")) if nether else \
         ("deepslate_" if deep else "") + b.rng.choice(("iron", "gold", "copper", "coal", "emerald", "diamond", "lapis", "redstone")) + "_ore"
     raw = {"iron": "raw_iron_block", "gold": "raw_gold_block", "copper": "raw_copper_block", "coal": "coal_block"}

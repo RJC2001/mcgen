@@ -1042,7 +1042,7 @@ def graveyard(b: Build) -> None:
             if b.chance(.6) and not st.hot:
                 b.set(x, 1, z + 1, b.rng.choice(names))
     b.set(1, 0, d - 2, "coarse_dirt")
-    if not st.hot and st.key != "end":     # a bare tree
+    if not st.hot and st.family != "end":     # a bare tree
         for y in range(1, 5):
             b.set(w - 2, y, 2, b.post())
         for x, y, z in ((w - 3, 4, 2), (w - 1, 3, 2), (w - 2, 5, 2), (w - 3, 5, 2), (w - 2, 4, 3)):
@@ -1095,7 +1095,7 @@ def stone_circle(b: Build) -> None:
     ground(b, -r - 3, -r - 3, r + 3, r + 3)
     rock = [("stone", 4), ("andesite", 2), ("mossy_cobblestone", 1.4), ("cobblestone", 1)] if not st.hot else \
         [("blackstone", 4), ("basalt", 1), ("gilded_blackstone", .4)]
-    if st.key in ("desert", "badlands", "end", "deep_dark", "beach"):
+    if st.family in ("desert", "badlands", "end", "deep_dark", "beach"):
         rock = b.aged(st.stone)
     high = b.pick(3, 5, 6)
     tops = []
@@ -1130,7 +1130,7 @@ def maze(b: Build) -> None:
     side = 2 * n
     hedge = {"spruce": "spruce_leaves", "chorus": "purpur_block", "mushroom": "oak_leaves"}.get(
         st.tree[1], "azalea_leaves" if st.tree[1] == "azalea" else B.leaves(st.tree[1]))
-    if st.flat or st.key in ("mountains", "dripstone", "deep_dark", "basalt", "soul_valley", "nether_wastes"):
+    if st.flat or st.family in ("mountains", "dripstone", "deep_dark", "basalt", "soul_valley", "nether_wastes"):
         hedge = b.aged(st.stone)
     floor = st.path if B.is_full(st.path) else "coarse_dirt"
     b.fill(0, 0, 0, side, 0, side, [(floor, 3), ("gravel", 1)])

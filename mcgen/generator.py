@@ -15,6 +15,7 @@ from .build import LIMIT, Build
 from .animals import ANIMALS
 from .kinds import AGEING, CELLARS, GROUPS, TABS, load
 from .lairs import LAIRS
+from .places import with_kin
 from .styles import STYLES, Style
 
 KINDS = load()
@@ -57,7 +58,7 @@ def _homes(config: Config) -> dict[tuple, tuple]:
         if table is None:
             found[key, ""] = kind.biomes
         else:
-            found |= {(key, m): home.biomes for m, home in table.items() if c.mob in (RANDOM, m) or c.kind != RANDOM and c.mob not in table}
+            found |= {(key, m): with_kin(m, home.biomes) for m, home in table.items() if c.mob in (RANDOM, m) or c.kind != RANDOM and c.mob not in table}
     return found
 
 
@@ -93,6 +94,16 @@ class Structure:
         c = self.config
         what = c.mob + "_spawner" if c.kind == "spawner" else c.mob + "_home" if c.kind == "habitat" else c.kind
         return f"{what}_{c.biome}_{self.seed & 0xFFFF:04x}"
+
+
+# Creatures younger than the version the files are written for.
+_SINCE = {"happy_ghast": "1.21.6", "copper_golem": "1.21.9", "nautilus": "1.21.11", "zombie_nautilus": "1.21.11", "parched": "1.21.11",
+          "camel_husk": "1.21.11", "sulfur_cube": "26.3"}
+
+
+def needs(config: Config) -> str:
+    """The oldest version of the game that has everything in the structure, if it is not an old one."""
+    return STYLES[config.biome].since or _SINCE.get(config.mob, "")
 
 
 def decide(config: Config, rng: random.Random) -> Config:

@@ -21,7 +21,8 @@ from PIL import Image, ImageTk
 from . import sounds
 from .assets import Assets, find_jars, words
 from .animals import ANIMALS
-from .generator import (KINDS, RANDOM, SIZES, WEARS, Config, Structure, generate, give_command, suited, to_nbt,
+from .blocks import State
+from .generator import (KINDS, RANDOM, SIZES, WEARS, Config, Structure, generate, give_command, needs, suited, to_nbt,
                         world_folders)
 from .i18n import LANGUAGES, tr
 from .kinds import AGEING, CELLARS, ERAS, GROUPS, ORDER, TABS
@@ -517,7 +518,7 @@ class App(tk.Tk):
             grid = Grid(box, 15, u(3))
             for key in (RANDOM, *LIVING[group][1]):
                 self.buttons["mob", key] = grid.add(Button(
-                    grid, self, lambda k=key: self._choose_mob(k), icon=DIE if key == RANDOM else f"item:{key}_spawn_egg",
+                    grid, self, lambda k=key: self._choose_mob(k), icon=DIE if key == RANDOM else {"spider_jockey": "item:spider_eye", "chicken_jockey": "item:egg"}.get(key, f"item:{key}_spawn_egg"),
                     tip=self.tr(key), side=u(32), wide=u(36), high=u(36), bg=PANEL))
         else:
             grid = Grid(box, 8, u(4), .94)
@@ -617,7 +618,8 @@ class App(tk.Tk):
         if self.choices["biome"] not in fitting:
             self.choices["biome"] = RANDOM
         for key in STYLES:                 # nothing is built where it makes no sense
-            self.buttons["biome", key].enable(key in fitting)
+            known = not self.assets.zip or self.assets.known(State(STYLES[key].ground)) and self.assets.known(State(STYLES[key].icon))
+            self.buttons["biome", key].enable(key in fitting and known)
         for (what, key), button in self.buttons.items():
             button.choose(group in TABS[key] if what == "tab" else self.choices[what] == key)
         self.kind_word.say(self.tr(self.choices["mob" if group in LIVING else "kind"]))
@@ -677,7 +679,7 @@ class App(tk.Tk):
             return
         c = s.config
         found = s.materials()
-        what = self.tr(c.kind) + (f": {self.tr(c.mob)}" if c.group in LIVING else "")
+        what = self.tr(c.mob if c.group in LIVING else c.kind)
         self.fact.say(f"{what}, {self.tr(c.biome)}  {s.size[0]}×{s.size[1]}×{s.size[2]}  {self.tr('blocks')}: {sum(found.values())}")
         room = max(4, (self.winfo_width() * 6 // 11 - u(60)) // u(64))
         for name, many in found.most_common(room if self.winfo_width() > 200 else 12):
@@ -915,7 +917,8 @@ class App(tk.Tk):
         self.name.set(name)
         place = f"1 {-1 - self.structure.ground} 0"
         where = KINDS[self.structure.config.kind].place
-        Dialog(self, f"{self.tr('saved')}: {name}", self.tr("how_to") + ("\n" + self.tr("at_" + where) if where != "ground" else "") + "\n\n" +
+        Dialog(self, f"{self.tr('saved')}: {name}", self.tr("how_to") + ("\n" + self.tr("at_" + where) if where != "ground" else "") +
+               ("\n" + self.tr("needs").format(v=since) if (since := needs(self.structure.config)) else "") + "\n\n" +
                self.tr("by_hand").format(name=name, place=place), copy=give_command(name, self.structure))
 
     # -- the bar above -----------------------------------------------------

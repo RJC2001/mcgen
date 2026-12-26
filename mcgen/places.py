@@ -40,6 +40,23 @@ _ONLY = {
 }
 
 
+# Kinds of the biomes above take after them, but for these.
+_KIN = {"sunflower_plains": "plains", "meadow": "plains", "flower_forest": "forest", "dappled_forest": "birch_forest", "old_growth_taiga": "taiga",
+        "snowy_taiga": "taiga", "ice_spikes": "snowy", "windswept_hills": "mountains", "wooded_badlands": "badlands", "bamboo_jungle": "jungle",
+        "stony_shore": "beach", "warm_ocean": "ocean", "frozen_ocean": "ocean", "sulfur_caves": "dripstone"}
+_NOT = {"wooded_badlands": ("sphinx", "tomb", "pyramid", "oasis", "cactus_farm", "spires", "husk", "camel_husk", "camel"),
+        "stony_shore": ("tomb", "turtle", "sugar_cane", "oasis", "volcano"), "frozen_ocean": ("coral_reef", "giant_shell", "tropical_fish", "pufferfish", "dolphin"),
+        "warm_ocean": ("iceberg", "polar_bear", "salmon", "cod"), "ice_spikes": ("berry_field", "farm", "terraces", "villager", "zombie_villager"),
+        "snowy_taiga": ("geyser", "mushroom_farm"), "windswept_hills": ("dripstone",), "dappled_forest": ("bamboo_farm",)}
+_TOO = {"sulfur_cube": ("sulfur_caves",), "geyser": ("sulfur_caves",), "polar_bear": ("ice_spikes",), "bat": ("sulfur_caves",), "stray": ("snowy_taiga", "ice_spikes")}
+
+
+def with_kin(who: str, biomes: tuple) -> tuple:
+    """The biomes together with those that take after them."""
+    more = [k for k, main in _KIN.items() if main in biomes and who not in _NOT.get(k, ())]
+    return tuple(dict.fromkeys((*biomes, *more, *_TOO.get(who, ()))))
+
+
 def places(kind: str, own: tuple = ()) -> tuple:
     """The biomes that suit a kind; ``own`` is the list the kind came with."""
-    return own or _ONLY.get(kind) or (*LAND, *_MORE.get(kind, ()))
+    return with_kin(kind, own or _ONLY.get(kind) or (*LAND, *_MORE.get(kind, ())))

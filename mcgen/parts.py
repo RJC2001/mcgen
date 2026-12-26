@@ -496,11 +496,11 @@ def ground(b: Build, x0, z0, x1, z1, rough: float = 1.6, plants: float = .16) ->
             block = st.ground
             if st.key == "deep_dark" and rng.random() < .3:
                 block = "sculk"
-            elif st.key == "basalt" and rng.random() < .3:
+            elif st.family == "basalt" and rng.random() < .3:
                 block = "basalt"
-            elif st.key == "mountains" and rng.random() < .25:
+            elif st.ground == "stone" and rng.random() < .25:
                 block = rng.choice(("andesite", "gravel", "cobblestone"))
-            elif st.key == "nether_wastes" and rng.random() < .03:
+            elif st.family == "nether_wastes" and rng.random() < .03:
                 block = "magma_block"
             b.set(x, 0, z, block)
             if st.plants and rng.random() < plants and (x, 1, z) not in b.cells:
@@ -510,6 +510,8 @@ def ground(b: Build, x0, z0, x1, z1, rough: float = 1.6, plants: float = .16) ->
 def plant(b: Build, x, y, z, name: str) -> None:
     """A plant, if its soil and its space allow it."""
     if name in ("large_fern", "tall_grass", "rose_bush", "peony", "lilac", "sunflower"):
+        if not b.empty(x, y + 1, z):
+            return
         for half, dy in (("lower", 0), ("upper", 1)):
             b.set(x, y + dy, z, State(name, (("half", half),)))
     elif name == "pink_petals":
@@ -563,6 +565,8 @@ def tree(b: Build, x, z, y: int = 1, high: int = 5) -> None:
     if b.style.key in LANDMARKS:
         LANDMARKS[b.style.key](b, x, z, y)
         return
+    if trunk == "poplar":
+        crown = rng.choice(("orange_poplar", "red_poplar", "yellow_poplar"))
     if trunk == "mushroom":
         red = rng.random() < .5
         for i in range(high - 1):
@@ -635,6 +639,21 @@ def _sculk(b: Build, x, z, y) -> None:
             b.set(x + dx, y, z + dz, what, keep=True)
 
 
+def _sulfur(b: Build, x, z, y) -> None:
+    for dx, dz in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)):
+        high = b.rng.randint(1, 2) + 2 * (dx == dz == 0)
+        if dx == dz == 0 or b.chance(.6):
+            b.fill(x + dx, y, z + dz, x + dx, y + high - 1, z + dz, b.rng.choice(("sulfur", "sulfur", "cinnabar")))
+            b.set(x + dx, y + high, z + dz, "sulfur_spike[thickness=tip,vertical_direction=up]")
+
+
+def _icicle(b: Build, x, z, y) -> None:
+    """A spike of packed ice."""
+    high = b.rng.randint(4, 6)
+    for dx, dz in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)):
+        b.fill(x + dx, y, z + dz, x + dx, y + (high if dx == dz == 0 else b.rng.randint(0, 2)), z + dz, "packed_ice")
+
+
 def _burning(b: Build, x, z, y) -> None:
     b.set(x, y, z, "netherrack"), b.set(x + 1, y, z, "netherrack"), b.set(x, y, z + 1, "magma_block")
     b.set(x, y + 1, z, "netherrack"), b.set(x, y + 2, z, "fire"), b.set(x + 1, y + 1, z, "fire")
@@ -675,7 +694,8 @@ def _chorus(b: Build, x, z, y) -> None:
 
 # What stands by a building where no tree grows.
 LANDMARKS = {"desert": _cactus, "badlands": _cactus, "mountains": _boulder, "beach": _palm, "ocean": _palm, "dripstone": _stalagmite,
-             "deep_dark": _sculk, "nether_wastes": _burning, "soul_valley": _bones, "basalt": _basalt, "end": _chorus}
+             "deep_dark": _sculk, "nether_wastes": _burning, "soul_valley": _bones, "basalt": _basalt, "end": _chorus,
+             "stony_shore": _boulder, "warm_ocean": _palm, "frozen_ocean": _icicle, "ice_spikes": _icicle, "sulfur_caves": _sulfur}
 
 
 def _crown(b, x, y, z, r, leaf, bare) -> None:

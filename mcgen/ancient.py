@@ -14,6 +14,7 @@ from .shapes import column, liquid, rim, shell
 # Sandstone belongs where sand is; quartz suits any place.
 _LOCAL = {"desert": (("sandstone", "smooth_red_sandstone"), ("sandstone", "smooth_quartz")), "beach": (("sandstone", "smooth_quartz"), ("smooth_quartz", "sandstone")),
           "badlands": (("red_sandstone", "smooth_red_sandstone"), ("red_sandstone", "smooth_quartz")),
+          "wooded_badlands": (("bricks", "smooth_quartz"), ("smooth_quartz", "bricks")),
           "savanna": (("mud_bricks", "smooth_quartz"), ("smooth_quartz", "mud_bricks")),
           "jungle": (("mossy_stone_bricks", "smooth_quartz"), ("smooth_quartz", "mossy_stone_bricks")),
           "swamp": (("mossy_stone_bricks", "polished_andesite"), ("smooth_quartz", "mossy_stone_bricks")),
@@ -24,9 +25,10 @@ _LOCAL = {"desert": (("sandstone", "smooth_red_sandstone"), ("sandstone", "smoot
 def _stone(b: Build) -> tuple[str, str]:
     """The stone of walls and that of ornaments."""
     st = b.style
-    if st.key in _LOCAL:
-        return b.rng.choice(_LOCAL[st.key])
-    if st.hot or st.key in ("end", "deep_dark", "ocean"):
+    local = _LOCAL.get(st.key) or _LOCAL.get(st.family)
+    if local:
+        return b.rng.choice(local)
+    if st.hot or st.family in ("end", "deep_dark", "ocean"):
         return st.stone, st.accent if st.accent not in B.WOODS else st.stone
     return b.rng.choice((("smooth_quartz", "polished_andesite"), ("polished_diorite", "stone_bricks"), ("stone_bricks", "smooth_quartz")))
 
@@ -153,7 +155,7 @@ def tomb(b: Build) -> None:
 @kind("ziggurat")
 def ziggurat(b: Build) -> None:
     st = b.style
-    s = "mud_bricks" if not (st.hot or st.key in ("end", "deep_dark", "ocean")) else st.stone
+    s = "mud_bricks" if not (st.hot or st.family in ("end", "deep_dark", "ocean")) else st.stone
     t = "bricks" if s == "mud_bricks" else _stone(b)[1]
     r, tiers = b.pick(8, 11, 14), b.pick(3, 3, 4)
     h, y = b.pick(3, 4, 4), 0
@@ -200,7 +202,7 @@ def ziggurat(b: Build) -> None:
 def step_pyramid(b: Build) -> None:
     """A pyramid of the Maya with four stairs and a temple on it."""
     st = b.style
-    s = st.stone if st.hot or st.key in ("end", "deep_dark", "ocean") else "mossy_stone_bricks" if b.chance(.5) else "stone_bricks"
+    s = st.stone if st.hot or st.family in ("end", "deep_dark", "ocean") else "mossy_stone_bricks" if b.chance(.5) else "stone_bricks"
     steps_, high = b.pick(3, 4, 5), 2
     r = b.pick(4, 5, 4) + steps_ * 2
     for i in range(steps_):
@@ -499,7 +501,7 @@ def aqueduct(b: Build) -> None:
 def great_wall(b: Build) -> None:
     """A piece of a long wall with a watchtower, going over a hill."""
     st = b.style
-    s = "stone_bricks" if not (st.hot or st.flat or st.key in ("end", "ocean", "deep_dark")) else st.stone
+    s = "stone_bricks" if not (st.hot or st.flat or st.family in ("end", "ocean", "deep_dark")) else st.stone
     half, w = b.pick(8, 12, 15), 2
     h = b.pick(4, 5, 6)
     for x in range(-half, half + 1):

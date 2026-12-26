@@ -81,7 +81,10 @@ def flight(b: Build, x0, x1, y0, y1, z, material: str, way: str = "north") -> No
 # ---------------------------------------------------------------------------
 # land
 # ---------------------------------------------------------------------------
-_ROCK = {"desert": (("sandstone", 5), ("smooth_sandstone", 2)), "beach": (("stone", 3), ("andesite", 2), ("gravel", .3)),
+_ROCK = {"wooded_badlands": (("terracotta", 3), ("orange_terracotta", 2), ("brown_terracotta", 1)),
+         "sulfur_caves": (("sulfur", 4), ("cinnabar", 2)), "frozen_ocean": (("packed_ice", 3), ("stone", 2)),
+         "ice_spikes": (("packed_ice", 3), ("snow_block", 1)), "old_growth_taiga": (("mossy_cobblestone", 3), ("stone", 2), ("cobblestone", 1)),
+         "desert": (("sandstone", 5), ("smooth_sandstone", 2)), "beach": (("stone", 3), ("andesite", 2), ("gravel", .3)),
          "badlands": (("terracotta", 3), ("orange_terracotta", 3), ("red_sandstone", 1)),
          "savanna": (("stone", 3), ("granite", 3), ("coarse_dirt", 1)),
          "snowy": (("stone", 4), ("packed_ice", 1), ("andesite", 1)), "end": (("end_stone", 1),),
@@ -96,7 +99,7 @@ _ROCK = {"desert": (("sandstone", 5), ("smooth_sandstone", 2)), "beach": (("ston
 
 def rock(b: Build) -> list:
     """What rocks are of in this biome."""
-    return list(_ROCK.get(b.style.key, (("stone", 5), ("andesite", 2), ("cobblestone", 1), ("mossy_cobblestone", 1))))
+    return list(_ROCK.get(b.style.key) or _ROCK.get(b.style.family, (("stone", 5), ("andesite", 2), ("cobblestone", 1), ("mossy_cobblestone", 1))))
 
 
 def waves(b: Build, size: float = 6):

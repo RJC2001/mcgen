@@ -27,6 +27,11 @@ class Lair:
     tags: dict = field(default_factory=dict)
 
 
+def _held(item: str) -> list:
+    """What a monster has in its hand; the game arms only those that come without any settings."""
+    return [{"id": "minecraft:" + item, "count": 1}, {}]
+
+
 _MOSSY = (("cobblestone", 3), ("mossy_cobblestone", 4), ("stone", 1))
 _BRICK = (("stone_bricks", 5), ("cracked_stone_bricks", 2), ("mossy_stone_bricks", 2))
 _NETHER = (("nether_bricks", 6), ("cracked_nether_bricks", 2), ("red_nether_bricks", 1))
@@ -89,7 +94,8 @@ LAIRS = {
     "vindicator": Lair("manor", "cobblestone", _MOSSY, (("dark_oak_planks", 1),), "cobblestone", (), "woodland_mansion",
                        ("dark_forest", "pale_garden", "forest")),
     "piglin": Lair("altar", "polished_blackstone_bricks", _BLACK, _BLACK, "polished_blackstone", ("gold_block",),
-                   "bastion_treasure", ("crimson_forest", "nether_wastes", "basalt"), {"IsImmuneToZombification": True}),
+                   "bastion_treasure", ("crimson_forest", "nether_wastes", "basalt"),
+                   {"IsImmuneToZombification": True, "HandItems": _held("golden_sword")}),
     "zombified_piglin": Lair("altar", "blackstone", (("netherrack", 3), ("blackstone", 2), ("magma_block", .7), ("nether_bricks", 1)),
                              (("netherrack", 3), ("magma_block", .5)), "polished_blackstone_bricks", ("crying_obsidian",),
                              "ruined_portal", ("nether_wastes", "crimson_forest", "badlands")),
@@ -130,16 +136,19 @@ LAIRS = {
                     ("plains", "savanna", "taiga", "dark_forest", "snowy")),
     "endermite": Lair("den", "end_stone_bricks", (("end_stone", 4), ("purpur_block", 1), ("end_stone_bricks", 2)), (("end_stone", 2), ("purple_terracotta", 1)),
                       "purpur_block", ("cobweb", "purpur_block"), "end_city_treasure", ("end", "warped_forest")),
-    "ender_dragon": Lair("roost", "end_stone_bricks", (("obsidian", 4), ("crying_obsidian", .5)), (("end_stone", 3), ("obsidian", 1)), "obsidian",
-                         ("dragon_head[rotation=8]", "end_rod[facing=up]"), "end_city_treasure", ("end",)),
     "piglin_brute": Lair("hall", "polished_blackstone_bricks", (*_BLACK, ("gilded_blackstone", .7)), _BLACK, "gold_block", ("gold_block",), "bastion_treasure",
-                         ("nether_wastes", "crimson_forest", "soul_valley", "warped_forest"), {"IsImmuneToZombification": True}),
+                         ("nether_wastes", "crimson_forest", "soul_valley", "warped_forest"),
+                         {"IsImmuneToZombification": True, "HandItems": _held("golden_axe")}),
     "zoglin": Lair("den", "blackstone", (("warped_wart_block", 1), ("netherrack", 3), ("bone_block", .5), ("blackstone", 2)), (("soul_soil", 2), ("netherrack", 1)),
                    "polished_blackstone", ("bone_block",), "bastion_hoglin_stable", ("nether_wastes", "crimson_forest", "soul_valley")),
-    "wither": Lair("altar", "blackstone", (("soul_soil", 2), ("blackstone", 3), ("polished_blackstone_bricks", 2)), (("soul_sand", 2), ("soul_soil", 1)),
-                   "chiseled_polished_blackstone", ("wither_skeleton_skull[rotation=6]",), "nether_bridge", ("soul_valley", "nether_wastes", "basalt")),
-    "sulfur_cube": Lair("den", "smooth_sandstone", (("yellow_terracotta", 4), ("calcite", 2), ("yellow_concrete", 1), ("smooth_basalt", 1)),
-                        (("yellow_terracotta", 2), ("magma_block", .3), ("calcite", 1)), "smooth_basalt", ("yellow_concrete", "calcite"), "simple_dungeon", ("dripstone",)),
+    "sulfur_cube": Lair("den", "sulfur", (("sulfur", 4), ("cinnabar", 2), ("sulfur_bricks", 1)), (("sulfur", 2), ("cinnabar", 1), ("magma_block", .3)),
+                        "polished_cinnabar", ("sulfur", "chiseled_sulfur"), "simple_dungeon", ("sulfur_caves",)),
+    "spider_jockey": Lair("den", "cobblestone", (("cobblestone", 3), ("bone_block", .7), ("stone", 2), ("mossy_cobblestone", 1)),
+                          (("gravel", 2), ("coarse_dirt", 1)), "polished_andesite", ("cobweb", "bone_block", "skeleton_skull[rotation=6]"), biomes=_GREEN,
+                          tags={"id": "minecraft:spider", "Passengers": [{"id": "minecraft:skeleton", "HandItems": _held("bow")}]}),
+    "chicken_jockey": Lair("paddock", "mossy_cobblestone", _MOSSY, (("coarse_dirt", 2), ("podzol", 1)), "mossy_cobblestone", ("hay_block",),
+                           biomes=("plains", "forest", "birch_forest", "taiga", "savanna", "swamp", "cherry"),
+                           tags={"id": "minecraft:chicken", "IsChickenJockey": True, "Passengers": [{"id": "minecraft:zombie", "IsBaby": True}]}),
 }
 
 
@@ -291,14 +300,14 @@ def den(b: Build, lair: Lair) -> None:
                         b.set(x, y, z, spikes)
                     elif b.mob == "slime":
                         b.set(x, y, z, "slime_block")
-                    elif b.mob == "spider":
+                    elif b.mob in ("spider", "spider_jockey"):
                         b.set(x, y, z, "cobweb")
                         if b.chance(.4) and y > 3:
                             b.set(x, y - 1, z, "cobweb")
                     else:
                         b.set(x, y, z, "hanging_roots")
                     break
-    if b.mob == "spider":                  # eggs wrapped in webs
+    if b.mob in ("spider", "spider_jockey"):                  # eggs wrapped in webs
         for x, z in ((-2, -2), (2, -3), (3, 1)):
             if b.empty(x, 1, z) and B.is_full(b.get(x, 0, z).name):
                 b.set(x, 1, z, "white_wool")
@@ -323,7 +332,7 @@ def mine(b: Build, lair: Lair) -> None:
     """A hill with a gallery on wooden props and a rail."""
     r = b.pick(6, 8, 11)
     inner, _ = _mound(b, lair, r, .75)
-    wood = "dark_oak" if b.style.key == "badlands" else "oak"
+    wood = "dark_oak" if b.style.family == "badlands" else "oak"
     for z in range(-int(inner), r + 1):
         if abs(z) % 3 == 0 and z != 0:
             tall = 3

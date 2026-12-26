@@ -44,7 +44,7 @@ def store(b: Build, x, y, z, way: str = "south") -> None:
 def pumpkin_patch(b: Build) -> None:
     st = b.style
     w, d = b.pick((10, 8), (14, 11), (20, 15))
-    melons = b.style.key in ("jungle", "savanna") or b.chance(.35)
+    melons = b.style.family in ("jungle", "savanna") or b.chance(.35)
     plot(b, w, d)
     for x in range(1, w):
         for z in range(1, d):
@@ -168,7 +168,7 @@ def bamboo_farm(b: Build) -> None:
 def cactus_farm(b: Build) -> None:
     w, d = b.pick((10, 10), (14, 14), (20, 18))
     s = b.style.base
-    b.fill(0, 0, 0, w, 0, d, "sand" if b.style.key != "badlands" else "red_sand")
+    b.fill(0, 0, 0, w, 0, d, "sand" if b.style.family != "badlands" else "red_sand")
     b.ring(0, 0, w, d, 0, 0, B.full(s)), b.ring(0, 0, w, d, 1, 1, b.slab(s))
     for x in range(2, w - 1, 2):
         for z in range(2, d - 1, 2):
@@ -360,11 +360,11 @@ def mushroom_farm(b: Build) -> None:
         for z in range(-1, d + 2):
             if z in (0, d) and 0 <= x <= w:
                 b.fill(x, 4, z, x, y, z, s)
-            b.set(x, y, z, "mycelium" if st.key == "mushroom" else st.ground)
+            b.set(x, y, z, "mycelium" if st.family == "mushroom" else st.ground)
             if rise // 2 != (rise + 1) // 2 and rise // 2 < 3:
                 b.set(x, y - 1, z, st.under, keep=True) if x in (0, w) else None
             if b.chance(.12):
-                b.set(x, y + 1, z, "red_mushroom" if st.key == "mushroom" or st.ground == "podzol" else "air")
+                b.set(x, y + 1, z, "red_mushroom" if st.family == "mushroom" or st.ground == "podzol" else "air")
     for z in range(3, d - 1, 5):
         b.set(1, 3, z, "redstone_wall_torch[facing=east,lit=true]"), b.set(w - 1, 3, z, "redstone_wall_torch[facing=west,lit=true]")
     b.door(m, 1, d)

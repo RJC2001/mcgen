@@ -61,7 +61,7 @@ def _tags(b: Build) -> dict:
     elif b.mob == "trader_llama":
         tags["Tame"] = True                # or it would leave after a while
     elif b.mob == "villager":
-        home = {"savanna": "savanna", "taiga": "taiga", "snowy": "snow", "desert": "desert", "jungle": "jungle", "swamp": "swamp"}.get(b.style.key, "plains")
+        home = {"savanna": "savanna", "taiga": "taiga", "snowy": "snow", "desert": "desert", "jungle": "jungle", "swamp": "swamp"}.get(b.style.family, "plains")
         work = rng.choice(("farmer", "librarian", "cleric", "armorer", "butcher", "cartographer", "fletcher", "mason", "shepherd", "toolsmith"))
         tags["VillagerData"] = {"type": "minecraft:" + home, "profession": "minecraft:" + work, "level": rng.randint(1, 5)}
     return tags
@@ -489,6 +489,9 @@ def grotto(b: Build, many: int) -> None:
         elif y == 1 and abs(x) > 1 and b.chance(.07):
             b.set(x, y, z, "pointed_dripstone[thickness=tip,vertical_direction=up]")
     b.set(0, 0, 0, "glowstone")
+    for x, z in round_cells(r - 2):
+        if b.chance(.2) and (x or z):
+            b.set(x, 0, z, b.rng.choice(("gravel", "clay")))
     put(b, many, free_)
 
 

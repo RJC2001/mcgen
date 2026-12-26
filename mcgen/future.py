@@ -381,7 +381,7 @@ def observatory(b: Build) -> None:
                 if d <= w + .2:
                     skin = d > w - 1.1 or y >= r - 1
                     slit = abs(x) <= 1 and z >= -1
-                    b.set(x, h + 1 + y, z, "air" if slit or not skin else "waxed_exposed_cut_copper" if b.style.key != "snowy" else "smooth_quartz")
+                    b.set(x, h + 1 + y, z, "air" if slit or not skin else "waxed_exposed_cut_copper" if b.style.family != "snowy" else "smooth_quartz")
     # the telescope looks out
     p, q = (0, h - 1, -1), (0, h + r + 1, r - 1)
     line(b, p, q, "gray_concrete", r=.9)

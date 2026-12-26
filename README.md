@@ -34,7 +34,7 @@ komendy), postaw otrzymany blok struktur na ziemi, kliknij go i naciśnij
 *WCZYTAJ*.
 
 Files are written for Minecraft 1.21.4; newer versions convert them when they
-load them.
+load them. The newest creatures and biomes need a newer game; the window says so.
 
 ## What it builds
 
@@ -44,8 +44,9 @@ load them.
 - Terrain: 23 kinds, such as trees, caves, a volcano or a floating island.
 - Decorations (15) and redstone machines that work (7).
 - Homes for 44 animals, villagers and golems, which live there, and
-  lairs with a spawner for 44 mobs: together every spawn egg of the game.
-- 27 biomes with their own materials and plants. Each kind is offered only in
+  lairs with a spawner for 44 mobs: every spawn egg of the game but the Wither
+  and the Ender Dragon, which wreck the land.
+- 41 biomes with their own materials and plants. Each kind is offered only in
   the biomes where it makes sense.
 - Three sizes; new, overgrown or ruined; with or without loot and a cellar.
 - Any choice can be left to the dice.

@@ -27,7 +27,7 @@ def seabed(b: Build, margin: int = 2, life: float = .16) -> None:
         for z in range(z0, z1 + 1):
             if (abs((x - cx) / rx) ** 4 + abs((z - cz) / rz) ** 4) ** .25 > .93 + .1 * field(x, z) or (x, 0, z) in b.cells:
                 continue
-            b.set(x, 0, z, "gravel" if field(x + 30, z) > .6 else "sand")
+            b.set(x, 0, z, "gravel" if field(x + 30, z) > .6 or b.style.key == "frozen_ocean" else "sand")
             if (x, 1, z) not in b.cells and b.chance(life):
                 sea_plant(b, x, 1, z)
 
@@ -46,6 +46,8 @@ def sea_plant(b: Build, x, y, z) -> None:
             i = tall
         if i:
             b.set(x, y + i - 1, z, "kelp[age=25]")
+    elif b.style.key == "frozen_ocean":    # too cold for corals
+        b.set(x, y, z, "seagrass")
     elif what < .8:
         b.set(x, y, z, sign("sea_pickle", pickles=b.rng.randint(1, 4), waterlogged=True))
     else:
