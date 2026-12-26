@@ -38,7 +38,10 @@ load them. The newest creatures and biomes need a newer game; the window says so
 
 ## What it builds
 
-- Buildings: 23 classic, 15 ancient, 15 contemporary and 15 futuristic ones.
+- 144 buildings in 16 styles: Quiet village, Sword and magic, Old gods, Imperial East,
+  Northern saga, Black flag, Wild West, Fairyland, House of horror, Brass and steam
+  (steampunk), Oil and steel (dieselpunk), Big city, Neon night (cyberpunk), Green
+  tomorrow (solarpunk), After the end and Space age.
 - On and under the water: 15 kinds, from a pier to a dome on the seabed.
 - Crops: 15 kinds, from a field to a vertical farm.
 - Terrain: 23 kinds, such as trees, caves, a volcano or a floating island.

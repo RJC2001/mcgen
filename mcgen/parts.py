@@ -717,7 +717,10 @@ def surroundings(b: Build, margin: int = 2, trees: int = 0, lamps: int = 1, fron
         path(b, ex, ez, z1 + mz, front)
     spots = [(x, z) for x in range(x0 - mx, x1 + mx + 1) for z in range(z0 - mz, z1 + mz + 1)]
     b.rng.shuffle(spots)
+    door = getattr(b, "entry", None)
     for x, z in spots:
+        if door and abs(x - door[0]) < 4 and z >= door[1] - 1:        # branches would close the way in
+            continue
         if trees and free(b, x, z, 1, 7) and x0 - mx + 2 <= x <= x1 + mx - 2 and z0 - mz + 2 <= z <= z1 + mz - 2:
             tree(b, x, z)
             trees -= 1

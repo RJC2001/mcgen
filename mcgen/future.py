@@ -142,6 +142,47 @@ def neon_tower(b: Build) -> None:
     surroundings(b, 3)
 
 
+@kind("rover", _SPACE)
+def rover(b: Build) -> None:
+    """A laboratory on six wheels."""
+    glow, glass = tomorrow(b)
+    k, long = b.pick((2, 5), (3, 7), (4, 10))
+    y = b.pick(2, 3, 4)
+    for z in (-long + 1, 0, long - 1):     # wheels
+        for s in (-1, 1):
+            for dy in range(-2, 3):
+                for dz in range(-2, 3):
+                    q = b.pick(1, 1.6, 2)
+                    if math.hypot(dy, dz) <= q + .3:
+                        for t in (1, 2) if b.size != "small" else (1,):
+                            b.set(s * (k + t), round(q) + 1 + dy, z + dz, "light_gray_concrete" if math.hypot(dy, dz) < .8 else "black_concrete")
+        b.fill(-k, round(b.pick(1, 1.6, 2)) + 1, z, k, round(b.pick(1, 1.6, 2)) + 1, z, "polished_deepslate")
+    room = shell(b, -k, y, -long, k, y + 5, long, "white_concrete", "light_gray_concrete", "smooth_quartz")
+    b.ring(-k, -long, k, long, y + 1, y + 1, concrete(b.style.dye))
+    b.fill(-k + 1, y + 2, long, k - 1, y + 4, long, glass)
+    for z in range(-long + 2, long - 1):
+        if z % 3:
+            b.set(-k, y + 3, z, glass), b.set(k, y + 3, z, glass)
+    for x in (-k, k):
+        b.set(x, y + 2, long, glow), b.set(x, y + 5, long, "polished_deepslate"), b.set(x, y + 5, -long, "polished_deepslate")
+    b.set(0, y + 5, 0, glow), b.fill(-1, y + 1, -long, 1, y + 3, -long, "white_concrete"), b.door(0, y + 1, -long, "south", wood="iron")
+    b.set(1, y + 2, -long - 1, "stone_button[face=wall,facing=north]"), b.set(1, y + 2, -long + 1, "stone_button[face=wall,facing=south]")
+    for i in range(y + 1):                 # a ramp behind
+        b.set(0, y - i, -long - 1 - i, b.stair("smooth_quartz", "south")) if y - i > 0 else None
+        b.fill(0, 0, -long - 1 - i, 0, y - i - 1, -long - 1 - i, "smooth_quartz") if y - i > 0 else None
+    for z in range(-long + 1, long):
+        room.keep(0, z)
+    b.set(0, y + 1, long - 2, "smooth_quartz_stairs[facing=north]"), b.set(0, y + 1, long - 1, "smooth_quartz")
+    furnish(room, ["chest:" + LAB, "brewing_stand", "bed:white", "blast_furnace", "crafting_table", "tank", "enchanting_table", "chest:" + LAB, "plant"][:b.pick(4, 6, 9)])
+    b.fill(-k + 1, y + 6, -long + 1, k - 1, y + 6, -1, "daylight_detector"), b.fill(k - 1, y + 6, 1, k - 1, y + 8, 1, "iron_bars"), b.set(k - 1, y + 9, 1, "lightning_rod[facing=up]")
+    for x in range(-1, 2):                 # a dish on the roof
+        for z in range(1, 4):
+            b.set(x - (k > 2), y + 7 if x or z != 2 else y + 6, z, "smooth_quartz")
+    line(b, (-k + 1, y, long + 1), (-k + 1, 1, long + 4), "polished_deepslate"), b.set(-k + 1, 0, long + 4, "iron_block")
+    b.entry = None
+    surroundings(b, 2, lamps=0)
+
+
 @kind("habitat_dome")
 def habitat_dome(b: Build) -> None:
     """A garden under glass, for places where nothing grows."""
@@ -644,3 +685,36 @@ def mech(b: Build) -> None:
     b.disc(0, 0, 6 * k, 0, 0, [("gray_concrete", 5), ("cracked_stone_bricks", 1)])
     b.entry = None
     surroundings(b, 1)
+
+
+@kind("neon_tower")
+def neon_tower(b: Build) -> None:
+    glow, glass = tomorrow(b)
+    r, tall = b.pick(3, 4, 5), b.pick(19, 25, 29)
+    dark, other = "black_concrete", b.rng.choice(("magenta", "lime", "yellow", "cyan"))
+    for y in range(0, tall + 1):           # a tower that twists
+        a = y / tall * math.pi / 2
+        for x in range(-r - 3, r + 4):
+            for z in range(-r - 3, r + 4):
+                u, v = x * math.cos(a) + z * math.sin(a), -x * math.sin(a) + z * math.cos(a)
+                far = max(abs(u), abs(v))
+                if far <= r + .4:
+                    edge = far > r - .7
+                    corner = min(abs(u), abs(v)) > r - .9
+                    floor = y % 5 == 0
+                    b.set(x, y, z, glow if corner else dark if edge and floor else glass if edge and y % 5 != 4 else
+                          other + "_concrete" if edge else "gray_concrete" if floor else "air")
+    b.fill(0, 1, 0, 0, tall - 1, 0, dark)
+    for y in range(1, tall + 1):
+        b.set(0, y, 1, "ladder[facing=south]")
+    for y in range(0, tall - 4, 5):
+        room = Room(b, -r + 2, -r + 2, r - 2, r - 2, y + 1, 4)
+        for x in (-1, 0, 1):
+            room.keep(x, 0), room.keep(x, 1), room.keep(x, 2)
+        furnish(room, b.rng.sample(["bed:magenta", "chest:" + LAB, "plant", "jukebox", "brewing_stand", "enchanting_table", "bookshelf"], 3))
+    b.fill(-1, 1, r, 1, 3, r, dark)
+    entrance(b, 0, 1, r)
+    b.fill(0, tall, 0, 0, tall + 1, 0, glow)
+    b.set(0, tall + 2, 0, "end_rod[facing=up]")
+    b.entry = (0, r + 1)
+    surroundings(b, 3)

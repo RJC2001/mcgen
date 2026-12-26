@@ -99,7 +99,20 @@ def overgrow(b: Build, much: float = 1.0) -> None:
 
 
 def ruin(b: Build) -> None:
-    """Breaks holes from the top down; what loses its hold falls."""
+    """A ruin still shows what it was: what falls to pieces at once is broken more gently."""
+    def standing() -> int:
+        return sum(s != AIR and p[1] > 1 for p, s in b.cells.items())
+    whole, cells, data, things = standing(), dict(b.cells), dict(b.data), list(b.entities)
+    for mercy in (0, .15, .3, .45, .6):
+        b.cells, b.data, b.entities = dict(cells), dict(data), list(things)
+        _break(b, mercy)
+        if standing() >= whole * .5 and all(b.cells.get(p, AIR) != AIR for p in b.fixed):
+            break
+    overgrow(b, 1.6)
+
+
+def _break(b: Build, mercy: float) -> None:
+    """Makes holes from the top down; what loses its hold falls."""
     b.box = b.bounds()
     x0, y0, z0, x1, y1, z1 = b.box
     loose_before, adrift_before = _loose(b), _loose(b, AROUND)
@@ -115,9 +128,9 @@ def ruin(b: Build) -> None:
         if any(b.get(x + dx, y + dy, z + dz).name in ("water", "lava") for way, (dx, dy, dz) in FACES.items() if way != "down"):
             continue                       # or the pools would run out
         near = 1 - math.hypot(x - cx, z - cz) / wide
-        risk = .75 * (y / high) + .6 * near + .55 * (field(*p) - .5) - .62
+        risk = .75 * (y / high) + .6 * near + .55 * (field(*p) - .5) - .62 - mercy
         fragile = "glass" in s.name or s.name.endswith(("_door", "_trapdoor", "_carpet"))
-        if risk > 0 and b.rng.random() < min(1, risk * 5) or fragile and b.chance(.45) or b.chance(.03):
+        if risk > 0 and b.rng.random() < min(1, risk * 5) or fragile and b.chance(.45 * (1 - mercy * 1.6)) or b.chance(.03 * (1 - mercy * 1.6)):
             gone.append(p)
         elif s.name in _CRACKED and b.chance(.4):
             b.cells[p] = State(_CRACKED[s.name])
@@ -144,7 +157,6 @@ def ruin(b: Build) -> None:
         if s == AIR and y > 1 and B.is_full(b.get(x, y + 1, z).name) and b.chance(.04) and \
                 any(B.is_full(b.get(x + dx, y, z + dz).name) for dx, _, dz in SIDES.values()):
             b.set(x, y, z, "cobweb")
-    overgrow(b, 1.6)
 
 
 AROUND = [d for d in itertools.product((-1, 0, 1), repeat=3) if d != (0, 0, 0)]

@@ -8,14 +8,25 @@ from .places import places
 
 # Every list has a length that fills whole rows of eight together with the dice.
 ORDER = {
-    "medieval": ("cottage", "tavern", "town_hall", "church", "library", "market", "warehouse",
-                 "blacksmith", "mason", "tailor", "butcher", "bakery", "mill", "stable", "cartographer",
-                 "alchemist", "wizard_tower", "tree_house", "pagoda", "watchtower", "gate", "prison", "castle"),
+    "medieval": ("cottage", "tavern", "town_hall", "church", "library", "market", "warehouse", "blacksmith",
+                 "mason", "tailor", "butcher", "bakery", "mill", "stable", "cartographer"),
+    "sword": ("castle", "watchtower", "gate", "prison", "wizard_tower", "alchemist", "tree_house"),
     "ancient": ("pyramid", "sphinx", "obelisk", "tomb", "ziggurat", "step_pyramid", "stone_circle",
                 "temple", "roman_villa", "baths", "colosseum", "amphitheatre", "triumphal_arch", "aqueduct", "great_wall"),
+    "orient": ("pagoda", "shrine", "tea_house", "dojo", "shogun_castle", "zen_garden", "dragon_gate"),
+    "viking": ("longhouse", "stave_church", "turf_house", "palisade_fort", "burial_mound", "rune_stones", "drakkar"),
+    "pirate": ("pirate_ship", "hull_tavern", "skull_rock", "cannon_fort", "crows_nest", "treasure_dig", "kraken"),
+    "west": ("saloon", "sheriff", "bank", "gold_mine", "water_tank", "covered_wagon", "tipi_camp"),
+    "fairy": ("mushroom_house", "candy_house", "teapot_house", "boot_house", "fairy_castle", "beanstalk", "dragon_nest"),
+    "gothic": ("haunted_house", "witch_house", "vampire_castle", "gothic_cathedral", "crypt", "haunted_tree", "reaper"),
+    "steam": ("inventor_house", "steam_factory", "clock_tower", "airship", "great_engine", "brass_telescope", "clockwork_spider"),
+    "diesel": ("deco_tower", "foundry", "bunker", "oil_derrick", "tank", "biplane", "armoured_train"),
     "modern": ("modern_house", "apartments", "skyscraper", "shop", "restaurant", "school", "hospital",
                "fire_station", "gas_station", "factory", "train_station", "cinema", "swimming_pool", "radio_tower", "crane"),
-    "future": ("capsule_house", "hover_house", "neon_tower", "habitat_dome", "moon_base", "laboratory", "reactor",
+    "cyber": ("neon_tower", "megablock", "noodle_bar", "arcade", "hacker_den", "hologram", "sky_car"),
+    "solar": ("vertical_forest", "solar_house", "hanging_gardens", "algae_tanks", "wind_turbine", "solar_flower", "living_bridge"),
+    "wasteland": ("scrap_shelter", "bus_home", "survivor_tower", "scrap_wall", "crashed_plane", "broken_highway", "dud_bomb"),
+    "future": ("capsule_house", "hover_house", "rover", "habitat_dome", "moon_base", "laboratory", "reactor",
                "energy_tower", "observatory", "teleporter", "hangar", "rocket", "ufo", "space_station", "mech"),
     "water": ("fisher", "stilt_house", "water_mill", "lighthouse", "pier", "ship", "yacht",
               "oil_rig", "submarine", "sea_dome", "sea_base", "shipwreck", "sunken_temple", "giant_shell", "coral_reef"),
@@ -32,10 +43,11 @@ ORDER = {
     "monsters": ("spawner",),
 }
 GROUPS = tuple(ORDER)
-ERAS = ("medieval", "ancient", "modern", "future")
+ERAS = ("medieval", "sword", "ancient", "orient", "viking", "pirate", "west", "fairy",
+        "gothic", "steam", "diesel", "modern", "cyber", "solar", "wasteland", "future")      # the styles of buildings
 TABS = {"buildings": ERAS, **{g: (g,) for g in GROUPS if g not in ERAS}}
 AGEING = {*ERAS, "water", "crops", "decor", "monsters"}    # groups that can be overgrown or ruined
-CELLARS = {"medieval", "modern"}
+CELLARS = {"medieval", "sword", "west", "modern"}
 
 
 class Kind(NamedTuple):
@@ -60,6 +72,6 @@ def kind(key: str, biomes: tuple = (), place: str = "ground"):
 
 def load() -> dict[str, Kind]:
     """All kinds, in the order of the window."""
-    from . import (ancient, animals, crops, decor, future, houses, lairs, machines, modern,  # noqa: F401
-                   nature, sites, water, wonders)
+    from . import (ancient, animals, crops, cyber, decor, east, future, houses, lairs, machines, modern,  # noqa: F401
+                   nature, north, pirates, sites, solar, steam, tales, wasteland, water, west, wonders)
     return {key: KINDS[key] for keys in ORDER.values() for key in keys}

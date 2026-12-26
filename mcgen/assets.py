@@ -219,14 +219,14 @@ class Assets:
         name = state.name
         data = self.json("blockstates/" + name) or self.json("blockstates/" + RENAMED.get(name, name))
         if "multipart" in data:
-            found = []
+            found, usual = [], "true" if "mushroom" in name else "false"      # mushrooms have skin on all sides
             for part in data["multipart"]:
                 when = part.get("when", {})
                 options = when.get("OR") or ([{k: v for c in when["AND"] for k, v in c.items()}] if "AND" in when
                                              else [when])
                 for option in options:
                     if all(self._fits(state, {k: v})[0] and
-                           (state.get(k) or DEFAULTS.get(k, "false")) in str(v).split("|") for k, v in option.items()):
+                           (state.get(k) or DEFAULTS.get(k, usual)) in str(v).split("|") for k, v in option.items()):
                         found.append(part["apply"])
                         break
         else:

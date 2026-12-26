@@ -42,6 +42,11 @@ DIE = "block:mcgen_die"
 LOGO = "block:structure_block[mode=load]"
 TAB_ICONS = {"buildings": "block:bricks", "water": "item:water_bucket", "crops": "item:wheat", "nature": "block:grass_block",
              "decor": "item:painting", "machines": "item:redstone", "animals": "item:cow_spawn_egg", "monsters": "block:spawner"}
+ERA_ICONS = {"medieval": "item:bread", "sword": "item:iron_sword", "ancient": "block:chiseled_sandstone", "orient": "block:cherry_leaves", "viking": "item:iron_axe",
+             "pirate": "item:filled_map", "west": "item:lead", "fairy": "block:red_mushroom_block", "gothic": "block:carved_pumpkin[facing=south]",
+             "steam": "block:waxed_copper_bulb[lit=true]", "diesel": "block:blast_furnace[facing=south,lit=true]", "modern": "block:light_blue_stained_glass", "cyber": "item:end_crystal",
+             "solar": "block:azalea", "wasteland": "item:bone", "future": "item:nether_star"}
+GENRES = {"steam": "Steampunk", "diesel": "Dieselpunk", "cyber": "Cyberpunk", "solar": "Solarpunk"}
 GADGET_ICONS = {"no": "item:barrier", "heal": "item:golden_apple", "speed": "item:sugar", "jump": "item:rabbit_foot", "night_eyes": "item:golden_carrot",
                 "gills": "item:pufferfish", "unseen": "item:fermented_spider_eye", "float": "item:phantom_membrane", "day_night": "item:clock_00",
                 "weather": "item:water_bucket", "fireworks": "item:firework_rocket", "gift": "item:emerald", "music": "item:music_disc_cat",
@@ -105,12 +110,14 @@ class Button(tk.Canvas):
     """A button of the game with an icon, a word or both."""
 
     def __init__(self, master, app: "App", command, words_: str = "", icon: str = "", tip: str = "", side: int = 0,
-                 wide: int = 0, high: int = 0, main: bool = False, bg: str = BG, pointer: str = "click"):
+                 wide: int = 0, high: int = 0, main: bool = False, bg: str = BG, pointer: str = "click", stacked: bool = False):
+        self.stacked = stacked                             # the icon over the word
         self.app, self.command, self.words, self.icon, self.main = app, command, words_, icon, main
         self.side = side or app.u(24)
         self.chosen, self.enabled, self.over, self.pointer = False, True, False, pointer
         self.picture_ = None                               # a picture of its own instead of an icon
         letters = app.skin.text(words_, scale=app.px).width if words_ else 0
+        self.need = letters + (self.side + app.u(6) if icon and not stacked else 0) + app.u(4)
         wide = wide or letters + (self.side + app.u(6) if icon else 0) + app.u(16 if words_ else 8)
         high = high or max(app.u(32), self.side + app.u(8))
         super().__init__(master, width=wide, height=high, bg=bg, bd=0, highlightthickness=0,
@@ -171,6 +178,11 @@ class Button(tk.Canvas):
         if picture and not self.enabled:
             picture = picture.copy()
             picture.putalpha(picture.getchannel("A").point(lambda v: v // 4))
+        if self.stacked and picture and letters:
+            top = (self.high - picture.height - letters.height) // 2
+            face.alpha_composite(picture, (max(0, (self.wide - picture.width) // 2), max(0, top)))
+            face.alpha_composite(letters, (max(0, (self.wide - letters.width) // 2), max(0, top + picture.height)))
+            picture = letters = None
         if picture:
             face.alpha_composite(picture, (max(0, x), max(0, (self.high - picture.height) // 2)))
             x += picture.width + app.u(6)
@@ -228,6 +240,7 @@ class Grid(tk.Frame):
 
     def __init__(self, master, across: int, gap: int, high: float = 1, bg: str = PANEL):
         super().__init__(master, bg=bg)
+        self.most = across
         self.across, self.gap, self.high, self.items, self.side = across, gap, high, [], 0
         self.bind("<Configure>", lambda e: self.lay(e.width))
 
@@ -237,8 +250,20 @@ class Grid(tk.Frame):
         button.grid(row=n // self.across, column=n % self.across, padx=(0, self.gap), pady=(0, self.gap))
         return button
 
+    def _fit(self, wide: int):
+        """Words are never cut: half as many buttons across when the longest one does not fit."""
+        need = max((b.need for b in self.items if b.words), default=0)
+        across = self.most
+        while across > 1 and wide // across - self.gap < need:
+            across //= 2
+        if across != self.across:
+            self.across, self.side = across, 0
+            for n, button in enumerate(self.items):
+                button.grid(row=n // across, column=n % across)
+
     def lay(self, wide: int):
         """``high`` is a share of the width, or a height of its own when over 4."""
+        self._fit(wide)
         side = wide // self.across - self.gap
         if side != self.side and side > 8:
             self.side = side
@@ -397,8 +422,8 @@ class App(tk.Tk):
         self._header()
         body = tk.Frame(self, bg=BG)
         body.pack(fill="both", expand=True, padx=u(12), pady=(u(8), u(12)))
-        body.columnconfigure(0, weight=5, uniform="body")
-        body.columnconfigure(1, weight=6, uniform="body")
+        body.columnconfigure(0, weight=1, uniform="body")
+        body.columnconfigure(1, weight=1, uniform="body")
         body.rowconfigure(0, weight=1)
         left = tk.Frame(body, bg=BG)
         left.grid(row=0, column=0, sticky="nsew", padx=(0, u(12)))
@@ -466,12 +491,12 @@ class App(tk.Tk):
     def _choices(self, parent):
         u = self.u
         self.buttons: dict[tuple, Button] = {}
-        self.tabs = Grid(parent, 4, u(4), u(34), BG)
+        self.tabs = Grid(parent, 4, u(4), u(52), BG)
         self.tabs.pack(fill="x", pady=(0, u(6)))
         for key in TABS:
             self.buttons["tab", key] = self.tabs.add(Button(
                 self.tabs, self, lambda k=key: self._choose_group(self.era if k == "buildings" else k), self.tr(key),
-                TAB_ICONS[key], side=u(24), wide=u(120), high=u(34)))
+                TAB_ICONS[key], side=u(24), wide=u(108), high=u(52), stacked=True))
         self.gallery = tk.Frame(parent, bg=BG)
         self.gallery.pack(fill="x")
         self._fill_gallery()
@@ -521,11 +546,11 @@ class App(tk.Tk):
             del self.buttons[key]
         box, self.kind_word = self._section(self.gallery, "buildings" if group in ERAS else group)
         if group in ERAS:
-            eras = Grid(box, 4, u(4), u(30))
+            eras = Grid(box, 4, u(4), u(27))
             eras.pack(fill="x", padx=(u(8), u(4)), pady=(0, u(4)))
             for key in ERAS:
                 self.buttons["group", key] = eras.add(Button(
-                    eras, self, lambda k=key: self._choose_group(k), self.tr(key), wide=u(110), high=u(30), bg=PANEL))
+                    eras, self, lambda k=key: self._choose_group(k), self.tr(key), ERA_ICONS[key], GENRES.get(key, ""), side=u(20), wide=u(108), high=u(27), bg=PANEL))
         if group in LIVING:
             grid = Grid(box, 15, u(3))
             for key in (RANDOM, *LIVING[group][1]):
@@ -575,7 +600,9 @@ class App(tk.Tk):
         box = tk.Frame(parent, bg=PANEL, highlightthickness=u(2), highlightbackground=EDGE)
         box.pack(side="bottom", fill="x", pady=(u(10), 0))
         self.fact = Words(box, self, "", TEXT, PANEL)
-        self.fact.pack(anchor="w", padx=u(10), pady=(u(8), u(4)))
+        self.fact.pack(anchor="w", padx=u(10), pady=(u(6), 0))
+        self.fact2 = Words(box, self, "", MUTED, PANEL)
+        self.fact2.pack(anchor="w", padx=u(10), pady=(0, u(4)))
         self.materials = tk.Frame(box, bg=PANEL, height=u(40))
         self.materials.pack(fill="x", padx=u(10), pady=(0, u(8)))
         self._show_facts()
@@ -651,7 +678,7 @@ class App(tk.Tk):
         self.busy = True
         self.remember()
         self.generate_button.enable(False)
-        self.fact.say(self.tr("working"), MUTED)
+        self.fact.say(self.tr("working"), MUTED), self.fact2.say("")
         self.canvas.configure(cursor=self.pointer("wait"))
         config = Config(**self.choices)
 
@@ -691,15 +718,16 @@ class App(tk.Tk):
             child.destroy()
         s, u = self.structure, self.u
         if s is None:
-            self.fact.say(self.tr("empty_preview" if self.assets.zip else "no_game"), MUTED)
+            self.fact.say(self.tr("empty_preview" if self.assets.zip else "no_game"), MUTED), self.fact2.say("")
             return
         c = s.config
         found = s.materials()
         what = self.tr(c.mob if c.group in LIVING else c.kind)
         if c.gadget != "no":
             what += " + " + self.tr("gadget_" + c.gadget)
-        self.fact.say(f"{what}, {self.tr(c.biome)}  {s.size[0]}×{s.size[1]}×{s.size[2]}  {self.tr('blocks')}: {sum(found.values())}")
-        room = max(4, (self.winfo_width() * 6 // 11 - u(60)) // u(64))
+        self.fact.say(f"{what}, {self.tr(c.biome)}")
+        self.fact2.say(f"{s.size[0]}×{s.size[1]}×{s.size[2]}  {self.tr('blocks')}: {sum(found.values())}", MUTED)
+        room = max(4, (self.winfo_width() // 2 - u(60)) // u(64))
         for name, many in found.most_common(room if self.winfo_width() > 200 else 12):
             cell = tk.Frame(self.materials, bg=PANEL)
             cell.pack(side="left", padx=(0, u(6)))

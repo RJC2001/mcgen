@@ -51,6 +51,25 @@ def line(b: Build, p, q, block, r: float = 0, keep: bool = False) -> None:
             b.set(round(x), round(y), round(z), b.mix(block), keep)
 
 
+def turret(b: Build, cx, cz, r, y0, y1, wall, floor, step: int = 5, glass: str = "") -> list[Room]:
+    """A round tower with a floor every ``step`` levels and a ladder by its north wall."""
+    b.disc(cx, cz, r, y0, y0, wall)
+    b.disc(cx, cz, r, y0 + 1, y1, "air"), b.disc(cx, cz, r, y0 + 1, y1, wall, inner=r - .9)
+    rooms, k = [], max(1, int((r - 1) * .72))
+    levels = list(range(y0, y1 - 2, step))
+    for y in levels:
+        b.disc(cx, cz, r - 1, y, y, floor)
+        room = Room(b, cx - k, cz - k, cx + k, cz + k, y + 1, step - 1)
+        for z in range(cz - r + 1, cz + 1 if y == y0 else cz - r + 3):
+            room.keep(cx, z)
+        rooms.append(room)
+        for x, z in ((cx - r, cz), (cx + r, cz), *(((cx, cz + r),) if y > y0 else ())):
+            b.set(x, y + 2, z, glass or b.style.glass), b.set(x, y + 3, z, glass or b.style.glass)
+    for y in range(y0 + 1, levels[-1] + 1):
+        b.set(cx, y, cz - r + 1, "ladder[facing=south]"), b.set(cx, y, cz - r, b.mix(wall))
+    return rooms
+
+
 def column(b: Build, x, z, y0, y1, stone: str, shaft: str = "") -> None:
     """A pillar with a base and a head."""
     b.fill(x, y0, z, x, y1, z, shaft or B.full(stone))

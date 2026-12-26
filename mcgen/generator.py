@@ -207,6 +207,12 @@ def _finish(b: Build, config: Config, seed: int) -> Structure:
                 near = (p[0] + dx, p[1] + dy, p[2] + dz)
                 if b.get(*near).name in ("vine", "snow", "moss_carpet", "pale_moss_carpet"):
                     b.set(*near, "air")
+    for (x, y, z), s in list(b.cells.items()):                # a chest does not open under a block, a barrel does
+        above = b.get(x, y + 1, z).name
+        if s.name == "chest" and B.is_full(above) and "glass" not in above and not above.endswith("_leaves"):
+            b.cells[x, y, z] = State("barrel", (("facing", s.get("facing", "up")), ("open", "false")))
+            if (x, y, z) in b.data:
+                b.data[x, y, z] = {**b.data[x, y, z], "id": "minecraft:barrel"}
     _put_out(b)
     _keep_dry(b, KINDS[config.kind])
     B.join(b.cells)

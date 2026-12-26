@@ -405,6 +405,7 @@ def held(cells: dict, pos: tuple) -> bool:
 # materials that come in stairs, slabs and walls
 # ---------------------------------------------------------------------------
 WITH_STAIRS = set(WOODS) | {
+    "waxed_cut_copper", "waxed_exposed_cut_copper", "waxed_weathered_cut_copper", "waxed_oxidized_cut_copper",
     "bamboo_mosaic", "stone", "cobblestone", "mossy_cobblestone", "stone_bricks", "mossy_stone_bricks", "granite",
     "polished_granite", "diorite", "polished_diorite", "andesite", "polished_andesite", "bricks", "mud_bricks",
     "sandstone", "smooth_sandstone", "red_sandstone", "smooth_red_sandstone", "prismarine",

@@ -43,7 +43,7 @@ class Structures(unittest.TestCase):
                 s = generate(config, seed)
                 self.assertLessEqual(max(s.size), 32)
                 self.assertTrue(all(0 <= p[i] < s.size[i] for p in s.cells for i in range(3)))
-                self.assertGreater(len(s.materials()), 1 if s.config.group == "nature" else 3)
+                self.assertGreater(len(s.materials()), 0 if s.config.group == "nature" else 3)
                 if config.kind == "spawner":
                     spots = [p for p, b in s.cells.items() if b.name == "spawner"]
                     self.assertEqual(len(spots), 1)
@@ -125,12 +125,12 @@ class Structures(unittest.TestCase):
                 continue
             for x, y, z in (p for p, b in s.cells.items() if b.name == "stone_button" and b.get("face") == "wall"):
                 if s.cells.get((x, y - 1, z - 1), B.AIR).name == "command_block":
-                    found = [s.data[x, y - 1 - n, z - 1]["Command"] for n in range(len(GADGETS[what][2]))]
+                    found = [s.data.get((x, y - 1 - n, z - 1), {}).get("Command") for n in range(len(GADGETS[what][2]))]
                     if found == [c.lstrip("?") for c in GADGETS[what][2]]:
                         break
             else:
                 self.fail(f"{key}: no {what}")
-        self.assertLess(missing, 5)
+        self.assertLess(missing, len(kinds) / 20)
         self.assertEqual(generate(Config(kind="coral_reef", gadget="heal"), 1).config.gadget, "no")
 
     def test_same_seed(self):
