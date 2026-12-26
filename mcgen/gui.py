@@ -22,8 +22,9 @@ from . import sounds
 from .assets import Assets, find_jars, words
 from .animals import ANIMALS
 from .blocks import State
+from .events import EVENTS, FITS
 from .gadgets import GADGETS
-from .generator import (KINDS, RANDOM, SIZES, WEARS, Config, Structure, generate, give_command, needs, suited, to_nbt,
+from .generator import (gadgets_fit, KINDS, RANDOM, SIZES, WEARS, Config, Structure, generate, give_command, needs, suited, to_nbt,
                         world_folders)
 from .i18n import LANGUAGES, tr
 from .kinds import AGEING, CELLARS, ERAS, GROUPS, ORDER, TABS
@@ -47,7 +48,10 @@ ERA_ICONS = {"medieval": "item:bread", "sword": "item:iron_sword", "ancient": "b
              "steam": "block:waxed_copper_bulb[lit=true]", "diesel": "block:blast_furnace[facing=south,lit=true]", "modern": "block:light_blue_stained_glass", "cyber": "item:end_crystal",
              "solar": "block:azalea", "wasteland": "item:bone", "future": "item:nether_star"}
 GENRES = {"steam": "Steampunk", "diesel": "Dieselpunk", "cyber": "Cyberpunk", "solar": "Solarpunk"}
-GADGET_ICONS = {"no": "item:barrier", "heal": "item:golden_apple", "speed": "item:sugar", "jump": "item:rabbit_foot", "night_eyes": "item:golden_carrot",
+GADGET_ICONS = {"gate": "item:iron_door", "lights": "block:glowstone", "fire": "item:campfire", "xray": "block:glass", "paint": "item:brush", "bloom": "block:cherry_leaves",
+                "grow": "item:bone_meal", "guests": "item:carrot_on_a_stick", "raid": "item:crossbow_standby", "alarm": "item:bell", "treasure": "block:chest", "feast": "item:cooked_beef",
+                "scare": "block:jack_o_lantern[facing=south]", "salvo": "block:tnt", "launch": "item:elytra",
+                "no": "item:barrier", "heal": "item:golden_apple", "speed": "item:sugar", "jump": "item:rabbit_foot", "night_eyes": "item:golden_carrot",
                 "gills": "item:pufferfish", "unseen": "item:fermented_spider_eye", "float": "item:phantom_membrane", "day_night": "item:clock_00",
                 "weather": "item:water_bucket", "fireworks": "item:firework_rocket", "gift": "item:emerald", "music": "item:music_disc_cat",
                 "guard": "item:iron_golem_spawn_egg"}
@@ -321,8 +325,9 @@ class App(tk.Tk):
         kept = self.settings.get("choices", {})
         self.choices = {k: kept.get(k, RANDOM) for k in ("group", "kind", "mob", "biome", "size", "wear", "cellar", "gadget")}
         self.choices["loot"] = kept.get("loot", "yes")
+        self.choices["gadget"] = "no"      # commands only for who asks for them
         if Config(**self.choices).errors():
-            self.choices = {**dict.fromkeys(self.choices, RANDOM), "loot": "yes"}
+            self.choices = {**dict.fromkeys(self.choices, RANDOM), "loot": "yes", "gadget": "no"}
         self._sort_out()
         self.structure: Structure | None = None
         self.mesh: Mesh | None = None
@@ -510,7 +515,7 @@ class App(tk.Tk):
         self.gadget_box, self.gadget_word = self._section(parent, "gadget")
         grid = Grid(self.gadget_box, 15, u(3))
         grid.pack(fill="x", padx=(u(8), u(5)), pady=(0, u(6)))
-        for key in (RANDOM, "no", *GADGETS):
+        for key in (RANDOM, "no", *GADGETS, *EVENTS):
             self.buttons["gadget", key] = grid.add(Button(
                 grid, self, lambda k=key: self._choose("gadget", k), icon=DIE if key == RANDOM else GADGET_ICONS[key],
                 tip=self.tr("gadget_" + key if key != RANDOM else key), side=u(32), wide=u(36), high=u(36), bg=PANEL))
@@ -663,10 +668,14 @@ class App(tk.Tk):
             button.choose(group in TABS[key] if what == "tab" else self.choices[what] == key)
         self.kind_word.say(self.tr(self.choices["mob" if group in LIVING else "kind"]))
         self.biome_word.say(self.tr(self.choices["biome"]))
+        for key in (*GADGETS, *EVENTS):    # only what can happen there
+            fits = gadgets_fit(Config(**{**self.choices, "biome": RANDOM, "gadget": key}))
+            self.buttons["gadget", key].enable(fits)
+            if not fits and self.choices["gadget"] == key:
+                self.choices["gadget"] = "no"
+                self.buttons["gadget", key].choose(False), self.buttons["gadget", "no"].choose(True)
         gadget = self.choices["gadget"]
         self.gadget_word.say(self.tr("gadget_" + gadget if gadget != RANDOM else gadget))
-        for key in GADGETS:                # the sea would wash the button away
-            self.buttons["gadget", key].enable(self.choices["kind"] not in KINDS or KINDS[self.choices["kind"]].place != "seabed")
         for what, groups in (("wear", AGEING), ("cellar", CELLARS)):       # only where it means something
             for widget in self.rows[what]:
                 widget.grid() if group in groups else widget.grid_remove()

@@ -13,6 +13,7 @@ from . import nbt, wear
 from .blocks import AIR, State
 from .build import LIMIT, Build
 from .animals import ANIMALS
+from .events import EVENTS, FITS
 from .gadgets import GADGETS, post
 from .kinds import AGEING, CELLARS, GROUPS, TABS, load
 from .lairs import LAIRS
@@ -41,11 +42,12 @@ class Config:
 
     def errors(self) -> list[str]:
         allowed = {"kind": KINDS, "group": (*GROUPS, *TABS), "biome": STYLES, "size": SIZES, "wear": WEARS, "loot": ("yes", "no"),
-                   "cellar": ("yes", "no"), "mob": {**LAIRS, **ANIMALS}, "gadget": ("no", *GADGETS)}
+                   "cellar": ("yes", "no"), "mob": {**LAIRS, **ANIMALS}, "gadget": ("no", *GADGETS, *EVENTS)}
         return [f"{key}: {getattr(self, key)}" for key, values in allowed.items()
                 if getattr(self, key) != RANDOM and getattr(self, key) not in values] or (
                     [f"{self.biome}: not for {self.mob if self.mob != RANDOM else self.kind if self.kind != RANDOM else self.group}"]
-                    if self.biome not in (RANDOM, *suited(self)) else [])
+                    if self.biome not in (RANDOM, *suited(self)) else []) or (
+                        [] if gadgets_fit(self) or self.gadget not in EVENTS else [f"{self.gadget}: not for {self.kind if self.kind != RANDOM else self.group}"])
 
 
 def _homes(config: Config) -> dict[tuple, tuple]:
@@ -81,7 +83,7 @@ class Structure:
     style: Style = field(repr=False, default=None)
 
     def materials(self) -> Counter:
-        return Counter(s.name for s in self.cells.values() if s != AIR)
+        return Counter(s.name for s in self.cells.values() if s != AIR and s.name != "light")
 
     def scene(self) -> dict[tuple, State]:
         """The blocks and, for the preview, whoever lives there."""
@@ -110,6 +112,8 @@ def needs(config: Config) -> str:
 
 def gadgets_fit(config: Config) -> bool:
     """Whether a post with a button can stand there: water would wash it away."""
+    if config.gadget in EVENTS:            # these happen only to some
+        return any(kind in FITS[config.gadget] for kind, _ in _homes(config))
     return config.kind not in KINDS or KINDS[config.kind].place != "seabed"
 
 
@@ -117,6 +121,8 @@ def decide(config: Config, rng: random.Random) -> Config:
     """Replaces every ``random`` with a choice that suits the others."""
     c = config
     homes = {who: biomes for who, biomes in _homes(c).items() if c.biome in (RANDOM, *biomes)}
+    if c.gadget in EVENTS:
+        homes = {who: biomes for who, biomes in homes.items() if who[0] in FITS[c.gadget]} or homes
     several = {k for k, _ in homes}
     kind = rng.choices(sorted(several), [12 if k in ("spawner", "habitat") else 1 for k in sorted(several)])[0]
     kind, mob = rng.choice([who for who in homes if who[0] == kind])
@@ -136,7 +142,7 @@ def decide(config: Config, rng: random.Random) -> Config:
     if c.group not in CELLARS:
         c = replace(c, cellar="no")
     if c.gadget == RANDOM:
-        c = replace(c, gadget=rng.choice(list(GADGETS)) if rng.random() < .35 else "no")
+        c = replace(c, gadget=rng.choice([*GADGETS, *(e for e in EVENTS if c.kind in FITS[e])]) if rng.random() < .35 else "no")
     if not gadgets_fit(c):
         c = replace(c, gadget="no")
     return c
@@ -149,12 +155,15 @@ def generate(config: Config, seed: int | None = None) -> Structure:
     if seed is None:
         seed = random.SystemRandom().randrange(2 ** 32)
     rng = random.Random(seed)
-    c = decide(config, rng)
-    b = Build(STYLES[c.biome], rng, c.size, c.loot == "yes", c.cellar == "yes", c.mob)
-    KINDS[c.kind].make(b)
-    B.join(b.cells)
-    b.settle()
-    if c.gadget != "no" and not post(b, c.gadget, KINDS[c.kind].place == "ground"):
+    for _ in range(6 if config.gadget in EVENTS else 1):       # not every biome has the trees or lamps an event needs
+        c = decide(config, rng)
+        b = Build(STYLES[c.biome], rng, c.size, c.loot == "yes", c.cellar == "yes", c.mob)
+        b.kind = c.kind
+        KINDS[c.kind].make(b)
+        B.join(b.cells)
+        b.settle()
+        if c.gadget == "no" or post(b, {**GADGETS, **EVENTS}[c.gadget], KINDS[c.kind].place == "ground"):
+            break
         c = replace(c, gadget="no")
     if c.wear == "overgrown":
         wear.overgrow(b)

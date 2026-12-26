@@ -10,6 +10,7 @@ from mcgen import blocks as B
 from mcgen import nbt
 from mcgen.animals import ANIMALS
 from mcgen.assets import Assets, find_jars
+from mcgen.events import EVENTS, FITS
 from mcgen.gadgets import GADGETS
 from mcgen.generator import KINDS, SIZES, WEARS, Config, generate, suited, to_nbt
 from mcgen.kinds import ERAS, ORDER, TABS
@@ -132,6 +133,27 @@ class Structures(unittest.TestCase):
                 self.fail(f"{key}: no {what}")
         self.assertLess(missing, len(kinds) / 20)
         self.assertEqual(generate(Config(kind="coral_reef", gadget="heal"), 1).config.gadget, "no")
+
+    def test_events(self):
+        """What happens to a building is tied to the command blocks, never to a place in the world."""
+        failed = []
+        for n, what in enumerate(EVENTS):
+            for i, key in enumerate(sorted(FITS[what])[n % 4::4]):
+                s = generate(Config(kind=key, gadget=what, size=SIZES[i % 3]), i)
+                if s.config.gadget == "no":
+                    failed.append((what, key))
+                    continue
+                self.assertLessEqual(max(s.size), 32)
+                texts = [s.data[p]["Command"] for p, b in s.cells.items() if b.name.endswith("command_block")]
+                self.assertTrue(texts, (what, key))
+                for fill in (t.split() for t in texts if t.startswith("fill ")):
+                    self.assertTrue(all(w.startswith("~") for w in fill[1:7]), fill)
+                    r, low, high = int(fill[4][1:]), int(fill[2][1:] or 0), int(fill[5][1:] or 0)
+                    self.assertEqual((fill[1], fill[3], fill[6]), (f"~-{r}", f"~-{r}", f"~{r}"))
+                    self.assertLessEqual((2 * r + 1) ** 2 * (high - low + 1), 32768)
+        self.assertLess(len(failed), 12, failed)
+        self.assertTrue(Config(kind="cottage", gadget="gate").errors())
+        self.assertEqual(generate(Config(gadget="gate"), 3).config.kind in FITS["gate"], True)
 
     def test_same_seed(self):
         for config, seed in list(samples())[::9]:

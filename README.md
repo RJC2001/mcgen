@@ -49,7 +49,10 @@ load them. The newest creatures and biomes need a newer game; the window says so
   with: a wizard's hut, a weather tower, teleports, a wheel of fortune, an arena,
   a secret door, a music box and a shooting range.
 - 13 gadgets, such as healing, weather or fireworks: a post with a button by any
-  building, whatever its kind. They need command blocks to be turned on.
+  building, whatever its kind. 15 events happen only where they fit: gates open,
+  lights go out, walls turn to glass, raiders or guests come. A turned or mirrored
+  building works the same. They need command blocks to be turned on; without your
+  choice there are none.
 - Homes for 44 animals, villagers and golems, which live there, and
   lairs with a spawner for 44 mobs: every spawn egg of the game but the Wither
   and the Ender Dragon, which wreck the land.

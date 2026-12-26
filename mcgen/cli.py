@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from .animals import ANIMALS
+from .events import EVENTS
 from .gadgets import GADGETS
 from .generator import KINDS, RANDOM, SIZES, WEARS, Config, generate, give_command, to_nbt, world_folders
 from .kinds import GROUPS, TABS
@@ -18,8 +19,8 @@ from .styles import STYLES
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="mcgen", description="Random structures for Minecraft's structure block.")
     for name, values in (("group", (*GROUPS, *TABS)), ("kind", KINDS), ("mob", {**LAIRS, **ANIMALS}), ("biome", STYLES), ("size", SIZES), ("wear", WEARS),
-                         ("cellar", ("yes", "no")), ("loot", ("yes", "no")), ("gadget", ("no", *GADGETS))):
-        p.add_argument("--" + name, choices=[RANDOM, *values], default="yes" if name == "loot" else RANDOM,
+                         ("cellar", ("yes", "no")), ("loot", ("yes", "no")), ("gadget", ("no", *GADGETS, *EVENTS))):
+        p.add_argument("--" + name, choices=[RANDOM, *values], default={"loot": "yes", "gadget": "no"}.get(name, RANDOM),
                        metavar=name.upper(), help=", ".join(values))
     p.add_argument("--seed", type=int, help="the same seed and choices give the same structure")
     p.add_argument("--world", type=Path, help="folder of a world: the file goes where its structure blocks look")

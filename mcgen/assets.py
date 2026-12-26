@@ -390,7 +390,7 @@ class Assets:
     def _plain(self, state: State) -> list[Face]:
         """A block in one colour, in about the shape it has in the game."""
         name = state.name
-        if name in ("air", "structure_void", "cave_air"):
+        if name in ("air", "structure_void", "cave_air", "light"):
             return []
         whole = B.is_full(name)
         boxes = [((0, 0, 0), (16, 16, 16))]

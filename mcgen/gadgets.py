@@ -7,6 +7,7 @@ from its block, so a structure may be turned or put down twice.
 from __future__ import annotations
 
 import json
+import re
 
 from . import blocks as B
 from .blocks import State
@@ -108,10 +109,10 @@ def desk(b: Build, x, y, z, text: str, mark: str, texts, top: str = "") -> None:
     label(b, x, y + 2, z, text, mark, "south")
 
 
-def pillar(b: Build, x, y, z, text: str, mark: str, texts) -> None:
+def pillar(b: Build, x, y, z, text: str, mark: str, texts, stone: str = "") -> None:
     """A stone with a button and a sign on the ground at ``y``, the commands under it."""
     commands(b, x, y, z, texts)
-    b.set(x, y + 1, z, solid(b))
+    b.set(x, y + 1, z, stone or solid(b))
     b.fixed |= {(x, y + 1, z), (x, y, z + 1)}
     button(b, x, y + 1, z + 1)
     label(b, x, y + 2, z, text, mark)
@@ -179,16 +180,73 @@ def _spot(b: Build, deep: int, land: bool) -> tuple | None:
     return None
 
 
-def post(b: Build, what: str, land: bool) -> bool:
-    """Puts a post with the gadget by the building; tells whether there was room."""
-    text, mark, texts = GADGETS[what]
-    spot = _spot(b, len(texts), land)
+_AROUND = {"down": (0, -1, 0), "north": (0, 0, -1), "west": (-1, 0, 0), "east": (1, 0, 0), "south": (0, 0, 1), "up": (0, 1, 0)}
+
+
+def _path(b: Build, spot, many: int, land: bool, straight: bool) -> list[tuple] | None:
+    """Hidden places for ``many`` commands, each next to the one before: down as far as three, then aside.
+
+    A command that waits for the one before it looks at what is right behind, so those all go ``straight``.
+    """
+    x0, y0, z0, x1, y1, z1 = b.bounds()
+    low = max(y1 - LIMIT + 1, min(y0, spot[1] - 5))
+
+    def hidden(p) -> bool:
+        x, y, z = p
+        if not (x0 <= x <= x1 and low <= y < spot[1] and z0 <= z <= z1) or p in b.data or p in b.fixed:
+            return False
+        if p not in b.cells:
+            return land and y <= 0
+        above = b.get(x, y + 1, z).name
+        return B.is_full(b.get(*p).name) and above not in ("air", "farmland") and above not in _WET and B.is_full(above) or p[0] == spot[0] and p[2] == spot[2]
+
+    way, tried = [spot], 0
+    stack = [iter(_AROUND.values())]
+    if straight:                           # one below another
+        way = [(spot[0], spot[1] - i, spot[2]) for i in range(many)]
+        return way if all(map(hidden, way[1:])) else None
+    while len(way) < many:
+        tried += 1
+        if tried > 4000:
+            return None
+        step = next(stack[-1], None)
+        if step is None:
+            way.pop(), stack.pop()
+            if not way:
+                return None
+            continue
+        p = tuple(a + d for a, d in zip(way[-1], step))
+        if p in way or not hidden(p) or step == (0, -1, 0) and p[1] < spot[1] - 2 and p[1] < y0 and p[1] < -2:
+            continue
+        way.append(p), stack.append(iter(_AROUND.values()))
+    return way
+
+
+def post(b: Build, gadget: tuple, land: bool) -> bool:
+    """Puts a post with the gadget by the building; tells whether there was room.
+
+    The commands are given, or made for the place where the post stands.
+    """
+    text, mark, texts = gadget
+    spot = _spot(b, 3 if callable(texts) else len(texts), land)
     if spot is None:
+        return False
+    before = dict(b.cells)
+    texts = texts(b, spot) if callable(texts) else texts
+    way = _path(b, spot, len(texts), land, any(isinstance(t, str) and t.startswith("?") for t in texts)) if texts else None
+    if way is None:
+        b.cells = before
         return False
     x, y, z = spot
     for dz in (0, 1):                      # tall plants go as a whole
         for dy in (1, 2, 3):
             if dy < 3 or b.get(x, y + dy, z + dz).name in B.PLANTS:
                 b.set(x, y + dy, z + dz, "air")
-    pillar(b, x, y, z, text, mark, texts)
+    turns = {step: name for name, step in _AROUND.items()}
+    touched = {re.split(r"[\[ ]", w)[0] for t in texts if not isinstance(t, str) for w in (t.old, t.new)}
+    for i, (p, t) in enumerate(zip(way, texts)):
+        facing = turns[tuple(q - a for q, a in zip(way[i + 1], p))] if i + 1 < len(way) else "down"
+        command(b, *p, t if isinstance(t, str) else t.at(*p), facing, i > 0)
+    stone = next(s for s in (solid(b), "stone_bricks", "polished_andesite", "smooth_stone") if s not in touched)
+    pillar(b, x, y, z, text, mark, (), stone)
     return True
