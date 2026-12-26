@@ -43,7 +43,7 @@ def lean_to(b: Build, x0, z0, x1, z1, high: int = 3, floor=None) -> None:
             b.set(x, high + 1, z, b.slab(st.trim if edge else st.roof), keep=True)
 
 
-@kind("cottage", "village")
+@kind("cottage")
 def cottage(b: Build) -> None:
     w, d = _size(b)
     rooms = house(b, 0, 0, w, d, floors=b.pick(1, 1, 2))
@@ -55,7 +55,45 @@ def cottage(b: Build) -> None:
     surroundings(b, 3, trees=b.pick(0, 1, 1))
 
 
-@kind("blacksmith", "village")
+@kind("town_hall")
+def town_hall(b: Build) -> None:
+    """A big house with a clock tower over the door."""
+    st = b.style
+    w, d, floors = b.pick((10, 8, 1), (14, 9, 2), (20, 11, 2))
+    rooms = house(b, 0, 0, w, d, floors, 4, "side" if not st.flat else "flat", stone_first=True)
+    furnish(rooms[0], ["lamp", "lectern", "shelf", "cartography_table", "chest:village/village_cartographer", "table", "banner", "plant", "bell", "shelf"])
+    for room in rooms[1:]:
+        furnish(room, ["lamp", "shelves", "table", "chest:village/village_temple", "lectern", "shelf", "banner", "plant", "chest:" + HOME])
+    m, z0, z1 = w // 2, d - 1, d + 3
+    tall = min(23, b.top + b.pick(2, 3, 3))
+    b.fill(m - 2, 0, z0, m + 2, 1, z1, b.aged(st.base))
+    b.fill(m - 2, 2, z0 + 1, m + 2, tall, z1, "air"), b.ring(m - 2, z0, m + 2, z1, 2, tall, b.aged(st.stone))
+    b.fill(m - 1, 2, z0, m + 1, tall, z1 - 1, "air")
+    b.fill(m, 2, z0, m, 4, z0, "air")
+    b.fill(m - 1, 6, z0 + 1, m + 1, 6, z1 - 1, B.full(st.floor))
+    b.ring(m - 2, z0, m + 2, z1, 6, 6, B.full(st.accent))
+    for y in range(6, tall):               # the wall of the house stays behind the tower
+        b.fill(m - 1, y, z0, m + 1, y, z0, b.aged(st.stone))
+    c = tall - 2                           # the clock
+    b.fill(m - 1, c - 1, z1, m + 1, c + 1, z1, "smooth_quartz")
+    b.set(m, c, z1, "black_concrete"), b.set(m, c + 1, z1, "black_concrete"), b.set(m + 1, c, z1, "black_concrete")
+    for z in range(z0 + 1, z1):
+        b.set(m - 2, c, z, st.glass) if z == d + 1 else None
+        b.set(m + 2, c, z, st.glass) if z == d + 1 else None
+    b.ring(m - 2, z0, m + 2, z1, tall, tall, B.full(st.accent))
+    top = hip(b, m - 2, z0, m + 2, z1, tall + 1, st.roof if not st.flat else st.trim, st.trim, steep=True)
+    b.set(m, top + 1, d + 1, "lightning_rod[facing=up]")
+    b.door(m, 2, z1)
+    b.set(m, 4, z1, b.mix(b.aged(st.stone)))
+    for x in (m - 1, m + 1):
+        b.set(x, 4, z1 + 1, State(st.dye + "_wall_banner", (("facing", "south"),)))
+    steps(b, m, 1, z1 + 1, wide=1)
+    b.lamp(m, 5, d + 1, hanging=True)
+    b.entry = (m, z1 + 2)
+    surroundings(b, 3, trees=b.pick(0, 1, 1))
+
+
+@kind("blacksmith")
 def blacksmith(b: Build) -> None:
     st = b.style
     w, d = b.pick((6, 6), (8, 8), (10, 10))
@@ -95,7 +133,7 @@ def blacksmith(b: Build) -> None:
     surroundings(b, 3)
 
 
-@kind("alchemist", "village")
+@kind("alchemist")
 def alchemist(b: Build) -> None:
     st = b.style
     w, d = b.pick((6, 6), (8, 8), (10, 10))
@@ -128,7 +166,7 @@ def alchemist(b: Build) -> None:
     surroundings(b, 3)
 
 
-@kind("library", "village")
+@kind("library")
 def library(b: Build) -> None:
     st = b.style
     w, d = b.pick((8, 8), (10, 10), (14, 12))
@@ -152,7 +190,7 @@ def library(b: Build) -> None:
     surroundings(b, 3, trees=1)
 
 
-@kind("tavern", "village")
+@kind("tavern")
 def tavern(b: Build) -> None:
     st = b.style
     w, d = b.pick((8, 8), (12, 10), (16, 12))
@@ -195,7 +233,7 @@ def tavern(b: Build) -> None:
     surroundings(b, 2)
 
 
-@kind("bakery", "village")
+@kind("bakery")
 def bakery(b: Build) -> None:
     w, d = _size(b)
     rooms = house(b, 0, 0, w, d, floors=b.pick(1, 1, 2), roof="flat" if b.style.flat else "")
@@ -213,7 +251,7 @@ def bakery(b: Build) -> None:
     surroundings(b, 3, trees=1)
 
 
-@kind("cartographer", "village")
+@kind("cartographer")
 def cartographer(b: Build) -> None:
     w, d = _size(b)
     rooms = house(b, 0, 0, w, d, floors=b.pick(1, 2, 2), roof="flat" if b.style.flat else "front")
@@ -224,7 +262,7 @@ def cartographer(b: Build) -> None:
     surroundings(b, 3, trees=1)
 
 
-@kind("mason", "village")
+@kind("mason")
 def mason(b: Build) -> None:
     st = b.style
     w, d = _size(b)
@@ -247,7 +285,7 @@ def mason(b: Build) -> None:
     surroundings(b, 2)
 
 
-@kind("tailor", "village")
+@kind("tailor")
 def tailor(b: Build) -> None:
     st = b.style
     w, d = _size(b)
@@ -271,7 +309,7 @@ def tailor(b: Build) -> None:
     surroundings(b, 3)
 
 
-@kind("butcher", "village")
+@kind("butcher")
 def butcher(b: Build) -> None:
     w, d = b.pick((6, 6), (8, 8), (10, 10))
     rooms = house(b, 0, 0, w, d, floors=b.pick(1, 1, 2), stone_first=True)
@@ -301,7 +339,7 @@ def pen(b: Build, x0, z0, x1, z1) -> None:
         b.lamp(x, 2, z)
 
 
-@kind("farm", "village")
+@kind("farm")
 def farm(b: Build) -> None:
     st = b.style
     w, d = b.pick((10, 8), (14, 11), (19, 16))
@@ -348,7 +386,7 @@ def farm(b: Build) -> None:
     surroundings(b, 2)
 
 
-@kind("stable", "village")
+@kind("stable")
 def stable(b: Build) -> None:
     st = b.style
     n = b.pick(2, 3, 5)
@@ -392,7 +430,7 @@ def stable(b: Build) -> None:
     surroundings(b, 2)
 
 
-@kind("greenhouse", "village")
+@kind("greenhouse")
 def greenhouse(b: Build) -> None:
     st = b.style
     w, d = b.pick((8, 6), (12, 8), (16, 10))
@@ -441,7 +479,7 @@ def greenhouse(b: Build) -> None:
     surroundings(b, 3)
 
 
-@kind("market", "village")
+@kind("market")
 def market(b: Build) -> None:
     st = b.style
     side = b.pick(12, 17, 23)
@@ -497,7 +535,7 @@ def _well(b: Build, x, z) -> None:
     b.set(x, 4, z, B.full(st.roof))
 
 
-@kind("warehouse", "village")
+@kind("warehouse")
 def warehouse(b: Build) -> None:
     st = b.style
     w, d = b.pick((8, 8), (12, 10), (16, 14))
@@ -535,7 +573,7 @@ def warehouse(b: Build) -> None:
     surroundings(b, 2)
 
 
-@kind("fisher", "village", ("beach", "swamp", "mangrove", "taiga", "jungle", "plains", "snowy", "lush_caves"))
+@kind("fisher", ("beach", "swamp", "mangrove", "taiga", "jungle", "plains", "snowy", "lush_caves"))
 def fisher(b: Build) -> None:
     st = b.style
     w, d = b.pick((6, 6), (8, 7), (10, 8))
@@ -580,7 +618,7 @@ def fisher(b: Build) -> None:
     surroundings(b, 2, trees=0)
 
 
-@kind("mill", "village")
+@kind("mill")
 def mill(b: Build) -> None:
     st = b.style
     r = b.pick(3, 4, 5)
@@ -641,7 +679,7 @@ def mill(b: Build) -> None:
     surroundings(b, 2)
 
 
-@kind("church", "village")
+@kind("church")
 def church(b: Build) -> None:
     st = b.style
     w, d = b.pick((8, 11), (10, 15), (12, 20))

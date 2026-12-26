@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image
 
 from . import blocks as B
+from .figures import FIGURES
 from .blocks import State
 
 DEFAULTS = {"axis": "y", "facing": "north", "half": "bottom", "shape": "straight", "type": "bottom", "lit": "false",
@@ -327,9 +328,18 @@ class Assets:
     def _special(self, state: State) -> list[Face] | None:
         name = state.name
         turn = {"north": 0, "east": 90, "south": 180, "west": 270}.get(state.get("facing", "north"), 0)
+        if name == "mcgen_figure":
+            size = .55 if state.get("young") == "true" else 1
+            uv = np.zeros((3, 2))
+            return [self._face(np.array(p, float), uv, colour, None, {"y": 360 - float(state.get("turn"))}, False)
+                    for low, high, colour in FIGURES[state.get("name")]
+                    for p in _corners([low[0] * size + 8, low[1] * size, low[2] * size + 8],
+                                      [high[0] * size + 8, high[1] * size, high[2] * size + 8]).values()]
+        if name == "bubble_column":
+            name = "water"
         if name in ("water", "lava"):
             still = f"block/{name}_still" if self.zip else "#3f76e4b0" if name == "water" else "#e0701c"
-            low = state.get("level", "0") == "0"
+            low = state.get("level", "0") in ("0", "8")
             box = _corners((0, 0, 0), (16, 14.2 if low else 8, 16))
             uv = np.array([(0, 0), (1, 0), (0, 1)], float)
             return [self._face(np.array(p, float), uv, still, side, {}, name == "water") for side, p in box.items()]

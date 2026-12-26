@@ -14,7 +14,7 @@ _MOSSY = {"cobblestone": "mossy_cobblestone", "stone_brick": "mossy_stone_brick"
 _CRACKED = {"stone_bricks": "cracked_stone_bricks", "deepslate_bricks": "cracked_deepslate_bricks",
             "deepslate_tiles": "cracked_deepslate_tiles", "nether_bricks": "cracked_nether_bricks",
             "polished_blackstone_bricks": "cracked_polished_blackstone_bricks"}
-_STAY = ("spawner", "chest", "barrel")
+_STAY = ("spawner", "chest", "barrel", "scaffolding")
 # What grows in the place of blocks, by the biome.
 _SPREAD = {"mossy": "moss_block", "pale": "pale_moss_block", "sculk": "sculk", "crimson": "nether_wart_block",
            "warped": "warped_wart_block", "soul": "soul_soil", "nether": "netherrack", "lava": "magma_block",
@@ -112,6 +112,8 @@ def ruin(b: Build) -> None:
         x, y, z = p
         if s == AIR or y < 1 or p in b.fixed or s.name in _STAY:
             continue
+        if any(b.get(x + dx, y + dy, z + dz).name in ("water", "lava") for way, (dx, dy, dz) in FACES.items() if way != "down"):
+            continue                       # or the pools would run out
         near = 1 - math.hypot(x - cx, z - cz) / wide
         risk = .75 * (y / high) + .6 * near + .55 * (field(*p) - .5) - .62
         fragile = "glass" in s.name or s.name.endswith(("_door", "_trapdoor", "_carpet"))

@@ -25,6 +25,7 @@ class Build:
         self.loot, self.cellar, self.mob = loot, cellar, mob
         self.cells: dict[tuple, State] = {}
         self.data: dict[tuple, dict] = {}
+        self.entities: list[tuple] = []            # (cell, turn, tags)
         self.fixed: set[tuple] = set()             # never worn away
 
     # -- numbers -----------------------------------------------------------
@@ -173,6 +174,12 @@ class Build:
         entity = {"id": "minecraft:" + mob, **more}
         self.data[x, y, z] = {"id": "minecraft:mob_spawner", "SpawnData": {"entity": entity}}
         self.fixed.add((x, y, z))
+
+    def entity(self, x: int, y: int, z: int, name: str, turn: int = 0, **tags) -> None:
+        """Something alive (or on wheels) in the middle of a cell."""
+        if (x, y, z) not in self.cells:
+            self.set(x, y, z, "air")
+        self.entities.append(((x, y, z), turn, {"id": "minecraft:" + name, **tags}))
 
     # -- the end -----------------------------------------------------------
     def bounds(self) -> tuple:

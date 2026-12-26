@@ -9,6 +9,8 @@ from . import blocks as B
 from .blocks import State
 from .build import Build
 from .kinds import kind
+from .places import GREEN
+from .shapes import blob
 from .parts import Room, battlement, furnish, gable, ground, hip, house, lamp_post, surroundings
 
 
@@ -32,7 +34,7 @@ _BLACK = (("polished_blackstone_bricks", 4), ("cracked_polished_blackstone_brick
           ("gilded_blackstone", .5))
 _COLD = ("snowy", "taiga", "mountains")
 _FIRE = ("nether_wastes", "crimson_forest", "basalt", "soul_valley")
-_GREEN = ("plains", "forest", "dark_forest", "birch_forest", "taiga", "swamp")
+_GREEN = GREEN + ("mountains", "beach", "mangrove", "lush_caves", "dripstone")
 
 LAIRS = {
     "zombie": Lair("crypt", "mossy_cobblestone", _MOSSY, (("cobblestone", 2), ("coarse_dirt", 2), ("mossy_cobblestone", 2)),
@@ -58,12 +60,12 @@ LAIRS = {
                      (("prismarine", 2), ("dark_prismarine", 1)), "dark_prismarine", (), "buried_treasure", ("beach",)),
     "spider": Lair("den", "cobblestone", (("cobblestone", 3), ("dirt", 2), ("coarse_dirt", 2), ("mossy_cobblestone", 1)),
                    (("coarse_dirt", 2), ("dirt", 1), ("gravel", 1)), "cobblestone", ("cobweb", "cobweb", "bone_block"),
-                   biomes=("dark_forest", "forest", "pale_garden", "taiga")),
+                   biomes=_GREEN),
     "cave_spider": Lair("mine", "cobblestone", (("stone", 5), ("andesite", 1), ("cobblestone", 1), ("coal_ore", .3),
                                                 ("iron_ore", .2)), (("gravel", 1), ("stone", 2)), "cobblestone",
                         ("cobweb", "cobweb"), "abandoned_mineshaft", ("mountains", "badlands", "dripstone", "taiga")),
     "creeper": Lair("face", "mossy_cobblestone", (("lime_terracotta", 3), ("green_terracotta", 2), ("moss_block", 2)), (("coarse_dirt", 2), ("moss_block", 1)),
-                    "mossy_cobblestone", ("tnt", "cobweb"), biomes=_GREEN + ("jungle",)),
+                    "mossy_cobblestone", ("tnt", "cobweb"), biomes=_GREEN),
     "silverfish": Lair("crypt", "stone_bricks", (("stone_bricks", 3), ("infested_stone_bricks", 2), ("mossy_stone_bricks", 1),
                                                  ("infested_cracked_stone_bricks", 1)), (("stone_bricks", 2),
                                                                                        ("infested_cobblestone", 1)),
@@ -94,13 +96,54 @@ LAIRS = {
     "hoglin": Lair("den", "blackstone", (("netherrack", 3), ("nether_wart_block", 3), ("blackstone", 1)),
                    (("crimson_nylium", 2), ("netherrack", 1)), "polished_blackstone", ("bone_block", "nether_wart_block"),
                    "bastion_hoglin_stable", ("crimson_forest",), {"IsImmuneToZombification": True}),
+    "evoker": Lair("manor", "cobblestone", _MOSSY, (("dark_oak_planks", 1),), "cobblestone", (), "woodland_mansion",
+                   ("dark_forest", "pale_garden")),
+    "shulker": Lair("hall", "purpur_block", (("purpur_block", 4), ("end_stone_bricks", 2)), (("purpur_block", 2), ("end_stone_bricks", 1)),
+                    "end_stone_bricks", ("purple_shulker_box",), "end_city_treasure", ("end",)),
+    "warden": Lair("crypt", "deepslate_bricks", (("deepslate_bricks", 3), ("deepslate_tiles", 2), ("sculk", 2), ("cracked_deepslate_bricks", 1)),
+                   (("sculk", 3), ("deepslate_tiles", 1)), "polished_deepslate", ("sculk_shrieker", "candle[candles=2,lit=true]", "sculk_catalyst"),
+                   "ancient_city", ("deep_dark",)),
     "breeze": Lair("hall", "tuff_bricks", (("tuff_bricks", 4), ("polished_tuff", 2), ("waxed_oxidized_cut_copper", 1)),
                    (("polished_tuff", 2), ("chiseled_tuff_bricks", .4), ("waxed_cut_copper", .8)), "polished_tuff",
                    ("decorated_pot", "waxed_copper_block"), "trial_chambers/corridor", ("mountains", "dripstone", "savanna", "deep_dark")),
+    "zombie_villager": Lair("manor", "cobblestone", _MOSSY, (("oak_planks", 1),), "cobblestone", (), "simple_dungeon",
+                            ("plains", "forest", "birch_forest", "taiga", "savanna", "snowy", "swamp", "desert")),
+    "zombie_horse": Lair("paddock", "mossy_cobblestone", _MOSSY, (("coarse_dirt", 3), ("podzol", 1)), "mossy_cobblestone",
+                         ("hay_block", "bone_block"), biomes=("plains", "savanna", "forest", "dark_forest")),
+    "skeleton_horse": Lair("paddock", "stone_bricks", _BRICK, (("coarse_dirt", 2), ("gravel", 2)), "polished_andesite",
+                           ("bone_block", "skeleton_skull[rotation=6]"), biomes=("plains", "savanna", "taiga", "snowy", "mountains")),
+    "parched": Lair("crypt", "sandstone", (("cut_sandstone", 3), ("sandstone", 3), ("bone_block", .5)), (("sand", 1), ("sandstone", 2)), "smooth_sandstone",
+                    ("skeleton_skull[rotation=6]", "bone_block", "decorated_pot"), "desert_pyramid", ("desert",)),
+    "camel_husk": Lair("paddock", "sandstone", (("sandstone", 3), ("cut_sandstone", 2)), (("sand", 1), ("sandstone", 1)), "cut_sandstone",
+                       ("bone_block", "hay_block"), "desert_pyramid", ("desert", "badlands")),
+    "elder_guardian": Lair("pool", "dark_prismarine", (("dark_prismarine", 3), ("prismarine_bricks", 3)), (("prismarine", 2), ("dark_prismarine", 1)),
+                           "gold_block", (), "buried_treasure", ("beach",)),
+    "zombie_nautilus": Lair("pool", "prismarine_bricks", (("prismarine", 3), ("mossy_stone_bricks", 2), ("dead_brain_coral_block", 1)),
+                            (("sand", 2), ("gravel", 1)), "prismarine_bricks", (), "shipwreck_treasure", ("beach",)),
+    "phantom": Lair("roost", "stone_bricks", _BRICK, (("stone_bricks", 2), ("cobblestone", 1)), "polished_andesite", ("cobweb", "bone_block"),
+                    biomes=("mountains", "plains", "taiga", "snowy", "savanna", "beach", "forest")),
+    "creaking": Lair("heartwood", "pale_oak", (("pale_oak_wood", 1),), (("pale_moss_block", 3), ("resin_block", 1)), "resin_bricks", ("resin_block",),
+                     "woodland_mansion", ("pale_garden",)),
+    "vex": Lair("hall", "polished_diorite", (("polished_diorite", 3), ("calcite", 2), ("light_blue_stained_glass", .6)), (("gray_wool", 1), ("dark_oak_planks", 2)),
+                "polished_andesite", ("bookshelf",), "woodland_mansion", ("dark_forest", "pale_garden", "forest")),
+    "ravager": Lair("paddock", "cobblestone", _MOSSY, (("coarse_dirt", 2), ("dirt", 1)), "dark_oak", ("hay_block", "bone_block"), "pillager_outpost",
+                    ("plains", "savanna", "taiga", "dark_forest", "snowy")),
+    "endermite": Lair("den", "end_stone_bricks", (("end_stone", 4), ("purpur_block", 1), ("end_stone_bricks", 2)), (("end_stone", 2), ("purple_terracotta", 1)),
+                      "purpur_block", ("cobweb", "purpur_block"), "end_city_treasure", ("end", "warped_forest")),
+    "ender_dragon": Lair("roost", "end_stone_bricks", (("obsidian", 4), ("crying_obsidian", .5)), (("end_stone", 3), ("obsidian", 1)), "obsidian",
+                         ("dragon_head[rotation=8]", "end_rod[facing=up]"), "end_city_treasure", ("end",)),
+    "piglin_brute": Lair("hall", "polished_blackstone_bricks", (*_BLACK, ("gilded_blackstone", .7)), _BLACK, "gold_block", ("gold_block",), "bastion_treasure",
+                         ("nether_wastes", "crimson_forest", "soul_valley", "warped_forest"), {"IsImmuneToZombification": True}),
+    "zoglin": Lair("den", "blackstone", (("warped_wart_block", 1), ("netherrack", 3), ("bone_block", .5), ("blackstone", 2)), (("soul_soil", 2), ("netherrack", 1)),
+                   "polished_blackstone", ("bone_block",), "bastion_hoglin_stable", ("nether_wastes", "crimson_forest", "soul_valley")),
+    "wither": Lair("altar", "blackstone", (("soul_soil", 2), ("blackstone", 3), ("polished_blackstone_bricks", 2)), (("soul_sand", 2), ("soul_soil", 1)),
+                   "chiseled_polished_blackstone", ("wither_skeleton_skull[rotation=6]",), "nether_bridge", ("soul_valley", "nether_wastes", "basalt")),
+    "sulfur_cube": Lair("den", "smooth_sandstone", (("yellow_terracotta", 4), ("calcite", 2), ("yellow_concrete", 1), ("smooth_basalt", 1)),
+                        (("yellow_terracotta", 2), ("magma_block", .3), ("calcite", 1)), "smooth_basalt", ("yellow_concrete", "calcite"), "simple_dungeon", ("dripstone",)),
 }
 
 
-@kind("spawner", "monsters")
+@kind("spawner")
 def spawner(b: Build) -> None:
     lair = LAIRS[b.mob]
     SHAPES[lair.shape](b, lair)
@@ -237,7 +280,7 @@ def den(b: Build, lair: Lair) -> None:
     b.chest(0, 1, -int(inner) + 1, "south", lair.loot)
     b.set(0, 0, -int(inner) + 1, B.full(lair.accent))
     _litter(b, lair, room, b.pick(5, 9, 14))
-    spikes = {"stray": "packed_ice", "magma_cube": "basalt", "hoglin": "nether_wart_block"}.get(b.mob, "")
+    spikes = {"stray": "packed_ice", "magma_cube": "basalt", "hoglin": "nether_wart_block", "zoglin": "bone_block", "sulfur_cube": "yellow_terracotta", "endermite": "purpur_block"}.get(b.mob, "")
     for x in range(-int(inner), int(inner) + 1):           # things hang from the ceiling
         for z in range(-int(inner), int(inner) + 1):
             if not b.chance(.16) or (x, z) == (0, -1) or abs(x) <= 1 and z > 0:
@@ -384,7 +427,7 @@ def pool(b: Build, lair: Lair) -> None:
                     b.set(x, -deep + 1, z, "seagrass")
                 else:
                     b.set(x, -deep + 1, z, "sea_pickle[pickles=%d,waterlogged=true]" % b.rng.randint(1, 4))
-    if b.mob == "guardian":                # an arch over the water
+    if "guardian" in b.mob:                # an arch over the water
         for x in range(-r - 1, r + 2):
             y = 1 + round(math.sqrt(max(0, 1 - (x / (r + 1.4)) ** 2)) * b.pick(4, 5, 7))
             b.fill(x, y, 0, x, y + 1, 0, walls)
@@ -486,8 +529,8 @@ def hall(b: Build, lair: Lair) -> None:
         x, z = round(math.cos(a) * (r - 3)), round(math.sin(a) * (r - 3))
         if b.size != "small":
             b.fill(x, 1, z, x, side, z, "purpur_pillar[axis=y]" if b.mob == "enderman" else B.full(lair.stone))
-    b.disc(0, 0, 1.6, 0, 0, "crying_obsidian" if b.mob == "enderman" else "waxed_oxidized_copper")
-    b.set(0, 1, 0, "obsidian" if b.mob == "enderman" else "chiseled_tuff")
+    b.disc(0, 0, 1.6, 0, 0, "crying_obsidian" if b.mob == "enderman" else "waxed_oxidized_copper" if b.mob == "breeze" else B.full(lair.accent))
+    b.set(0, 1, 0, "obsidian" if b.mob == "enderman" else "chiseled_tuff" if b.mob == "breeze" else B.full(lair.stone))
     _spawner(b, lair, 0, 2, 0)
     for y in (1, 2, 3):
         for x in (-1, 0, 1):
@@ -502,7 +545,7 @@ def hall(b: Build, lair: Lair) -> None:
         if b.mob == "breeze":
             b.set(s * 2, 1, -r + 3, "decorated_pot[facing=south]")
         else:
-            b.set(s * 2, 1, -r + 3, "end_stone_brick_wall")
+            b.set(s * 2, 1, -r + 3, b.fence(lair.stone))
     b.entry = (0, r + 1)
     surroundings(b, 1, lamps=2)
 
@@ -622,5 +665,99 @@ def manor(b: Build, lair: Lair) -> None:
     surroundings(b, 3, trees=1, lamps=0)
 
 
-SHAPES = {"crypt": crypt, "den": den, "mine": mine, "face": face, "pool": pool, "altar": altar, "hall": hall,
+def paddock(b: Build, lair: Lair) -> None:
+    """A corral with a broken fence and a shed, long left alone."""
+    w, d = b.pick((12, 11), (17, 15), (23, 20))
+    wood = b.style.floor if not b.style.flat else "acacia"
+    b.fill(0, 0, 0, w, 0, d, list(lair.floor))
+    for x in range(w + 1):
+        for z in range(d + 1):
+            if (x in (0, w) or z in (0, d)) and abs(x - w // 2) > (1 if z == d else -1) and b.chance(.85):
+                b.set(x, 1, z, b.fence(wood))
+    for x in (0, w):
+        for z in (0, d):
+            b.fill(x, 1, z, x, 3, z, list(lair.mix)), b.lamp(x, 4, z)
+    k = b.pick(5, 7, 10)                   # the shed
+    b.fill(1, 1, 1, k, 4, 1, list(lair.mix))
+    for x in (1, k):
+        b.fill(x, 1, 2, x, 4, 4, list(lair.mix))
+    b.fill(1, 5, 1, k, 5, 5, b.slab(wood)), b.fill(2, 0, 2, k - 1, 0, 4, B.full(wood))
+    b.chest(2, 1, 2, "south", lair.loot), b.set(k - 1, 1, 2, "hay_block")
+    if b.size == "large":
+        b.chest(3, 1, 2, "south", lair.loot)
+    x, z = w // 2 + 1, d // 2 + 2
+    b.fill(x - 1, 0, z - 1, x + 1, 0, z + 1, B.full(lair.accent))
+    _spawner(b, lair, x, 1, z)
+    room = Room(b, 1, 6, w - 1, d - 1, 1, 3)
+    room.keep(x, z, 2), room.keep(w // 2, d - 1, 1)
+    _litter(b, lair, room, b.pick(3, 5, 8))
+    b.entry = (w // 2, d + 1)
+    surroundings(b, 2, trees=1, lamps=0)
+
+
+def heartwood(b: Build, lair: Lair) -> None:
+    """A huge pale oak, hollow inside, with resin in its cracks."""
+    r, high = b.pick(3, 4, 5), b.pick(10, 15, 20)
+    wood = [("pale_oak_wood[axis=y]", 9), ("resin_block", 1)]
+    ground(b, -r - 5, -r - 5, r + 5, r + 5)
+    for y in range(high + 1):
+        q = r + max(0, 1.6 - y * .6) - y / high * 1.2
+        b.disc(0, 0, q, y, y, wood)
+        if y < 5:
+            b.disc(0, 0, r - 1, y, y, "air" if y else list(lair.floor))
+    for i in range(6):                     # roots
+        a = i * math.pi / 3 + .5
+        for t in range(r, r + 4):
+            x, z = round(math.cos(a) * t), round(math.sin(a) * t)
+            b.fill(x, 0, z, x, max(0, r + 3 - t), z, "pale_oak_wood[axis=y]")
+    for i in range(b.pick(3, 5, 7)):       # boughs with crowns
+        a = i * 2.4
+        y = high - i % 3
+        x, z = round(math.cos(a) * (r + 1)), round(math.sin(a) * (r + 1))
+        for t in range(1, r + 2):
+            b.set(round(math.cos(a) * t), y, round(math.sin(a) * t), "pale_oak_wood[axis=y]")
+        blob(b, x, y + 1, z, b.pick(3, 4, 5), 2.4, b.pick(3, 4, 5), "pale_oak_leaves", keep=True)
+    blob(b, 0, high + 1, 0, r + 1, 3, r + 1, "pale_oak_leaves", keep=True)
+    for (x, y, z), s in list(b.cells.items()):
+        if s.name == "pale_oak_leaves" and y > 6 and (x, y - 1, z) not in b.cells and b.chance(.2):
+            b.set(x, y - 1, z, "pale_hanging_moss[tip=true]")
+    for z in range(r - 2, r + 3):
+        b.fill(-1, 1, z, 1, 2, z, "air"), b.set(0, 3, z, "air"), b.fill(-1, 0, z, 1, 0, z, "pale_moss_block")
+    b.set(0, 0, -1, "chiseled_resin_bricks")
+    _spawner(b, lair, 0, 1, 0)
+    b.chest(0, 1, -r + 2, "south", lair.loot)
+    b.entry = None
+
+
+def roost(b: Build, lair: Lair) -> None:
+    """A high stand under the open sky between broken pillars; what flies needs the room."""
+    r, top = b.pick(8, 11, 14), b.pick(6, 9, 13)
+    ground(b, -r, -r, r, r)
+    b.disc(0, 0, r - 2, 0, 0, list(lair.floor))
+    n = b.pick(4, 6, 8)
+    for i in range(n):
+        a = 2 * math.pi * (i + .5) / n
+        x, z = round(math.cos(a) * (r - 2)), round(math.sin(a) * (r - 2))
+        tall = b.rng.randint(top // 2, top - 1)
+        b.disc(x, z, b.pick(.5, 1, 1.3), 0, tall, list(lair.mix))
+        thing = b.rng.choice((*lair.litter, b.style.light))
+        b.set(x, tall + 1, z, thing)
+    for y in range(top):                   # steps wind up a round tower
+        b.disc(0, 0, 2.3 if y < top - 1 else 3.2, y, y, list(lair.mix))
+    ring_ = [(3, 1), (3, 0), (3, -1), (2, -2), (1, -3), (0, -3), (-1, -3), (-2, -2), (-3, -1), (-3, 0), (-3, 1), (-2, 2), (-1, 3), (0, 3), (1, 3), (2, 2)]
+    for y in range(1, top):
+        x, z = ring_[(y - 1) % 16]
+        b.fill(x, max(0, y - 1), z, x, y, z, list(lair.mix))
+        for up in (1, 2, 3):
+            if y + up >= top - 1 and (x, y + up, z) in b.cells:
+                b.set(x, y + up, z, "air")
+    b.set(0, top - 1, 0, B.full(lair.accent))
+    _spawner(b, lair, 0, top, 0)
+    b.chest(0, 1, r - 4, "north", lair.loot)
+    if b.size != "small":
+        b.chest(0, 1, -r + 4, "south", lair.loot)
+    b.entry = None
+
+
+SHAPES = {"paddock": paddock, "heartwood": heartwood, "roost": roost, "crypt": crypt, "den": den, "mine": mine, "face": face, "pool": pool, "altar": altar, "hall": hall,
           "hut": hut, "outpost": outpost, "manor": manor}

@@ -60,7 +60,7 @@ def _square_tower(b: Build, x0, z0, x1, z1, high, material: str, floors: int = 4
     return rooms
 
 
-@kind("watchtower", "defence")
+@kind("watchtower")
 def watchtower(b: Build) -> None:
     st = b.style
     r = b.pick(2, 3, 4)
@@ -118,7 +118,7 @@ def watchtower(b: Build) -> None:
     surroundings(b, 3, trees=b.pick(0, 1, 1))
 
 
-@kind("castle", "defence")
+@kind("castle")
 def castle(b: Build) -> None:
     st = b.style
     side = b.pick(16, 21, 25)
@@ -200,7 +200,7 @@ def castle(b: Build) -> None:
     surroundings(b, 1, lamps=0)
 
 
-@kind("gate", "defence")
+@kind("gate")
 def gate(b: Build) -> None:
     st = b.style
     r, high, half = b.pick(2, 2, 3), b.pick(7, 9, 12), b.pick(5, 7, 9)
@@ -254,7 +254,7 @@ def gate(b: Build) -> None:
     surroundings(b, 2, lamps=2)
 
 
-@kind("prison", "defence")
+@kind("prison")
 def prison(b: Build) -> None:
     st = b.style
     n = b.pick(1, 2, 3)
@@ -316,7 +316,7 @@ def _round_rooms(b: Build, r: float, high: int, step: int, body, floor: str) -> 
     return rooms
 
 
-@kind("wizard_tower", "wonders")
+@kind("wizard_tower")
 def wizard_tower(b: Build) -> None:
     st = b.style
     r = b.pick(3, 4, 5)
@@ -371,7 +371,7 @@ def wizard_tower(b: Build) -> None:
     surroundings(b, 2, trees=1)
 
 
-@kind("lighthouse", "wonders", ("beach", "snowy", "mountains", "plains", "mushroom"))
+@kind("lighthouse", ("beach", "snowy", "mountains", "plains", "mushroom"))
 def lighthouse(b: Build) -> None:
     st = b.style
     r = b.pick(3, 4, 5)
@@ -412,7 +412,7 @@ def lighthouse(b: Build) -> None:
     surroundings(b, 3)
 
 
-@kind("tree_house", "wonders", ("jungle", "forest", "dark_forest", "birch_forest", "taiga", "pale_garden", "cherry",
+@kind("tree_house", ("jungle", "forest", "dark_forest", "birch_forest", "taiga", "pale_garden", "cherry",
                                 "mangrove", "crimson_forest", "warped_forest"))
 def tree_house(b: Build) -> None:
     st = b.style
@@ -463,7 +463,7 @@ def tree_house(b: Build) -> None:
     b.entry = None
 
 
-@kind("pagoda", "wonders", ("cherry", "jungle", "mountains", "swamp", "birch_forest", "warped_forest"))
+@kind("pagoda", ("cherry", "jungle", "mountains", "swamp", "birch_forest", "warped_forest"))
 def pagoda(b: Build) -> None:
     st = b.style
     tiers = b.pick(2, 3, 4)
@@ -529,7 +529,7 @@ def pagoda(b: Build) -> None:
     surroundings(b, 2, lamps=0)
 
 
-@kind("pyramid", "wonders", ("desert", "badlands", "jungle", "savanna", "end", "nether_wastes"))
+@kind("pyramid", ("desert", "badlands", "jungle", "savanna", "end", "nether_wastes"))
 def pyramid(b: Build) -> None:
     st = b.style
     r = b.pick(8, 11, 14)
@@ -584,7 +584,7 @@ def pyramid(b: Build) -> None:
     surroundings(b, 1, lamps=0)
 
 
-@kind("temple", "wonders")
+@kind("temple")
 def temple(b: Build) -> None:
     """Columns, a stair all around and a statue inside."""
     st = b.style
@@ -628,7 +628,7 @@ def temple(b: Build) -> None:
 # ---------------------------------------------------------------------------
 # scenery
 # ---------------------------------------------------------------------------
-@kind("well", "scenery")
+@kind("well")
 def well(b: Build) -> None:
     st = b.style
     r = b.pick(1, 2, 2)
@@ -661,7 +661,7 @@ def well(b: Build) -> None:
     surroundings(b, 3, trees=b.pick(0, 1, 1))
 
 
-@kind("fountain", "scenery")
+@kind("fountain")
 def fountain(b: Build) -> None:
     st = b.style
     r = b.pick(4, 6, 8)
@@ -702,7 +702,7 @@ def fountain(b: Build) -> None:
     surroundings(b, 2)
 
 
-@kind("statue", "scenery")
+@kind("statue")
 def statue(b: Build) -> None:
     st = b.style
     who = b.rng.choice(("knight", "creeper", "golem", "enderman", "cat"))
@@ -768,7 +768,7 @@ def statue(b: Build) -> None:
     surroundings(b, 2, lamps=0)
 
 
-@kind("bridge", "scenery")
+@kind("bridge")
 def bridge(b: Build) -> None:
     st = b.style
     half = b.pick(7, 11, 15)
@@ -805,7 +805,7 @@ def bridge(b: Build) -> None:
     b.entry = None
 
 
-@kind("ship", "scenery", ("beach",))
+@kind("ship", ("beach", "ocean"), "surface")
 def ship(b: Build) -> None:
     st = b.style
     long = b.pick(15, 22, 28)
@@ -897,7 +897,7 @@ def ship(b: Build) -> None:
     b.entry = None
 
 
-@kind("balloon", "scenery")
+@kind("balloon")
 def balloon(b: Build) -> None:
     st = b.style
     r = b.pick(4, 6, 8)
@@ -943,7 +943,7 @@ def balloon(b: Build) -> None:
     b.entry = None
 
 
-@kind("camp", "scenery")
+@kind("camp")
 def camp(b: Build) -> None:
     st = b.style
     r = b.pick(6, 8, 11)
@@ -989,7 +989,7 @@ def camp(b: Build) -> None:
             tree(b, x, z)
 
 
-@kind("graveyard", "scenery")
+@kind("graveyard")
 def graveyard(b: Build) -> None:
     st = b.style
     w, d = b.pick((10, 10), (14, 14), (20, 18))
@@ -1051,7 +1051,7 @@ def graveyard(b: Build) -> None:
     surroundings(b, 1, lamps=0)
 
 
-@kind("portal", "scenery")
+@kind("portal")
 def portal(b: Build) -> None:
     st = b.style
     w, high = b.pick((2, 3), (3, 4), (5, 7))
@@ -1087,7 +1087,7 @@ def portal(b: Build) -> None:
     surroundings(b, 1)
 
 
-@kind("stone_circle", "scenery")
+@kind("stone_circle")
 def stone_circle(b: Build) -> None:
     st = b.style
     r = b.pick(5, 8, 12)
@@ -1123,7 +1123,7 @@ def stone_circle(b: Build) -> None:
     b.entry = None
 
 
-@kind("maze", "scenery")
+@kind("maze")
 def maze(b: Build) -> None:
     st = b.style
     n = b.pick(6, 9, 14)
@@ -1173,7 +1173,7 @@ def maze(b: Build) -> None:
     surroundings(b, 1, lamps=0)
 
 
-@kind("great_tree", "scenery")
+@kind("great_tree")
 def great_tree(b: Build) -> None:
     """A tree far bigger than any that grows in the game."""
     st, rng = b.style, b.rng

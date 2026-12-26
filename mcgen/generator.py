@@ -12,7 +12,8 @@ from . import blocks as B
 from . import nbt, wear
 from .blocks import AIR, State
 from .build import LIMIT, Build
-from .kinds import load
+from .animals import ANIMALS
+from .kinds import AGEING, CELLARS, GROUPS, TABS, load
 from .lairs import LAIRS
 from .styles import STYLES, Style
 
@@ -27,6 +28,7 @@ DATA_VERSION = 4189                    # Minecraft 1.21.4; newer games bring it 
 class Config:
     """The choices; ``random`` leaves one to chance."""
     kind: str = RANDOM
+    group: str = RANDOM                # where a random kind comes from: a tab of the window or an era
     biome: str = RANDOM
     size: str = RANDOM
     wear: str = RANDOM
@@ -35,10 +37,33 @@ class Config:
     mob: str = RANDOM
 
     def errors(self) -> list[str]:
-        allowed = {"kind": KINDS, "biome": STYLES, "size": SIZES, "wear": WEARS, "loot": ("yes", "no"),
-                   "cellar": ("yes", "no"), "mob": LAIRS}
+        allowed = {"kind": KINDS, "group": (*GROUPS, *TABS), "biome": STYLES, "size": SIZES, "wear": WEARS, "loot": ("yes", "no"),
+                   "cellar": ("yes", "no"), "mob": {**LAIRS, **ANIMALS}}
         return [f"{key}: {getattr(self, key)}" for key, values in allowed.items()
-                if getattr(self, key) != RANDOM and getattr(self, key) not in values]
+                if getattr(self, key) != RANDOM and getattr(self, key) not in values] or (
+                    [f"{self.biome}: not for {self.mob if self.mob != RANDOM else self.kind if self.kind != RANDOM else self.group}"]
+                    if self.biome not in (RANDOM, *suited(self)) else [])
+
+
+def _homes(config: Config) -> dict[tuple, tuple]:
+    """What the choices leave open, as (kind, mob), each with the biomes that suit it."""
+    c = config
+    groups = GROUPS if c.group == RANDOM else TABS.get(c.group, (c.group,))
+    found = {}
+    for key, kind in KINDS.items():
+        table = {"spawner": LAIRS, "habitat": ANIMALS}.get(key)
+        if c.kind not in (RANDOM, key) or c.kind == RANDOM and (c.mob == RANDOM and kind.group not in groups or c.mob != RANDOM and not table):
+            continue
+        if table is None:
+            found[key, ""] = kind.biomes
+        else:
+            found |= {(key, m): home.biomes for m, home in table.items() if c.mob in (RANDOM, m) or c.kind != RANDOM and c.mob not in table}
+    return found
+
+
+def suited(config: Config) -> set[str]:
+    """The biomes in which the choices make sense."""
+    return {b for biomes in _homes(config).values() for b in biomes}
 
 
 @dataclass
@@ -49,37 +74,37 @@ class Structure:
     data: dict[tuple, dict]
     size: tuple
     ground: int                        # the level that replaces the ground
+    entities: list = field(default_factory=list)
     style: Style = field(repr=False, default=None)
 
     def materials(self) -> Counter:
         return Counter(s.name for s in self.cells.values() if s != AIR)
 
+    def scene(self) -> dict[tuple, State]:
+        """The blocks and, for the preview, whoever lives there."""
+        cells = dict(self.cells)
+        for (x, y, z), turn, tags in self.entities:
+            while cells.get((x, y, z), AIR).name not in ("air", "water", "lava") and y < self.size[1]:
+                y += 1
+            cells[x, y, z] = State("mcgen_figure", (("name", tags["id"][10:]), ("turn", str(turn)), ("young", str("Age" in tags).lower())))
+        return cells
+
     def suggested_name(self) -> str:
         c = self.config
-        what = c.mob + "_spawner" if c.kind == "spawner" else c.kind
+        what = c.mob + "_spawner" if c.kind == "spawner" else c.mob + "_home" if c.kind == "habitat" else c.kind
         return f"{what}_{c.biome}_{self.seed & 0xFFFF:04x}"
 
 
 def decide(config: Config, rng: random.Random) -> Config:
     """Replaces every ``random`` with a choice that suits the others."""
     c = config
-    if c.kind == RANDOM:
-        if c.mob != RANDOM:
-            c = replace(c, kind="spawner")
-        else:
-            fitting = [k for k in KINDS.values() if c.biome == RANDOM or not k.biomes or c.biome in k.biomes]
-            weights = [5 if k.key == "spawner" else 1 for k in fitting]
-            c = replace(c, kind=rng.choices([k.key for k in fitting], weights)[0])
-    if c.kind == "spawner":
-        if c.mob == RANDOM:
-            fitting = [m for m, lair in LAIRS.items() if c.biome in lair.biomes] or list(LAIRS)
-            c = replace(c, mob=rng.choice(fitting))
-        if c.biome == RANDOM:
-            c = replace(c, biome=rng.choice(LAIRS[c.mob].biomes or list(STYLES)))
-    else:
-        c = replace(c, mob="")
+    homes = {who: biomes for who, biomes in _homes(c).items() if c.biome in (RANDOM, *biomes)}
+    several = {k for k, _ in homes}
+    kind = rng.choices(sorted(several), [12 if k in ("spawner", "habitat") else 1 for k in sorted(several)])[0]
+    kind, mob = rng.choice([who for who in homes if who[0] == kind])
+    c = replace(c, kind=kind, mob=mob, group=KINDS[kind].group)
     if c.biome == RANDOM:
-        c = replace(c, biome=rng.choice(KINDS[c.kind].biomes or list(STYLES)))
+        c = replace(c, biome=rng.choice(homes[kind, mob]))
     if c.size == RANDOM:
         c = replace(c, size=rng.choice(SIZES))
     if c.wear == RANDOM:
@@ -88,6 +113,10 @@ def decide(config: Config, rng: random.Random) -> Config:
         c = replace(c, loot=rng.choice(("yes", "no")))
     if c.cellar == RANDOM:
         c = replace(c, cellar="yes" if rng.random() < .3 else "no")
+    if c.group not in AGEING or KINDS[c.kind].place == "seabed":
+        c = replace(c, wear="new")
+    if c.group not in CELLARS:
+        c = replace(c, cellar="no")
     return c
 
 
@@ -121,6 +150,28 @@ def _put_out(b: Build) -> None:
             b.set(*p, "air")
 
 
+def _keep_dry(b: Build, kind) -> None:
+    """Rooms below the water: the game soaks some blocks on loading, and they would flood the room."""
+    if kind.place == "ground":
+        return
+    if kind.key in ("sea_dome", "sea_base"):
+        for (x, y, z), s in list(b.cells.items()):
+            if s == B.AIR:                 # a gap in the shell
+                for dx, dy, dz in B.FACES.values():
+                    if (x + dx, y + dy, z + dz) not in b.cells:
+                        b.set(x + dx, y + dy, z + dz, "sea_lantern")
+    for p, s in list(b.cells.items()):
+        if (kind.place == "seabed" or p[1] <= 0) and any(
+                b.cells.get((p[0] + dx, p[1] + dy, p[2] + dz)) == B.AIR for way, (dx, dy, dz) in B.FACES.items() if way != "up"):
+            tight = B.dry(s)
+            if tight is not None:
+                b.cells[p] = tight
+                if tight.name != "barrel":
+                    b.data.pop(p, None)
+                elif p in b.data:
+                    b.data[p] = {**b.data[p], "id": "minecraft:barrel"}
+
+
 def _finish(b: Build, config: Config, seed: int) -> Structure:
     for p, s in list(b.cells.items()):
         if s.name.endswith("_leaves"):
@@ -133,17 +184,23 @@ def _finish(b: Build, config: Config, seed: int) -> Structure:
                 if b.get(*near).name in ("vine", "snow", "moss_carpet", "pale_moss_carpet"):
                     b.set(*near, "air")
     _put_out(b)
+    _keep_dry(b, KINDS[config.kind])
     B.join(b.cells)
     while b.settle():
         B.join(b.cells)
+    if KINDS[config.kind].place == "seabed" and config.kind not in ("sea_dome", "sea_base"):
+        for p in [p for p, s in b.cells.items() if s == B.AIR]:
+            b.drop(*p)                     # the sea fills these
     x0, y0, z0, x1, y1, z1 = b.bounds()
+    y1 = max([y1, *(p[1] for p, _, _ in b.entities)])
     size = (x1 - x0 + 1, y1 - y0 + 1, z1 - z0 + 1)
     if max(size) > LIMIT:
         raise ValueError(f"{config.kind}: {size[0]}x{size[1]}x{size[2]} is over {LIMIT}")
     cells = {(x - x0, y - y0, z - z0): s for (x, y, z), s in sorted(b.cells.items())
              if x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1}
     data = {(x - x0, y - y0, z - z0): d for (x, y, z), d in b.data.items()}
-    return Structure(config, seed, cells, data, size, -y0, b.style)
+    entities = [((x - x0, y - y0, z - z0), turn, tags) for (x, y, z), turn, tags in b.entities]
+    return Structure(config, seed, cells, data, size, -y0, entities, b.style)
 
 
 # ---------------------------------------------------------------------------
@@ -163,8 +220,13 @@ def to_nbt(structure: Structure) -> bytes:
         if pos in structure.data:
             block["nbt"] = structure.data[pos]
         blocks.append(block)
+    entities = []
+    for (x, y, z), turn, tags in structure.entities:
+        pos = [x + .5, float(y), z + .5]
+        entities.append({"pos": pos, "blockPos": [x, y, z], "nbt": {
+            "Pos": pos, "Rotation": [nbt.Float(turn), nbt.Float(0)], "PersistenceRequired": True, **tags}})
     return nbt.dumps({"DataVersion": DATA_VERSION, "size": list(structure.size), "palette": palette,
-                      "blocks": blocks, "entities": []})
+                      "blocks": blocks, "entities": entities})
 
 
 def world_version(world: Path) -> int:
@@ -190,4 +252,4 @@ def world_folders(world: Path) -> list[Path]:
 def give_command(name: str, structure: Structure) -> str:
     """A command for a structure block that has everything filled in."""
     return (f'/give @s structure_block[block_entity_data={{id:"structure_block",mode:"LOAD",'
-            f'name:"minecraft:{name}",posX:1,posY:{-1 - structure.ground},posZ:0}}]')
+            f'name:"minecraft:{name}",{"ignoreEntities:0b," if structure.entities else ""}posX:1,posY:{-1 - structure.ground},posZ:0}}]')

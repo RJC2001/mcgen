@@ -20,9 +20,11 @@ from PIL import Image, ImageTk
 
 from . import sounds
 from .assets import Assets, find_jars, words
-from .generator import (KINDS, RANDOM, SIZES, WEARS, Config, Structure, generate, give_command, to_nbt,
+from .animals import ANIMALS
+from .generator import (KINDS, RANDOM, SIZES, WEARS, Config, Structure, generate, give_command, suited, to_nbt,
                         world_folders)
 from .i18n import LANGUAGES, tr
+from .kinds import AGEING, CELLARS, ERAS, GROUPS, ORDER, TABS
 from .lairs import LAIRS
 from .paths import app_data_dir, find_game_dir, load_json, save_json, settings_path, structure_name, worlds
 from .render import Mesh
@@ -35,6 +37,10 @@ SIZE_ICONS = {"small": "cubes:1", "medium": "cubes:2", "large": "cubes:3"}
 WEAR_ICONS = {"new": "block:stone_bricks", "overgrown": "block:mossy_stone_bricks", "ruined": "block:cracked_stone_bricks"}
 YES_NO = {"yes": "gui:pending_invite/accept", "no": "gui:pending_invite/reject"}
 DIE = "block:mcgen_die"
+LOGO = "block:structure_block[mode=load]"
+TAB_ICONS = {"buildings": "block:bricks", "water": "item:water_bucket", "crops": "item:wheat", "nature": "block:grass_block",
+             "decor": "item:painting", "machines": "item:redstone", "animals": "item:cow_spawn_egg", "monsters": "block:spawner"}
+LIVING = {"animals": ("habitat", ANIMALS), "monsters": ("spawner", LAIRS)}         # tabs of creatures, not of things
 
 
 def resource(name: str) -> Path:
@@ -135,6 +141,13 @@ class Button(tk.Canvas):
         self.picture_ = picture
         self.draw()
 
+    def resize(self, wide: int, high: int):
+        self.wide, self.high = wide, high
+        if not self.words:
+            self.side = max(8, int(min(wide, high) * .8) // 8 * 8)
+        self.configure(width=wide, height=high)
+        self.draw()
+
     def draw(self):
         skin, app = self.app.skin, self.app
         look = "off" if not self.enabled else ("main" if self.main else "on" if self.chosen else "")
@@ -142,10 +155,16 @@ class Button(tk.Canvas):
             look = "main_hover" if look in ("main", "on") else "hover"
         face = skin.button(self.wide, self.high, look, app.px).copy()
         letters = skin.text(self.words, TEXT if self.enabled else "#8a8a8a", app.px) if self.words else None
-        picture = self.picture_ or (skin.icon(self.icon, self.side) if self.icon else None)
+        own = self.picture_
+        if own and own.width != min(self.wide, self.high) - app.u(4):
+            own = own.resize((min(self.wide, self.high) - app.u(4),) * 2, Image.LANCZOS)
+        picture = own or (skin.icon(self.icon, self.side) if self.icon else None)
         total = (picture.width if picture else 0) + (letters.width if letters else 0) + \
             (app.u(6) if picture and letters else 0)
         x = (self.wide - total) // 2
+        if picture and not self.enabled:
+            picture = picture.copy()
+            picture.putalpha(picture.getchannel("A").point(lambda v: v // 4))
         if picture:
             face.alpha_composite(picture, (max(0, x), max(0, (self.high - picture.height) // 2)))
             x += picture.width + app.u(6)
@@ -198,26 +217,27 @@ class Slider(tk.Canvas):
         self.create_image(0, 0, anchor="nw", image=self.photo)
 
 
-class Flow(tk.Frame):
-    """Widgets in rows as wide as there is room for."""
+class Grid(tk.Frame):
+    """Buttons in full rows: always the same number across, as big as there is room for."""
 
-    def __init__(self, master, gap: int, bg: str = PANEL):
+    def __init__(self, master, across: int, gap: int, high: float = 1, bg: str = PANEL):
         super().__init__(master, bg=bg)
-        self.gap, self.items, self.across = gap, [], 0
+        self.across, self.gap, self.high, self.items, self.side = across, gap, high, [], 0
         self.bind("<Configure>", lambda e: self.lay(e.width))
 
-    def add(self, widget):
-        self.items.append(widget)
-        return widget
+    def add(self, button: Button) -> Button:
+        n = len(self.items)
+        self.items.append(button)
+        button.grid(row=n // self.across, column=n % self.across, padx=(0, self.gap), pady=(0, self.gap))
+        return button
 
     def lay(self, wide: int):
-        if not self.items:
-            return
-        across = max(1, wide // (self.items[0].wide + self.gap))
-        if across != self.across:
-            self.across = across
-            for i, item in enumerate(self.items):
-                item.grid(row=i // across, column=i % across, padx=(0, self.gap), pady=(0, self.gap))
+        """``high`` is a share of the width, or a height of its own when over 4."""
+        side = wide // self.across - self.gap
+        if side != self.side and side > 8:
+            self.side = side
+            for button in self.items:
+                button.resize(side, int(self.high) if self.high > 4 else round(side * self.high))
 
 
 class ScrollFrame(tk.Frame):
@@ -268,10 +288,11 @@ class App(tk.Tk):
         self.pointers = self.skin.pointers(app_data_dir() / "pointers")
         self.lock = self.skin.lock                       # the models are read by one thread at a time
         kept = self.settings.get("choices", {})
-        self.choices = {k: kept.get(k, RANDOM) for k in ("kind", "mob", "biome", "size", "wear", "cellar")}
+        self.choices = {k: kept.get(k, RANDOM) for k in ("group", "kind", "mob", "biome", "size", "wear", "cellar")}
         self.choices["loot"] = kept.get("loot", "yes")
         if Config(**self.choices).errors():
             self.choices = {**dict.fromkeys(self.choices, RANDOM), "loot": "yes"}
+        self._sort_out()
         self.structure: Structure | None = None
         self.mesh: Mesh | None = None
         self.view = [YAW, PITCH, 1.0]
@@ -296,6 +317,16 @@ class App(tk.Tk):
         threading.Thread(target=self._draw_orders, daemon=True).start()
         threading.Thread(target=self._make_thumbnails, daemon=True).start()
         self.after(40, self._poll)
+
+    def _sort_out(self):
+        """Makes the choices agree with each other."""
+        c = self.choices
+        if c["kind"] in KINDS:
+            c["group"] = KINDS[c["kind"]].group
+        elif c["group"] not in GROUPS:
+            c["group"] = ERAS[0]
+        self.last = {c["group"]: (c["kind"], c["mob"])}                    # what was chosen in every tab
+        self.era = c["group"] if c["group"] in ERAS else ERAS[0]
 
     # -- small helpers -----------------------------------------------------
     def u(self, n: int) -> int:
@@ -322,6 +353,10 @@ class App(tk.Tk):
             pass
 
     def _set_icon(self):
+        if self.assets.zip:                # the block that loads structures, from the player's own game
+            self.icons = [ImageTk.PhotoImage(self.skin.icon(LOGO, side)) for side in (256, 64, 48, 32, 24, 16)]
+            self.iconphoto(True, *self.icons)
+            return
         try:
             if sys.platform == "win32":
                 self.iconbitmap(default=str(resource("icon.ico")))
@@ -375,6 +410,11 @@ class App(tk.Tk):
         self._preview(right)
         self._refresh()
 
+    def logo(self, side: int) -> Image.Image:
+        if self.assets.zip:
+            return self.skin.icon(LOGO, side)
+        return Image.open(resource("icon.png")).convert("RGBA").resize((side, side), Image.LANCZOS)
+
     def _header(self):
         u = self.u
         header = tk.Canvas(self, height=u(56), bg=DARK, bd=0, highlightthickness=0)
@@ -383,8 +423,9 @@ class App(tk.Tk):
         def paint(event):
             wall = self.skin.backdrop(event.width, u(56), "block/deepslate_tiles", self.px, .62).convert("RGBA")
             name = self.skin.text("mcgen", GREEN, self.px * 2)
-            wall.alpha_composite(name, (u(14), u(6)))
-            wall.alpha_composite(self.skin.text(self.tr("subtitle"), TEXT, self.px), (u(30) + name.width, u(18)))
+            wall.alpha_composite(self.logo(u(44)), (u(12), u(6)))
+            wall.alpha_composite(name, (u(68), u(6)))
+            wall.alpha_composite(self.skin.text(self.tr("subtitle"), TEXT, self.px), (u(84) + name.width, u(18)))
             self.header_photo = ImageTk.PhotoImage(wall)
             header.delete("wall")
             header.create_image(0, 0, anchor="nw", image=self.header_photo, tags="wall")
@@ -419,48 +460,74 @@ class App(tk.Tk):
     def _choices(self, parent):
         u = self.u
         self.buttons: dict[tuple, Button] = {}
-        box, self.kind_word = self._section(parent, "building")
-        flow = Flow(box, u(4))
-        flow.pack(fill="x", padx=(u(10), u(4)), pady=(0, u(6)))
-        for key in (RANDOM, *(k for k in KINDS if k != "spawner")):
-            button = Button(flow, self, lambda k=key: self._choose_kind(k), icon=DIE if key == RANDOM else "block:scaffolding",
-                            tip=self.tr(key), side=u(40 if key == RANDOM else 20), wide=u(63), high=u(60), bg=PANEL)
-            if key in self.thumbnails:
-                button.show(self.thumbnails[key])
-            self.buttons["kind", key] = flow.add(button)
-        box, self.mob_word = self._section(parent, "spawners")
-        flow = Flow(box, u(4))
-        flow.pack(fill="x", padx=(u(10), u(4)), pady=(0, u(6)))
-        for key in (RANDOM, *LAIRS):
-            self.buttons["mob", key] = flow.add(Button(
-                flow, self, lambda k=key: self._choose_mob(k), icon=DIE if key == RANDOM else f"item:{key}_spawn_egg",
-                tip=self.tr(key), side=u(32), wide=u(40), high=u(40), bg=PANEL))
+        self.tabs = Grid(parent, 4, u(4), u(34), BG)
+        self.tabs.pack(fill="x", pady=(0, u(6)))
+        for key in TABS:
+            self.buttons["tab", key] = self.tabs.add(Button(
+                self.tabs, self, lambda k=key: self._choose_group(self.era if k == "buildings" else k), self.tr(key),
+                TAB_ICONS[key], side=u(24), wide=u(120), high=u(34)))
+        self.gallery = tk.Frame(parent, bg=BG)
+        self.gallery.pack(fill="x")
+        self._fill_gallery()
         box, self.biome_word = self._section(parent, "biome")
-        flow = Flow(box, u(4))
-        flow.pack(fill="x", padx=(u(10), u(4)), pady=(0, u(6)))
+        grid = Grid(box, 14, u(3))
+        grid.pack(fill="x", padx=(u(8), u(5)), pady=(0, u(6)))
         for key in (RANDOM, *STYLES):
-            self.buttons["biome", key] = flow.add(Button(
-                flow, self, lambda k=key: self._choose("biome", k), icon=DIE if key == RANDOM else "block:" +
-                STYLES[key].icon, tip=self.tr(key), side=u(32), wide=u(40), high=u(40), bg=PANEL))
+            self.buttons["biome", key] = grid.add(Button(
+                grid, self, lambda k=key: self._choose("biome", k), icon=DIE if key == RANDOM else "block:" +
+                STYLES[key].icon, tip=self.tr(key), side=u(32), wide=u(36), high=u(36), bg=PANEL))
         box, _ = self._section(parent, "options")
         grid = tk.Frame(box, bg=PANEL)
         grid.pack(fill="x", padx=u(10), pady=(0, u(8)))
         rows = (("size", "item:spyglass", {k: SIZE_ICONS[k] for k in SIZES}),
                 ("wear", "item:brush", {k: WEAR_ICONS[k] for k in WEARS}),
                 ("loot", "block:chest", YES_NO), ("cellar", "block:ladder[facing=south]", YES_NO))
+        self.rows: dict[str, list] = {}
         for r, (what, icon, options) in enumerate(rows):
             sign = ImageTk.PhotoImage(self.skin.icon(icon, u(24)))
             label = tk.Label(grid, image=sign, bg=PANEL, bd=0)
             label.photo = sign
             label.grid(row=r, column=0, pady=u(2))
-            Words(grid, self, self.tr(what), TEXT, PANEL).grid(row=r, column=1, sticky="w", padx=(u(8), u(14)))
+            name = Words(grid, self, self.tr(what), TEXT, PANEL)
+            name.grid(row=r, column=1, sticky="w", padx=(u(8), u(14)))
             line = tk.Frame(grid, bg=PANEL)
             line.grid(row=r, column=2, sticky="w")
+            self.rows[what] = [label, name, line]
             for key, picture in {RANDOM: DIE, **options}.items():
                 button = Button(line, self, lambda w=what, k=key: self._choose(w, k), "" if key == RANDOM else self.tr(key),
                                 picture, tip=self.tr(key) if key == RANDOM else "", side=u(20), high=u(30), bg=PANEL)
                 button.pack(side="left", padx=(0, u(4)))
                 self.buttons[what, key] = button
+
+    def _fill_gallery(self):
+        """What can be made in the chosen tab."""
+        u, group = self.u, self.choices["group"]
+        for child in self.gallery.winfo_children():
+            child.destroy()
+        for key in [k for k in self.buttons if k[0] in ("group", "kind", "mob")]:
+            del self.buttons[key]
+        box, self.kind_word = self._section(self.gallery, "buildings" if group in ERAS else group)
+        if group in ERAS:
+            eras = Grid(box, 4, u(4), u(30))
+            eras.pack(fill="x", padx=(u(8), u(4)), pady=(0, u(4)))
+            for key in ERAS:
+                self.buttons["group", key] = eras.add(Button(
+                    eras, self, lambda k=key: self._choose_group(k), self.tr(key), wide=u(110), high=u(30), bg=PANEL))
+        if group in LIVING:
+            grid = Grid(box, 15, u(3))
+            for key in (RANDOM, *LIVING[group][1]):
+                self.buttons["mob", key] = grid.add(Button(
+                    grid, self, lambda k=key: self._choose_mob(k), icon=DIE if key == RANDOM else f"item:{key}_spawn_egg",
+                    tip=self.tr(key), side=u(32), wide=u(36), high=u(36), bg=PANEL))
+        else:
+            grid = Grid(box, 8, u(4), .94)
+            for key in (RANDOM, *ORDER[group]):
+                button = Button(grid, self, lambda k=key: self._choose_kind(k), icon=DIE if key == RANDOM else "block:scaffolding",
+                                tip=self.tr(key), side=u(40), wide=u(60), high=u(56), bg=PANEL)
+                if key in self.thumbnails:
+                    button.show(self.thumbnails[key])
+                self.buttons["kind", key] = grid.add(button)
+        grid.pack(fill="x", padx=(u(8), u(4)), pady=(0, u(6)))
 
     def _preview(self, parent):
         u = self.u
@@ -521,12 +588,23 @@ class App(tk.Tk):
         entry.bind("<Return>", lambda e: self.save())
 
     # -- choices -----------------------------------------------------------
+    def _choose_group(self, group: str):
+        if group == self.choices["group"]:
+            return
+        self.last[self.choices["group"]] = self.choices["kind"], self.choices["mob"]
+        kind, mob = self.last.get(group, (LIVING[group][0] if group in LIVING else RANDOM, RANDOM))
+        self.choices.update(group=group, kind=kind, mob=mob)
+        if group in ERAS:
+            self.era = group
+        self._fill_gallery()
+        self._refresh()
+
     def _choose_kind(self, key: str):
         self.choices.update(kind=key, mob=RANDOM)
         self._refresh()
 
     def _choose_mob(self, key: str):
-        self.choices.update(kind="spawner", mob=key)
+        self.choices.update(kind=LIVING[self.choices["group"]][0], mob=key)
         self._refresh()
 
     def _choose(self, what: str, key: str):
@@ -534,15 +612,19 @@ class App(tk.Tk):
         self._refresh()
 
     def _refresh(self):
+        group = self.choices["group"]
+        fitting = suited(Config(**{**self.choices, "biome": RANDOM}))
+        if self.choices["biome"] not in fitting:
+            self.choices["biome"] = RANDOM
+        for key in STYLES:                 # nothing is built where it makes no sense
+            self.buttons["biome", key].enable(key in fitting)
         for (what, key), button in self.buttons.items():
-            on = self.choices[what] == key
-            if what == "mob":
-                on = on and self.choices["kind"] == "spawner"
-            button.choose(on)
-        kind = self.choices["kind"]
-        self.kind_word.say("" if kind == "spawner" else self.tr(kind))
-        self.mob_word.say(self.tr(self.choices["mob"]) if kind == "spawner" else "")
+            button.choose(group in TABS[key] if what == "tab" else self.choices[what] == key)
+        self.kind_word.say(self.tr(self.choices["mob" if group in LIVING else "kind"]))
         self.biome_word.say(self.tr(self.choices["biome"]))
+        for what, groups in (("wear", AGEING), ("cellar", CELLARS)):       # only where it means something
+            for widget in self.rows[what]:
+                widget.grid() if group in groups else widget.grid_remove()
 
     # -- making ------------------------------------------------------------
     def start(self):
@@ -559,7 +641,7 @@ class App(tk.Tk):
             try:
                 structure = generate(config, random.SystemRandom().randrange(2 ** 32))
                 with self.lock:
-                    mesh = Mesh(self.assets, structure.cells, structure.style)
+                    mesh = Mesh(self.assets, structure.scene(), structure.style)
                 self.answers.put(("made", structure, mesh))
             except Exception as error:     # noqa: BLE001 - shown in the window
                 self.answers.put(("failed", str(error) or type(error).__name__))
@@ -595,7 +677,7 @@ class App(tk.Tk):
             return
         c = s.config
         found = s.materials()
-        what = f"{self.tr('spawners')}: {self.tr(c.mob)}" if c.kind == "spawner" else self.tr(c.kind)
+        what = self.tr(c.kind) + (f": {self.tr(c.mob)}" if c.group in LIVING else "")
         self.fact.say(f"{what}, {self.tr(c.biome)}  {s.size[0]}×{s.size[1]}×{s.size[2]}  {self.tr('blocks')}: {sum(found.values())}")
         room = max(4, (self.winfo_width() * 6 // 11 - u(60)) // u(64))
         for name, many in found.most_common(room if self.winfo_width() > 200 else 12):
@@ -631,7 +713,7 @@ class App(tk.Tk):
         self.orders.put((self.serial, self.mesh, w, h, yaw, pitch, zoom, quick))
 
     def _empty(self):
-        self.empty_photo = ImageTk.PhotoImage(self.skin.icon("block:structure_block[mode=load]", self.u(160)))
+        self.empty_photo = ImageTk.PhotoImage(self.logo(self.u(160)))
         return self.empty_photo
 
     def _draw_orders(self):
@@ -703,7 +785,7 @@ class App(tk.Tk):
 
     def _slice(self):
         with self.lock:
-            self.mesh = Mesh(self.assets, self.structure.cells, self.structure.style, self.layer)
+            self.mesh = Mesh(self.assets, self.structure.scene(), self.structure.style, self.layer)
 
     # -- thumbnails --------------------------------------------------------
     def _make_thumbnails(self):
@@ -722,20 +804,22 @@ class App(tk.Tk):
                     old.rmdir()
         except OSError:
             pass
-        side = self.u(58)
-        for key, kind in KINDS.items():
-            if key == "spawner":
-                continue
+        side = self.u(96)
+        left = [k for k, kind in KINDS.items() if kind.group not in LIVING]
+        while left:
+            key = min(left, key=lambda k: KINDS[k].group != self.choices["group"])               # what can be seen now comes first
+            left.remove(key)
+            kind = KINDS[key]
             path = folder / f"{key}.png"
             try:
                 picture = Image.open(path).convert("RGBA")
             except OSError:
                 biome = kind.biomes[0] if kind.biomes else "plains"
-                size = "small" if key in ("maze", "market", "farm", "graveyard", "camp") else "medium"
+                size = "small" if key in ("maze", "market", "farm", "graveyard", "camp", "garden") else "medium"
                 s = generate(Config(kind=key, biome=biome, size=size, wear="new", cellar="no"), 3)
                 with self.lock:
-                    mesh = Mesh(self.assets, s.cells, s.style)
-                picture = mesh.draw(side, side, YAW, PITCH, smooth=3)
+                    mesh = Mesh(self.assets, s.scene(), s.style)
+                picture = mesh.draw(side, side, YAW, PITCH, smooth=2)
                 try:
                     picture.save(path)
                 except OSError:
@@ -758,7 +842,8 @@ class App(tk.Tk):
                 elif kind == "thumbnail":
                     key, picture = rest
                     self.thumbnails[key] = picture
-                    self.buttons["kind", key].show(picture)
+                    if ("kind", key) in self.buttons:
+                        self.buttons["kind", key].show(picture)
                 elif kind == "failed":
                     self._done()
                     self.fact.say(f"{self.tr('error')}: {rest[0]}"[:90], "#ff7060")
@@ -829,7 +914,8 @@ class App(tk.Tk):
             return
         self.name.set(name)
         place = f"1 {-1 - self.structure.ground} 0"
-        Dialog(self, f"{self.tr('saved')}: {name}", self.tr("how_to") + "\n\n" +
+        where = KINDS[self.structure.config.kind].place
+        Dialog(self, f"{self.tr('saved')}: {name}", self.tr("how_to") + ("\n" + self.tr("at_" + where) if where != "ground" else "") + "\n\n" +
                self.tr("by_hand").format(name=name, place=place), copy=give_command(name, self.structure))
 
     # -- the bar above -----------------------------------------------------

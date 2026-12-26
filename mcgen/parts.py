@@ -560,10 +560,8 @@ def tree(b: Build, x, z, y: int = 1, high: int = 5) -> None:
     """A small tree of the biome."""
     trunk, crown = b.style.tree
     rng = b.rng
-    if trunk == "chorus":
-        for i in range(3):
-            b.set(x, y + i, z, "purpur_pillar[axis=y]")
-        b.set(x, y + 3, z, "end_rod[facing=up]")
+    if b.style.key in LANDMARKS:
+        LANDMARKS[b.style.key](b, x, z, y)
         return
     if trunk == "mushroom":
         red = rng.random() < .5
@@ -595,6 +593,89 @@ def tree(b: Build, x, z, y: int = 1, high: int = 5) -> None:
         b.set(x, y + i, z, b.post("y", trunk))
     if trunk in ("crimson", "warped"):
         b.set(x + 1, top - 2, z + 1, "shroomlight")
+
+
+def _cactus(b: Build, x, z, y) -> None:
+    for i in range(b.rng.randint(2, 4)):
+        b.set(x, y + i, z, "cactus")
+
+
+def _boulder(b: Build, x, z, y) -> None:
+    for dx, dz in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, 0)):
+        for i in range(b.rng.randint(1, 2) + (dx == dz == 0)):
+            b.set(x + dx, y + i, z + dz, b.rng.choice(("stone", "andesite", "cobblestone")), keep=True)
+
+
+def _palm(b: Build, x, z, y) -> None:
+    high = b.rng.randint(4, 6)
+    b.fill(x, y, z, x, y + high - 1, z, "jungle_log[axis=y]")
+    b.set(x, y + high, z, "jungle_leaves")
+    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        b.set(x + dx, y + high, z + dz, "jungle_leaves", keep=True)
+        b.set(x + 2 * dx, y + high - 1, z + 2 * dz, "jungle_leaves", keep=True), b.set(x + 2 * dx, y + high, z + 2 * dz, "jungle_leaves", keep=True)
+
+
+def _stalagmite(b: Build, x, z, y) -> None:
+    for dx, dz in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)):
+        high = b.rng.randint(1, 2) + 2 * (dx == dz == 0)
+        if dx == dz == 0 or b.chance(.6):
+            b.fill(x + dx, y, z + dz, x + dx, y + high - 1, z + dz, "dripstone_block")
+            b.set(x + dx, y + high, z + dz, "pointed_dripstone[thickness=tip,vertical_direction=up]")
+
+
+def _sculk(b: Build, x, z, y) -> None:
+    """A patch of sculk around a catalyst, as in the deep dark."""
+    for dx in range(-2, 3):
+        for dz in range(-2, 3):
+            if dx * dx + dz * dz < 6 and b.get(x + dx, y - 1, z + dz).name in ("deepslate", "sculk"):
+                b.set(x + dx, y - 1, z + dz, "sculk")
+    b.set(x, y, z, "sculk_catalyst")
+    for dx, dz, what in ((1, 1, "sculk_sensor"), (-1, 1, "sculk_shrieker"), (-1, -1, "sculk"), (1, -1, "sculk_sensor")):
+        if b.chance(.7) and b.get(x + dx, y - 1, z + dz).name == "sculk":
+            b.set(x + dx, y, z + dz, what, keep=True)
+
+
+def _burning(b: Build, x, z, y) -> None:
+    b.set(x, y, z, "netherrack"), b.set(x + 1, y, z, "netherrack"), b.set(x, y, z + 1, "magma_block")
+    b.set(x, y + 1, z, "netherrack"), b.set(x, y + 2, z, "fire"), b.set(x + 1, y + 1, z, "fire")
+
+
+def _bones(b: Build, x, z, y) -> None:
+    """Ribs that stick out of the soul soil."""
+    for dx in (-1, 1):
+        b.fill(x + 2 * dx, y, z, x + 2 * dx, y + 2, z, "bone_block[axis=y]")
+        b.set(x + dx, y + 3, z, "bone_block[axis=x]")
+    b.set(x, y + 3, z, "bone_block[axis=z]")
+
+
+def _basalt(b: Build, x, z, y) -> None:
+    for dx, dz in ((0, 0), (1, 0), (0, 1), (-1, 0)):
+        b.fill(x + dx, y, z + dz, x + dx, y + b.rng.randint(0, 2) + 3 * (dx == dz == 0), z + dz, "basalt[axis=y]")
+
+
+def _chorus(b: Build, x, z, y) -> None:
+    """A chorus plant: a stem that forks at the top."""
+    if b.get(x, y - 1, z).name != "end_stone":
+        return
+    high = b.rng.randint(2, 4)
+    ways = b.rng.sample(("north", "south", "east", "west"), b.rng.randint(1, 3))
+    piece = lambda *open_: State("chorus_plant", tuple(  # noqa: E731
+        (side, str(side in open_).lower()) for side in ("down", "east", "north", "south", "up", "west")))
+    for i in range(high):
+        b.set(x, y + i, z, piece("down", "up"))
+    b.set(x, y + high, z, piece("down", *ways))
+    for way in ways:
+        dx, _, dz = B.SIDES[way]
+        more = b.rng.randint(0, 1)
+        b.set(x + dx, y + high, z + dz, piece(B.OPPOSITE[way], "up"))
+        for i in range(more):
+            b.set(x + dx, y + high + 1 + i, z + dz, piece("down", "up"))
+        b.set(x + dx, y + high + 1 + more, z + dz, "chorus_flower[age=5]")
+
+
+# What stands by a building where no tree grows.
+LANDMARKS = {"desert": _cactus, "badlands": _cactus, "mountains": _boulder, "beach": _palm, "ocean": _palm, "dripstone": _stalagmite,
+             "deep_dark": _sculk, "nether_wastes": _burning, "soul_valley": _bones, "basalt": _basalt, "end": _chorus}
 
 
 def _crown(b, x, y, z, r, leaf, bare) -> None:

@@ -113,7 +113,7 @@ THIN = PLANTS | {
     "weeping_vines_plant", "twisting_vines", "twisting_vines_plant", "honey_block", "candle", "nether_portal",
     "end_portal_frame", "daylight_detector", "amethyst_cluster", "large_amethyst_bud", "sculk_vein",
     "sculk_sensor", "sculk_shrieker", "chorus_plant", "chorus_flower", "structure_void", "kelp", "kelp_plant",
-    "heavy_core", "string", "tripwire", "frogspawn", "fire", "soul_fire"}
+    "heavy_core", "string", "cocoa", "tripwire", "frogspawn", "fire", "soul_fire"}
 THIN_ENDS = ("_stairs", "_slab", "_fence", "_fence_gate", "_wall", "_door", "_trapdoor", "_pane", "_carpet",
              "_button", "_pressure_plate", "_sign", "_banner", "_candle", "_bed", "_head", "_skull",
              "_coral", "_coral_fan", "_coral_wall_fan")
@@ -159,7 +159,7 @@ def holds_middle(state: State, face: str) -> bool:
 
 
 def _joins(name: str) -> bool:
-    return is_full(name) and not name.endswith("_leaves") and name not in (
+    return (is_full(name) or name == "composter") and name != "cocoa" and not name.endswith("_leaves") and name not in (
         "pumpkin", "carved_pumpkin", "jack_o_lantern", "melon", "barrier")
 
 
@@ -261,6 +261,35 @@ NYLIUM = {"crimson_nylium", "warped_nylium", "soul_soil"}
 FALLING = SAND | {"gravel", "anvil", "chipped_anvil", "damaged_anvil"}
 
 
+# Blocks that take on water when a structure is loaded where water was, and what
+# may stand in a dry room below the water instead.
+DRY = {"lantern": "ochre_froglight", "soul_lantern": "pearlescent_froglight", "chest": "barrel", "trapped_chest": "barrel",
+       "campfire": "furnace", "candle": "", "ladder": "", "iron_bars": "iron_block", "decorated_pot": "flower_pot", "end_rod": "sea_lantern",
+       "lightning_rod": "", "glass_pane": "glass", "chain": "", "rail": "", "hanging_roots": "", "scaffolding": "oak_planks"}
+_WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "crimson", "warped", "bamboo")
+
+
+def dry(state: State) -> State | None:
+    """What to put instead of a block that water could seep in through; None if it is tight."""
+    name = state.name
+    if state.get("waterlogged") == "true":
+        return None
+    if name in DRY:
+        if name in ("chest", "trapped_chest"):
+            return State("barrel", (("facing", state.get("facing", "up")), ("open", "false")))
+        return State(DRY[name] or "air")
+    if name.endswith(("_stairs", "_slab", "_wall")):
+        stuff = name.rsplit("_", 1)[0]
+        return State(stuff + "s" if stuff.endswith(("brick", "tile")) else stuff + "_block" if stuff in ("quartz", "purpur") else full(stuff))
+    if name.endswith("_fence"):
+        return State(name[:-6] + "_planks" if name[:-6] in _WOODS else full(name[:-6]))
+    if name.endswith("_glass_pane"):
+        return State(name[:-5])
+    if name.endswith(("_trapdoor", "_candle", "_sign", "_head", "_skull", "_leaves", "_chain")):
+        return State("air")
+    return None
+
+
 def held(cells: dict, pos: tuple) -> bool:
     """Whether the block would stay where it is once it is in the game."""
     state = cells[pos]
@@ -336,9 +365,11 @@ def held(cells: dict, pos: tuple) -> bool:
         return below.name not in ("air", "water")
     if name == "candle" or name.endswith("_candle"):
         return holds_middle(below, "up")
+    if name == "cocoa":
+        return "jungle" in side(facing).name
     if name == "vine":
-        # One that only hangs from the vine above is lost when a structure is placed.
-        return any(state.get(s) == "true" and is_full(side(s).name) for s in SIDES)
+        # One that only hangs from the vine above is lost when a structure is placed, and so is one on mud.
+        return any(state.get(s) == "true" and is_full(side(s).name) and side(s).name not in ("mud", "soul_sand") for s in SIDES)
     if name == "pointed_dripstone":
         up = state.get("vertical_direction", "up") == "up"
         near = below if up else at(0, 1, 0)

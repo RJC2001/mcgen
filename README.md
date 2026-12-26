@@ -1,7 +1,7 @@
 # mcgen
 
-Random structure generator for **Minecraft: Java Edition**: small buildings of
-up to 32×32×32 blocks, saved as `.nbt` files that a structure block loads
+Random structure generator for **Minecraft: Java Edition**: buildings,
+terrain, farms and machines of up to 32×32×32 blocks, saved as `.nbt` files that a structure block loads
 without any mods. A desktop window (Polish/English) shows the structure in 3D.
 
 ![mcgen icon](assets/icon.png)
@@ -25,7 +25,8 @@ mimo to*.
 1. Choose, press **Generate**, choose the world and press **Save**.
 2. Press **Copy command** and paste it into the chat of the game (creative
    mode, commands allowed). You get a structure block that is already filled in.
-3. Put it on the ground, click it and press **LOAD**.
+3. Put it on the ground, click it and press **LOAD**. Ships and the like go on
+   the surface of water, wrecks and domes on the seabed; the window says so.
 
 **Po polsku:** wybierz budowlę, naciśnij *Generuj*, wskaż świat i *Zapisz*.
 Potem *Kopiuj komendę*, wklej ją na czacie gry (tryb kreatywny, włączone
@@ -37,11 +38,15 @@ load them.
 
 ## What it builds
 
-- 40 kinds of buildings: a cottage, blacksmith, alchemist, library, tavern,
-  bakery, windmill, church, castle, prison, wizard's tower, lighthouse, tree
-  house, pagoda, pyramid, ship, balloon, graveyard, maze and more.
-- Lairs with a monster spawner for 24 mobs, each in a place that suits it.
-- 26 biomes, from plains to the End, with their own materials, plants and trees.
+- Buildings: 23 classic, 15 ancient, 15 contemporary and 15 futuristic ones.
+- On and under the water: 15 kinds, from a pier to a dome on the seabed.
+- Crops: 15 kinds, from a field to a vertical farm.
+- Terrain: 23 kinds, such as trees, caves, a volcano or a floating island.
+- Decorations (15) and redstone machines that work (7).
+- Homes for 44 animals, villagers and golems, which live there, and
+  lairs with a spawner for 44 mobs: together every spawn egg of the game.
+- 27 biomes with their own materials and plants. Each kind is offered only in
+  the biomes where it makes sense.
 - Three sizes; new, overgrown or ruined; with or without loot and a cellar.
 - Any choice can be left to the dice.
 - Only the building and its ground are saved, so the land around stays as it is.
