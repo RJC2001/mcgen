@@ -18,7 +18,7 @@ permissions:
 jobs:
   installer:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     defaults:
       run:
         shell: pwsh
@@ -37,7 +37,15 @@ jobs:
           }
 
       - name: Test
-        run: python -m unittest tests.test_structures
+        run: |
+          $failed = 0..3 | ForEach-Object -Parallel {
+            $env:PYTHONUTF8 = "1"
+            cmd /c "set PART=$_/4&& python -m unittest tests.test_structures > part$_.txt 2>&1"
+            if ($LASTEXITCODE -ne 0) { $_ }
+          } -ThrottleLimit 4
+          Get-Content part*.txt -Tail 30
+          Remove-Item part*.txt
+          if ($failed) { throw "Tests failed in part $failed" }
 
       - name: Build
         run: ./packaging/build.ps1

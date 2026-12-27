@@ -1,8 +1,10 @@
 """Builds every kind in many ways and checks what the game would mind.
 
-Run with ``python -m unittest`` (a minute or so).
+Run with ``python -m unittest`` (some minutes); with ``PART=0/4`` in the environment
+only the first of four parts, so that several can run side by side.
 """
 
+import os
 import random
 import unittest
 
@@ -12,19 +14,29 @@ from mcgen.animals import ANIMALS
 from mcgen.assets import Assets, find_jars
 from mcgen.events import EVENTS, FITS
 from mcgen.gadgets import GADGETS
-from mcgen.generator import KINDS, SIZES, WEARS, Config, generate, suited, to_nbt
+from mcgen.generator import KINDS, SIZES, WEARS, Config, files, generate, give_command, place, suited, to_nbt
 from mcgen.kinds import ERAS, ORDER, TABS
 from mcgen.lairs import LAIRS
 from mcgen.paths import find_game_dir, structure_name
 from mcgen.styles import STYLES
 
 
+PART, PARTS = map(int, os.environ.get("PART", "0/1").split("/"))
+SINGLE = {k: v for k, v in KINDS.items() if v.group != "cities"}           # those that fit into one structure
+
+
+def part(things) -> list:
+    """This part's share of them, each with its number."""
+    return list(enumerate(things))[PART::PARTS]
+
+
 def samples(every: int = 1):
     """One structure of every kind (and monster, and animal) in every size, biomes and wear by turns."""
     rng = random.Random(7)
-    jobs = [(k, "random") for k in KINDS if k not in ("spawner", "habitat")] + [("spawner", m) for m in LAIRS] + \
+    jobs = [(k, "random") for k in SINGLE if k not in ("spawner", "habitat")] + [("spawner", m) for m in LAIRS] + \
         [("habitat", m) for m in ANIMALS]
-    for i, (kind, mob) in enumerate(jobs):
+    for i, (kind, mob) in part(jobs):
+        rng.seed(i)
         for j, size in enumerate(SIZES):
             for n in range(every):
                 yield Config(kind=kind, mob=mob, size=size, wear=WEARS[(i + j + n) % 3],
@@ -49,9 +61,9 @@ class Structures(unittest.TestCase):
                     spots = [p for p, b in s.cells.items() if b.name == "spawner"]
                     self.assertEqual(len(spots), 1)
                     self.assertEqual(s.data[spots[0]]["SpawnData"]["entity"]["id"], "minecraft:" + {
-                        "spider_jockey": "spider", "chicken_jockey": "chicken"}.get(config.mob, config.mob))
+                        "spider_jockey": "spider", "chicken_jockey": "chicken", "baby_zombie": "zombie", "charged_creeper": "creeper"}.get(config.mob, config.mob))
                 for p in s.data:
-                    self.assertIn(s.cells[p].name, ("chest", "barrel", "spawner", "dispenser", "dropper", "command_block",
+                    self.assertIn(s.cells[p].name, ("chest", "trapped_chest", "barrel", "spawner", "dispenser", "dropper", "command_block",
                                                           "chain_command_block") + ((s.cells[p].name,) if s.cells[p].name.endswith("_sign") else ()))
                 if config.kind == "habitat":
                     self.assertGreater(len([e for e in s.entities if e[2]["id"] == "minecraft:" + config.mob]), 0)
@@ -67,7 +79,7 @@ class Structures(unittest.TestCase):
 
     def test_nothing_hangs_in_the_air(self):
         magic = ("balloon", "wizard_tower", "portal", "spawner", "floating_island", "ufo", "hover_house")
-        for i, kind in enumerate(k for k in KINDS if k not in magic):
+        for i, kind in part(k for k in SINGLE if k not in magic):
             s = generate(Config(kind=kind, size=SIZES[i % 3], wear="new"), i)
             solid = {p for p, b in s.cells.items() if b != B.AIR}
             queue = [p for p in solid if p[1] <= s.ground]
@@ -82,7 +94,7 @@ class Structures(unittest.TestCase):
     def test_rows_are_full(self):
         for keys in ORDER.values():
             self.assertTrue(len(keys) == 1 or (len(keys) + 1) % 8 == 0)
-        for table, row in ((LAIRS, 15), (ANIMALS, 15), (STYLES, 14)):
+        for table, row in ((LAIRS, 16), (ANIMALS, 15), (STYLES, 15)):
             self.assertEqual((len(table) + 1) % row, 0)
 
     def test_random_kind_stays_in_its_tab(self):
@@ -102,14 +114,14 @@ class Structures(unittest.TestCase):
             self.assertTrue(any(biome in kind.biomes for kind in KINDS.values()), biome)
 
     def test_trees_only_where_they_grow(self):
-        for biome in ("deep_dark", "dripstone", "sulfur_caves", "end", "basalt", "nether_wastes", "soul_valley"):
-            for i, kind in enumerate(k for k, v in KINDS.items() if biome in v.biomes and k != "habitat_dome"):
+        for biome in ("deep_dark", "dripstone", "sulfur_caves", "ice_caves", "end", "basalt", "nether_wastes", "soul_valley"):
+            for i, kind in part(k for k, v in SINGLE.items() if biome in v.biomes and k != "habitat_dome"):
                 s = generate(Config(kind=kind, biome=biome, size=SIZES[i % 3], wear="new"), i)
                 self.assertFalse([p for p, b in s.cells.items() if b.name.endswith("_leaves")], (kind, biome))
 
     def test_sandstone_only_by_the_sand(self):
-        for i, (key, kind) in enumerate(KINDS.items()):
-            for biome in set(kind.biomes) - {"desert", "badlands", "beach", "ocean", "warm_ocean", "frozen_ocean"}:
+        for i, (key, kind) in part(SINGLE.items()):
+            for biome in set(kind.biomes) - {"desert", "badlands", "eroded_badlands", "beach", "ocean", "warm_ocean", "frozen_ocean"}:
                 if key not in ("spawner", "habitat", "playground"):
                     s = generate(Config(kind=key, biome=biome, size="small"), i)
                     self.assertFalse([b.name for b in s.cells.values() if "sandstone" in b.name], (key, biome))
@@ -117,8 +129,8 @@ class Structures(unittest.TestCase):
     def test_every_gadget(self):
         """A post stands by nearly any building, and its button reaches all its commands."""
         missing = 0
-        kinds = [k for k, v in KINDS.items() if v.place != "seabed"]
-        for i, key in enumerate(kinds):
+        kinds = [k for k, v in SINGLE.items() if v.place != "seabed"]
+        for i, key in part(kinds):
             what = list(GADGETS)[i % len(GADGETS)]
             s = generate(Config(kind=key, gadget=what, size=SIZES[i % 3]), i)
             if s.config.gadget == "no":
@@ -138,7 +150,7 @@ class Structures(unittest.TestCase):
         """What happens to a building is tied to the command blocks, never to a place in the world."""
         failed = []
         for n, what in enumerate(EVENTS):
-            for i, key in enumerate(sorted(FITS[what])[n % 4::4]):
+            for i, key in part(sorted(FITS[what])[n % 4::4]):
                 s = generate(Config(kind=key, gadget=what, size=SIZES[i % 3]), i)
                 if s.config.gadget == "no":
                     failed.append((what, key))
@@ -154,6 +166,46 @@ class Structures(unittest.TestCase):
         self.assertLess(len(failed), 12, failed)
         self.assertTrue(Config(kind="cottage", gadget="gate").errors())
         self.assertEqual(generate(Config(gadget="gate"), 3).config.kind in FITS["gate"], True)
+
+    def test_cities(self):
+        """Every part fits into a structure, no place is missing, and the command blocks know them all."""
+        for i, (key, kind) in part((k, v) for k, v in KINDS.items() if v.group == "cities"):
+            s = generate(Config(kind=key, size="medium" if i % 6 == 0 else "small"), i)
+            made = files(s, "town")
+            self.assertEqual(len(made), len(s.parts) + 1)
+            whole = {}
+            for name, ((x0, y0, z0), p) in s.parts.items():
+                self.assertLessEqual(max(p.size), 32, (key, name))
+                self.assertTrue(all(0 <= c[n] < p.size[n] for c in p.cells for n in range(3)), (key, name))
+                whole |= {(x + x0, y + y0 + s.ground, z + z0): b for (x, y, z), b in p.cells.items()}
+            self.assertEqual({p: b for p, b in s.cells.items() if whole.get(p) != b}, {}, key)
+            start = nbt.loads(made["town/start"])
+            orders = [b["nbt"]["Command"] for b in start["blocks"] if "nbt" in b]
+            self.assertEqual({o.split()[2] for o in orders if o.startswith("place")}, {"minecraft:" + n for n in made if n != "town/start"})
+            self.assertTrue(all(w.startswith("~") for o in orders for w in o.split()[3 if o.startswith("place") else 1:][:3]), key)
+            if self.assets:
+                for state in set(s.cells.values()) - {B.AIR}:
+                    self.assertTrue(self.assets.known(state), (key, str(state)))
+
+    def test_place_of_the_block(self):
+        """The structure block stands on a place that the structure fills, so nothing of it is left."""
+        for i, (key, kind) in part((k, v) for k, v in SINGLE.items() if v.place != "surface"):
+            s = generate(Config(kind=key, size="small"), i)
+            to_nbt(s)
+            x, y, z = (-n for n in place(s))
+            self.assertEqual(y, s.ground + 1)
+            self.assertIn((x, y, z), s.cells, key)
+            self.assertIn(s.cells[x, y, z].name, ("air", "water"), key)
+            self.assertLessEqual(len(give_command(structure_name(s.suggested_name()), s)), 256)
+
+    def test_redstone(self):
+        """Doors, lamps and gates that work are there, and only when wanted."""
+        works = ("sticky_piston", "redstone_lamp", "iron_door", "dispenser", "dropper")
+        found = {}
+        for choice in ("yes", "no"):
+            found[choice] = sum(any(b.name in works for b in generate(Config(kind=k, size="medium", redstone=choice), 1).cells.values())
+                                for g in ERAS for k in ORDER[g][::9])
+        self.assertGreater(found["yes"], 2 * found["no"])
 
     def test_same_seed(self):
         for config, seed in list(samples())[::9]:

@@ -46,12 +46,15 @@ _ONLY = {
 # Kinds of the biomes above take after them, but for these.
 _KIN = {"sunflower_plains": "plains", "meadow": "plains", "flower_forest": "forest", "dappled_forest": "birch_forest", "old_growth_taiga": "taiga",
         "snowy_taiga": "taiga", "ice_spikes": "snowy", "windswept_hills": "mountains", "wooded_badlands": "badlands", "bamboo_jungle": "jungle",
-        "stony_shore": "beach", "warm_ocean": "ocean", "frozen_ocean": "ocean", "sulfur_caves": "dripstone"}
+        "stony_shore": "beach", "warm_ocean": "ocean", "frozen_ocean": "ocean", "sulfur_caves": "dripstone",
+        "ice_caves": "dripstone", "eroded_badlands": "badlands", "windswept_savanna": "savanna"}
 _NOT = {"wooded_badlands": ("sphinx", "tomb", "pyramid", "oasis", "cactus_farm", "spires", "husk", "camel_husk", "camel"),
         "stony_shore": ("tomb", "turtle", "sugar_cane", "oasis", "volcano"), "frozen_ocean": ("coral_reef", "giant_shell", "tropical_fish", "pufferfish", "dolphin"),
         "warm_ocean": ("iceberg", "polar_bear", "salmon", "cod"), "ice_spikes": ("berry_field", "farm", "terraces", "villager", "zombie_villager"),
-        "snowy_taiga": ("geyser", "mushroom_farm"), "windswept_hills": ("dripstone",), "dappled_forest": ("bamboo_farm",)}
-_TOO = {"sulfur_cube": ("sulfur_caves",), "geyser": ("sulfur_caves",), "polar_bear": ("ice_spikes",), "bat": ("sulfur_caves",), "stray": ("snowy_taiga", "ice_spikes")}
+        "snowy_taiga": ("geyser", "mushroom_farm"), "windswept_hills": ("dripstone",), "dappled_forest": ("bamboo_farm",),
+        "ice_caves": ("smelter", "cave_spider", "geyser", "volcano", "lava_pool", "mushroom_farm"), "eroded_badlands": ("oasis", "farm", "orchard", "terraces"),
+        "windswept_savanna": ("oasis", "terraces")}
+_TOO = {"sulfur_cube": ("sulfur_caves",), "geyser": ("sulfur_caves",), "polar_bear": ("ice_spikes",), "bat": ("sulfur_caves", "ice_caves"), "frostbite": ("ice_caves",), "stray": ("snowy_taiga", "ice_spikes")}
 
 
 def with_kin(who: str, biomes: tuple) -> tuple:

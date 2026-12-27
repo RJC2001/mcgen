@@ -412,7 +412,8 @@ WITH_STAIRS = set(WOODS) | {
     "prismarine_bricks", "dark_prismarine", "nether_bricks", "red_nether_bricks", "blackstone",
     "polished_blackstone", "polished_blackstone_bricks", "quartz_block", "smooth_quartz", "purpur_block",
     "end_stone_bricks", "cobbled_deepslate", "polished_deepslate", "deepslate_bricks", "deepslate_tiles",
-    "tuff", "polished_tuff", "tuff_bricks", "resin_bricks", "sulfur", "sulfur_bricks", "polished_sulfur", "cinnabar", "cinnabar_bricks", "polished_cinnabar"}
+    "tuff", "polished_tuff", "tuff_bricks", "resin_bricks", "sulfur", "sulfur_bricks", "polished_sulfur", "cinnabar", "cinnabar_bricks", "polished_cinnabar",
+    "packed_ice_bricks", "snow_bricks", "polished_calcite", "polished_calcite_bricks"}
 WITH_WALL = {
     "cobblestone", "mossy_cobblestone", "stone_bricks", "mossy_stone_bricks", "granite", "diorite", "andesite",
     "bricks", "mud_bricks", "sandstone", "red_sandstone", "prismarine", "nether_bricks", "red_nether_bricks",

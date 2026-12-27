@@ -181,6 +181,11 @@ _KIN = (
     _kin("frozen_ocean", "ocean", "blue_ice", ground="gravel", under="stone", plants=(), dye="light_blue", water="#3938c9"),
     _kin("sulfur_caves", "dripstone", "sulfur", ground="sulfur", under="cinnabar", base="cinnabar", wall="polished_sulfur", roof="cinnabar_bricks", trim="polished_cinnabar",
          stone="sulfur_bricks", accent="cinnabar_bricks", dye="yellow", dye2="red", grass="#aba64f", water="#34bf89", since="26.3"),
+    _kin("ice_caves", "dripstone", "packed_ice_bricks", ground="packed_ice", under="packed_ice", base="polished_calcite_bricks", wall="snow_bricks", roof="packed_ice_bricks", trim="polished_calcite",
+         stone="packed_ice_bricks", accent="polished_calcite", dye="light_blue", dye2="white", light="soul_lantern", water="#14559b", since="26.4"),
+    _kin("eroded_badlands", "badlands", "orange_terracotta", under="orange_terracotta", wall="yellow_terracotta", roof="mud_bricks", dye="orange", dye2="yellow"),
+    _kin("windswept_savanna", "savanna", "andesite", ground="coarse_dirt", under="stone", base="andesite", stone="andesite", accent="polished_andesite", wall="acacia_planks",
+         roof="stone_bricks", dye="orange", dye2="gray"),
 )
 # In the window every biome stands next to its kin.
 STYLES = {s.key: s for main in _MAIN.values() for s in (main, *(k for k in _KIN if k.like == main.key))}

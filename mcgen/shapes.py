@@ -101,7 +101,7 @@ def flight(b: Build, x0, x1, y0, y1, z, material: str, way: str = "north") -> No
 # land
 # ---------------------------------------------------------------------------
 _ROCK = {"wooded_badlands": (("terracotta", 3), ("orange_terracotta", 2), ("brown_terracotta", 1)),
-         "sulfur_caves": (("sulfur", 4), ("cinnabar", 2)), "frozen_ocean": (("packed_ice", 3), ("stone", 2)),
+         "sulfur_caves": (("sulfur", 4), ("cinnabar", 2)), "ice_caves": (("packed_ice", 4), ("snow_block", 2), ("calcite", 1)), "frozen_ocean": (("packed_ice", 3), ("stone", 2)),
          "ice_spikes": (("packed_ice", 3), ("snow_block", 1)), "old_growth_taiga": (("mossy_cobblestone", 3), ("stone", 2), ("cobblestone", 1)),
          "desert": (("sandstone", 5), ("smooth_sandstone", 2)), "beach": (("stone", 3), ("andesite", 2), ("gravel", .3)),
          "badlands": (("terracotta", 3), ("orange_terracotta", 3), ("red_sandstone", 1)),

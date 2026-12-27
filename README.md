@@ -1,8 +1,8 @@
 # MCgen
 
 Random structure generator for **Minecraft: Java Edition**: buildings,
-terrain, farms and machines of up to 32×32×32 blocks, saved as `.nbt` files that a structure block loads
-without any mods. A desktop window (Polish/English) shows the structure in 3D.
+terrain, vehicles, farms and machines of up to 32×32×32 blocks, and whole cities and labyrinths made of
+many such parts. They are saved as `.nbt` files that the game loads without any mods. A desktop window (Polish/English) shows the structure in 3D.
 
 ![MCgen icon](assets/icon.png)
 
@@ -23,42 +23,53 @@ mimo to*.
 ## Putting a structure into a world
 
 1. Choose, press **Generate**, choose the world and press **Save**.
-2. Press **Copy command** and paste it into the chat of the game (creative
-   mode, commands allowed). You get a structure block that is already filled in.
-3. Put it on the ground, click it and press **LOAD**. Ships and the like go on
-   the surface of water, wrecks and domes on the seabed; the window says so.
+2. Copy one of the two commands and paste it into the chat of the game (creative
+   mode, commands allowed):
+   - `/place template …` puts the structure where you stand, with no block at all;
+   - `/give …` hands you a structure block that is already filled in. Put it on
+     the ground, click it and press **LOAD**. The structure takes its place.
+3. Ships and the like go on the surface of water, wrecks and domes on the seabed;
+   the window says so.
+
+A **city** is a folder of parts in `generated/minecraft/structure/<name>`. Only
+`<name>/start` has to be loaded: its command blocks put all the others in their
+places around you and then vanish. Command blocks must be allowed.
 
 **Po polsku:** wybierz budowlę, naciśnij *Generuj*, wskaż świat i *Zapisz*.
-Potem *Kopiuj komendę*, wklej ją na czacie gry (tryb kreatywny, włączone
-komendy), postaw otrzymany blok struktur na ziemi, kliknij go i naciśnij
-*WCZYTAJ*.
+Skopiuj jedną z dwóch komend i wklej ją na czacie gry (tryb kreatywny, włączone
+komendy). Pierwsza stawia strukturę od razu, druga daje gotowy blok struktur:
+postaw go, kliknij i naciśnij *WCZYTAJ* — struktura go zastąpi. Miasto to folder
+wielu części, które rozstawia jedna, `start`.
 
 Files are written for Minecraft 1.21.4; newer versions convert them when they
 load them. The newest creatures and biomes need a newer game; the window says so.
 
 ## What it builds
 
-- 232 buildings in 24 styles: Quiet village, Sword and magic, Elven woods,
+- 384 buildings in 24 styles, at least 15 in each: Quiet village, Sword and magic, Elven woods,
   Mountain halls, Cloud kingdom, Necropolis, Pit of hell, Orc horde, Misty
   marshes, Arabian nights, Old gods, Imperial East, Northern saga, Black flag,
   Wild West, Fairyland, House of horror, Brass and steam (steampunk), Oil and
   steel (dieselpunk), Big city, Neon night (cyberpunk), Green tomorrow
   (solarpunk), After the end and Space age.
-- On and under the water: 15 kinds, from a pier to a dome on the seabed.
-- Crops: 15 kinds, from a field to a vertical farm.
-- Terrain: 23 kinds, such as trees, caves, a volcano or a floating island.
-- Decorations and places of adventure (31) and redstone machines that work (15). Eight are there to play
-  with: a wizard's hut, a weather tower, teleports, a wheel of fortune, an arena,
-  a secret door, a music box and a shooting range.
-- 13 gadgets, such as healing, weather or fireworks: a post with a button by any
+- Rooms are furnished, and redstone works inside: doors with buttons, lamps with
+  switches, gates and footbridges moved by pistons. It can be turned off.
+- 31 cities and labyrinths larger than one structure can be: on land with walls
+  and gates, in the sky, on the water, under it, and below the ground.
+- 23 vehicles, from a bicycle to a space shuttle.
+- On and under the water: 31 kinds, from a raft to a mermaid palace.
+- Crops: 23 kinds. Terrain: 39 kinds, such as canyons, a volcano or a floating island.
+- Decorations and places of adventure (39) and redstone machines that work (23),
+  such as a code lock, a melon harvester, a wheel of fortune or a firework show.
+- 13 magic buttons, such as healing, weather or fireworks: a post by any
   building, whatever its kind. 15 events happen only where they fit: gates open,
   lights go out, walls turn to glass, raiders or guests come. A turned or mirrored
   building works the same. They need command blocks to be turned on; without your
   choice there are none.
 - Homes for 44 animals, villagers and golems, which live there, and
-  lairs with a spawner for 44 mobs: every spawn egg of the game but the Wither
+  lairs with a spawner for 47 mobs: every spawn egg of the game but the Wither
   and the Ender Dragon, which wreck the land.
-- 41 biomes with their own materials and plants. Each kind is offered only in
+- 44 biomes, up to the ice caves of 26.4, with their own materials and plants. Each kind is offered only in
   the biomes where it makes sense.
 - Three sizes; new, overgrown or ruined; with or without loot and a cellar.
 - Any choice can be left to the dice.

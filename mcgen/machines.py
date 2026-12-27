@@ -8,24 +8,7 @@ from .build import Build
 from .kinds import kind
 from .parts import battlement, furnish, house, surroundings
 from .shapes import shell, sign
-
-
-def wire(b: Build, cells) -> None:
-    """Redstone dust along the cells, each joined to its neighbours."""
-    cells = set(cells)
-    for x, y, z in cells:
-        met = {}
-        for way, (dx, _, dz) in B.SIDES.items():
-            near = b.get(x + dx, y, z + dz)
-            met[way] = "side" if (x + dx, y, z + dz) in cells or (x + dx, y - 1, z + dz) in cells or \
-                near.name == "observer" and near.get("facing") == way else \
-                "up" if (x + dx, y + 1, z + dz) in cells else "none"
-        ways = [w for w, v in met.items() if v != "none"]
-        if len(ways) == 1:                 # a line goes straight on
-            met[B.OPPOSITE[ways[0]]] = "side"
-        elif not ways:
-            met = dict.fromkeys(met, "side")
-        b.set(x, y, z, sign("redstone_wire", power=0, **met))
+from .works import wire  # noqa: F401
 
 
 @kind("auto_farm")

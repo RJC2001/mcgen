@@ -58,7 +58,7 @@ def overgrow(b: Build, much: float = 1.0) -> None:
     kinds = b.style.old
     spread = _SPREAD.get(kinds[1])
     for p, s in list(b.cells.items()):
-        if s == AIR or p in b.fixed:
+        if s == AIR or p in b.fixed or p in b.data:
             continue
         name = s.name
         if spread == "moss_block":
@@ -160,6 +160,15 @@ def _break(b: Build, mercy: float) -> None:
 
 
 AROUND = [d for d in itertools.product((-1, 0, 1), repeat=3) if d != (0, 0, 0)]
+
+
+def crumbs(b: Build) -> None:
+    """A few blocks that hang in the air by themselves go away."""
+    b.box = b.bounds()
+    left = _loose(b, AROUND)
+    if len(left) < 6:
+        for p in left:
+            b.drop(*p)
 
 
 def _loose(b: Build, ways=tuple(FACES.values())) -> set[tuple]:

@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from . import blocks as B
-from . import nbt, wear
+from . import interiors, nbt, wear, works
 from .blocks import AIR, State
 from .build import LIMIT, Build
 from .animals import ANIMALS
@@ -38,11 +38,12 @@ class Config:
     loot: str = "yes"                  # things in chests: yes, no or random
     cellar: str = RANDOM
     mob: str = RANDOM
+    redstone: str = "yes"             # doors, lamps and gates that work: yes, no or random
     gadget: str = RANDOM              # what a post with a button does: a key of GADGETS or no
 
     def errors(self) -> list[str]:
         allowed = {"kind": KINDS, "group": (*GROUPS, *TABS), "biome": STYLES, "size": SIZES, "wear": WEARS, "loot": ("yes", "no"),
-                   "cellar": ("yes", "no"), "mob": {**LAIRS, **ANIMALS}, "gadget": ("no", *GADGETS, *EVENTS)}
+                   "cellar": ("yes", "no"), "redstone": ("yes", "no"), "mob": {**LAIRS, **ANIMALS}, "gadget": ("no", *GADGETS, *EVENTS)}
         return [f"{key}: {getattr(self, key)}" for key, values in allowed.items()
                 if getattr(self, key) != RANDOM and getattr(self, key) not in values] or (
                     [f"{self.biome}: not for {self.mob if self.mob != RANDOM else self.kind if self.kind != RANDOM else self.group}"]
@@ -53,7 +54,7 @@ class Config:
 def _homes(config: Config) -> dict[tuple, tuple]:
     """What the choices leave open, as (kind, mob), each with the biomes that suit it."""
     c = config
-    groups = GROUPS if c.group == RANDOM else TABS.get(c.group, (c.group,))
+    groups = tuple(g for g in GROUPS if g != "cities") if c.group == RANDOM and c.kind == RANDOM else GROUPS if c.group == RANDOM else TABS.get(c.group, (c.group,))
     found = {}
     for key, kind in KINDS.items():
         table = {"spawner": LAIRS, "habitat": ANIMALS}.get(key)
@@ -81,6 +82,10 @@ class Structure:
     ground: int                        # the level that replaces the ground
     entities: list = field(default_factory=list)
     style: Style = field(repr=False, default=None)
+    entry: tuple = ()                  # where one walks in, on the ground
+    parts: dict = field(default_factory=dict, repr=False)      # of a city: name: (place, Structure)
+    start: tuple = ()                  # where the command blocks of a city stand
+    sweep: bool = False                # whether they have to take themselves away
 
     def materials(self) -> Counter:
         return Counter(s.name for s in self.cells.values() if s != AIR and s.name != "light")
@@ -102,7 +107,7 @@ class Structure:
 
 # Creatures younger than the version the files are written for.
 _SINCE = {"happy_ghast": "1.21.6", "copper_golem": "1.21.9", "nautilus": "1.21.11", "zombie_nautilus": "1.21.11", "parched": "1.21.11",
-          "camel_husk": "1.21.11", "sulfur_cube": "26.3"}
+          "camel_husk": "1.21.11", "sulfur_cube": "26.3", "frostbite": "26.4"}
 
 
 def needs(config: Config) -> str:
@@ -114,7 +119,7 @@ def gadgets_fit(config: Config) -> bool:
     """Whether a post with a button can stand there: water would wash it away."""
     if config.gadget in EVENTS:            # these happen only to some
         return any(kind in FITS[config.gadget] for kind, _ in _homes(config))
-    return config.kind not in KINDS or KINDS[config.kind].place != "seabed"
+    return config.group != "cities" and (config.kind not in KINDS or KINDS[config.kind].place != "seabed" and KINDS[config.kind].group != "cities")
 
 
 def decide(config: Config, rng: random.Random) -> Config:
@@ -135,6 +140,8 @@ def decide(config: Config, rng: random.Random) -> Config:
         c = replace(c, wear=rng.choices(WEARS, (6, 3, 2))[0])
     if c.loot == RANDOM:
         c = replace(c, loot=rng.choice(("yes", "no")))
+    if c.redstone == RANDOM:
+        c = replace(c, redstone=rng.choice(("yes", "no")))
     if c.cellar == RANDOM:
         c = replace(c, cellar="yes" if rng.random() < .3 else "no")
     if c.group not in AGEING or KINDS[c.kind].place == "seabed":
@@ -148,12 +155,20 @@ def decide(config: Config, rng: random.Random) -> Config:
     return c
 
 
-def generate(config: Config, seed: int | None = None) -> Structure:
-    """The same choices and seed give the same structure."""
+class TooBig(ValueError):
+    pass
+
+
+def generate(config: Config, seed: int | None = None, fit: tuple = ()) -> Structure:
+    """The same choices and seed give the same structure; ``TooBig`` if it does not ``fit`` into so many blocks."""
     if errors := config.errors():
         raise ValueError(", ".join(errors))
     if seed is None:
         seed = random.SystemRandom().randrange(2 ** 32)
+    rng = random.Random(seed)
+    if KINDS[(c := decide(config, rng)).kind].group == "cities":
+        from .cities import raise_city
+        return raise_city(c, seed)
     rng = random.Random(seed)
     for _ in range(6 if config.gadget in EVENTS else 1):       # not every biome has the trees or lamps an event needs
         c = decide(config, rng)
@@ -162,6 +177,13 @@ def generate(config: Config, seed: int | None = None) -> Structure:
         KINDS[c.kind].make(b)
         B.join(b.cells)
         b.settle()
+        if fit:
+            x0, y0, z0, x1, y1, z1 = b.bounds()
+            if x1 - x0 >= fit[0] or y1 - y0 >= fit[1] or z1 - z0 >= fit[2]:
+                raise TooBig(c.kind)
+        if c.group in ("nature", "water"):
+            wear.crumbs(b)
+        _finish_rooms(b, c)
         if c.gadget == "no" or post(b, {**GADGETS, **EVENTS}[c.gadget], KINDS[c.kind].place == "ground"):
             break
         c = replace(c, gadget="no")
@@ -172,6 +194,25 @@ def generate(config: Config, seed: int | None = None) -> Structure:
     if b.style.cold:
         wear.snowfall(b)
     return _finish(b, c, seed)
+
+
+def _finish_rooms(b: Build, c: Config) -> None:
+    """Furniture, things in the yard, somebody who lives there and the redstone."""
+    kind = KINDS[c.kind]
+    if kind.group in ("machines", "vehicles", "animals", "monsters", "nature"):
+        return
+    b.redstone = c.redstone == "yes"
+    rng, b.rng = b.rng, random.Random(b.rng.randrange(2 ** 32))
+    if kind.group != "decor":
+        interiors.enrich(b, kind.group, b.redstone)
+    if kind.place == "ground":
+        interiors.yard(b, kind.group)
+        interiors.people(b, kind.group)
+    if b.redstone and kind.place != "seabed":
+        works.equip(b, kind.group)
+    B.join(b.cells)
+    b.settle()
+    b.rng = rng
 
 
 def _put_out(b: Build) -> None:
@@ -239,7 +280,8 @@ def _finish(b: Build, config: Config, seed: int) -> Structure:
              if x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1}
     data = {(x - x0, y - y0, z - z0): d for (x, y, z), d in b.data.items()}
     entities = [((x - x0, y - y0, z - z0), turn, tags) for (x, y, z), turn, tags in b.entities]
-    return Structure(config, seed, cells, data, size, -y0, entities, b.style)
+    entry = getattr(b, "entry", None)
+    return Structure(config, seed, cells, data, size, -y0, entities, b.style, (entry[0] - x0, entry[1] - z0) if entry else ())
 
 
 # ---------------------------------------------------------------------------
@@ -247,6 +289,10 @@ def _finish(b: Build, config: Config, seed: int) -> Structure:
 # ---------------------------------------------------------------------------
 def to_nbt(structure: Structure) -> bytes:
     """The structure as the game's structure block would save it."""
+    kind = KINDS[structure.config.kind]
+    if kind.group != "cities" and kind.place != "surface" and (spot := _spot(structure)) not in structure.cells:
+        structure.size = (structure.size[0], max(structure.size[1], spot[1] + 1), structure.size[2])
+        structure.cells[spot] = AIR if kind.place == "ground" else State("water")              # it takes away the structure block
     palette, numbers, blocks = [], {}, []
     for pos, state in structure.cells.items():
         if state not in numbers:
@@ -266,6 +312,14 @@ def to_nbt(structure: Structure) -> bytes:
             "Pos": pos, "Rotation": [nbt.Float(turn), nbt.Float(0)], "PersistenceRequired": True, **tags}})
     return nbt.dumps({"DataVersion": DATA_VERSION, "size": list(structure.size), "palette": palette,
                       "blocks": blocks, "entities": entities})
+
+
+def files(structure: Structure, name: str) -> dict[str, bytes]:
+    """The files of a structure by their names without an ending; those of a city lie in a folder."""
+    if not structure.parts:
+        return {name: to_nbt(structure)}
+    from .cities import start_file
+    return {f"{name}/start": to_nbt(start_file(structure, name)), **{f"{name}/{key}": to_nbt(part) for key, (_, part) in structure.parts.items()}}
 
 
 def world_version(world: Path) -> int:
@@ -288,7 +342,38 @@ def world_folders(world: Path) -> list[Path]:
     return [home / n for n in names]
 
 
+def _spot(structure: Structure) -> tuple[int, int, int]:
+    """The cell where the structure block stands: inside, so that the structure takes its place."""
+    if structure.parts:
+        return 0, 0, 6
+    w, _, d = structure.size
+    y = structure.ground + 1
+    free = (AIR, State("water")) if KINDS[structure.config.kind].place == "seabed" else (AIR,)
+    row = sorted(range(w), key=lambda x: abs(x - (structure.entry[0] if structure.entry else w // 2)))
+    for z in range(d - 1, -1, -1):         # nearest to the front, where nothing stands
+        for x in row:
+            if structure.cells.get((x, y, z), AIR) in free:
+                return x, y, z
+    return w // 2, y, d - 1
+
+
 def give_command(name: str, structure: Structure) -> str:
     """A command for a structure block that has everything filled in."""
+    x, y, z = place(structure)
+    full = f"{name}/start" if structure.parts else name
     return (f'/give @s structure_block[block_entity_data={{id:"structure_block",mode:"LOAD",'
-            f'name:"minecraft:{name}",{"ignoreEntities:0b," if structure.entities else ""}posX:1,posY:{-1 - structure.ground},posZ:0}}]')
+            f'name:"minecraft:{full}",{"ignoreEntities:0b," if structure.entities and not structure.parts else ""}posX:{x},posY:{y},posZ:{z}}}]')
+
+
+def place(structure: Structure) -> tuple[int, int, int]:
+    """Where the structure begins, seen from the structure block."""
+    if KINDS[structure.config.kind].place == "surface" and not structure.parts:            # this one stands on the shore
+        return 1, -1 - structure.ground, 0
+    return tuple(-n for n in _spot(structure))
+
+
+def place_command(name: str, structure: Structure) -> str:
+    """A command that puts everything there at once, one step away from the player."""
+    if structure.parts:
+        return f"/place template minecraft:{name}/start"
+    return f"/place template minecraft:{name} ~1 ~{-1 - structure.ground} ~"

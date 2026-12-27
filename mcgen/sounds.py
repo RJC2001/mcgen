@@ -15,6 +15,7 @@ except ImportError:                    # not on Windows
     winsound = None
 
 RATE = 44100
+_playing = threading.Lock()
 
 
 @lru_cache(maxsize=32)
@@ -35,8 +36,8 @@ def click(volume: int, pitch: float = 1.0) -> bytes:
 
 
 def play(volume: int, pitch: float = 1.0) -> None:
-    """Plays without making the window wait."""
-    if winsound is None or volume <= 0:
+    """Plays without making the window wait; while one click sounds, another is left out, so they never line up."""
+    if winsound is None or volume <= 0 or not _playing.acquire(blocking=False):
         return
 
     def run():
@@ -44,4 +45,6 @@ def play(volume: int, pitch: float = 1.0) -> None:
             winsound.PlaySound(click(volume, pitch), winsound.SND_MEMORY | winsound.SND_NODEFAULT)
         except RuntimeError:
             pass                       # no sound card, or it is busy
+        finally:
+            _playing.release()
     threading.Thread(target=run, daemon=True).start()

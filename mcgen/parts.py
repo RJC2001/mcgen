@@ -271,14 +271,14 @@ def cone(b: Build, cx, cz, r, y, roof, trim, rise: float = 1.6) -> int:
     return y + height + 1
 
 
-def dome(b: Build, cx, cz, r, y, block, squash: float = 1.0) -> int:
+def dome(b: Build, cx, cz, r, y, block, squash: float = 1.0, thick: float = .75) -> int:
     top = y
     for dy in range(0, math.ceil(r * squash) + 1):
         for x in range(math.floor(cx - r), math.ceil(cx + r) + 1):
             for z in range(math.floor(cz - r), math.ceil(cz + r) + 1):
                 d = math.sqrt((x - cx) ** 2 + (z - cz) ** 2 + (dy / squash) ** 2)
                 if d <= r + .35:
-                    if d > r - .75:
+                    if d > r - thick:
                         b.set(x, y + dy, z, b.mix(block))
                         top = max(top, y + dy)
                     else:
@@ -695,7 +695,7 @@ def _chorus(b: Build, x, z, y) -> None:
 # What stands by a building where no tree grows.
 LANDMARKS = {"desert": _cactus, "badlands": _cactus, "mountains": _boulder, "beach": _palm, "ocean": _palm, "dripstone": _stalagmite,
              "deep_dark": _sculk, "nether_wastes": _burning, "soul_valley": _bones, "basalt": _basalt, "end": _chorus,
-             "stony_shore": _boulder, "warm_ocean": _palm, "frozen_ocean": _icicle, "ice_spikes": _icicle, "sulfur_caves": _sulfur}
+             "stony_shore": _boulder, "warm_ocean": _palm, "frozen_ocean": _icicle, "ice_spikes": _icicle, "sulfur_caves": _sulfur, "ice_caves": _icicle, "eroded_badlands": _cactus}
 
 
 def _crown(b, x, y, z, r, leaf, bare) -> None:

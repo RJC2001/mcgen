@@ -149,6 +149,12 @@ LAIRS = {
     "chicken_jockey": Lair("paddock", "mossy_cobblestone", _MOSSY, (("coarse_dirt", 2), ("podzol", 1)), "mossy_cobblestone", ("hay_block",),
                            biomes=("plains", "forest", "birch_forest", "taiga", "savanna", "swamp", "cherry"),
                            tags={"id": "minecraft:chicken", "IsChickenJockey": True, "Passengers": [{"id": "minecraft:zombie", "IsBaby": True}]}),
+    "baby_zombie": Lair("crypt", "cobblestone", (("cobblestone", 4), ("mossy_cobblestone", 1), ("oak_planks", 1)), (("coarse_dirt", 2), ("cobblestone", 1)), "mossy_cobblestone",
+                        ("zombie_head[rotation=2]", "cobweb", "decorated_pot"), biomes=("plains", "forest", "birch_forest", "taiga", "savanna", "swamp"), tags={"id": "minecraft:zombie", "IsBaby": True}),
+    "charged_creeper": Lair("face", "mossy_cobblestone", (("lime_concrete", 3), ("light_blue_stained_glass", 1), ("sea_lantern", .5), ("green_concrete", 2)), (("coarse_dirt", 2), ("moss_block", 1)),
+                            "mossy_cobblestone", ("tnt", "cobweb"), biomes=_GREEN, tags={"id": "minecraft:creeper", "powered": True}),
+    "frostbite": Lair("den", "cobblestone", (("packed_ice", 4), ("snow_block", 2), ("packed_ice_bricks", 2)), (("packed_ice", 2), ("snow_block", 2)), "diorite", ("zombie_head[rotation=2]", "blue_ice", "cobweb"),
+                      "igloo_chest", ("ice_caves",)),
 }
 
 
@@ -289,7 +295,7 @@ def den(b: Build, lair: Lair) -> None:
     b.chest(0, 1, -int(inner) + 1, "south", lair.loot)
     b.set(0, 0, -int(inner) + 1, B.full(lair.accent))
     _litter(b, lair, room, b.pick(5, 9, 14))
-    spikes = {"stray": "packed_ice", "magma_cube": "basalt", "hoglin": "nether_wart_block", "zoglin": "bone_block", "sulfur_cube": "yellow_terracotta", "endermite": "purpur_block"}.get(b.mob, "")
+    spikes = {"stray": "packed_ice", "frostbite": "packed_ice", "magma_cube": "basalt", "hoglin": "nether_wart_block", "zoglin": "bone_block", "sulfur_cube": "yellow_terracotta", "endermite": "purpur_block"}.get(b.mob, "")
     for x in range(-int(inner), int(inner) + 1):           # things hang from the ceiling
         for z in range(-int(inner), int(inner) + 1):
             if not b.chance(.16) or (x, z) == (0, -1) or abs(x) <= 1 and z > 0:
