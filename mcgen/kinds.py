@@ -40,9 +40,19 @@ ORDER = {
     "wasteland": ("scrap_shelter", "bus_home", "survivor_tower", "scrap_wall", "crashed_plane", "broken_highway", "dud_bomb"),
     "future": ("capsule_house", "hover_house", "rover", "habitat_dome", "moon_base", "laboratory", "reactor",
                "energy_tower", "observatory", "teleporter", "hangar", "rocket", "ufo", "space_station", "mech"),
+    "alien": ("star_temple", "tripod", "hanging_pyramid", "orb_colony", "gate_of_stars", "star_egg", "specimen_dome"),
+    "swarm": ("queen_chamber", "termite_spire", "honeycomb_house", "paper_nest", "silk_cocoon", "ant_city", "beetle_shell"),
+    "living": ("beating_heart", "giant_eye", "rib_hall", "maw_gate", "thinking_house", "hungry_stomach", "cocoon_spine"),
+    "whispers": ("tentacle_temple", "void_spire", "thousand_eyes", "sleeping_god", "whisper_cathedral", "rift_house", "chained_orb"),
+    "spores": ("toadstool_palace", "morel_tower", "puffball_house", "bracket_village", "mycelium_mound", "spore_chimney", "myconid"),
+    "arcane": ("ringed_spire", "flying_academy", "tower_of_books", "crystal_palace", "summoning_circle", "frozen_fall", "potion_house"),
+    "dreams": ("upside_down_house", "endless_stairs", "tilted_cube", "moon_house", "doors_to_nowhere", "cloud_bed", "sky_fish"),
+    "elements": ("flame_palace", "ice_palace", "wave_house", "whirlwind_tower", "stone_hand", "storm_spire", "sun_temple"),
     "cities": ("market_town", "royal_city", "elf_city", "dwarf_city", "dead_city", "demon_city", "horde_camp",
                "marsh_town", "sultan_city", "ancient_city", "emperor_city", "viking_town", "cowboy_town", "fairy_kingdom", "cursed_town",
-               "steam_city", "factory_city", "metropolis", "neon_city", "garden_city", "survivor_town", "space_colony", "fun_park",
+               "steam_city", "factory_city", "metropolis", "neon_city", "garden_city", "survivor_town", "space_colony",
+               "alien_city", "swarm_city", "living_city", "whisper_city", "spore_city", "arcane_city", "dream_city", "element_city",
+               "star_armada", "carrier_fleet", "explorer_fleet", "ark_fleet", "moon_station", "bio_fleet", "great_battle", "ship_graveyard", "fun_park",
                "sky_city", "sky_islands", "canal_city", "pirate_haven", "sea_city", "labyrinth", "hedge_labyrinth", "catacombs"),
     "animals": ("habitat",),
     "monsters": ("spawner",),
@@ -60,7 +70,8 @@ THEMES = {
                       ("fairy_coach", "flying_carpet", "elf_airship", "sky_ship", "marsh_turtle", "hell_beast", "grave_hearse", "pegasus")),
         "engines": (("locomotive", "steam_car", "penny_farthing", "gyrocopter", "drill_machine", "steam_walker"),
                     ("steam_train", "west_train", "dwarf_train", "armoured_train", "airship", "oil_zeppelin", "biplane", "tank", "clockwork_spider")),
-        "fleet": (("space_shuttle", "star_fighter", "star_cruiser", "space_freighter", "hover_bike", "star_walker", "moon_lander", "escape_pod"),
+        "fleet": (("space_shuttle", "star_fighter", "star_cruiser", "space_freighter", "hover_bike", "star_walker", "moon_lander", "escape_pod",
+                   "star_battleship", "star_carrier", "ring_ship", "star_explorer", "battle_moon", "bio_ship", "fighter_squadron", "space_battle"),
                   ("rocket", "ufo", "rover", "mech", "sky_car", "neon_tram", "green_train")),
     },
     "water": {
@@ -111,7 +122,8 @@ SHOWN = {theme: (*own, *guests) for themes in THEMES.values() for theme, (own, g
 TAB_OF = {theme: tab for tab, themes in THEMES.items() for theme in themes}
 GROUPS = tuple(ORDER)
 ERAS = ("medieval", "sword", "elves", "dwarves", "clouds", "necropolis", "inferno", "orcs", "marsh", "arabia", "ancient", "orient", "viking", "pirate", "west", "fairy",
-        "gothic", "steam", "diesel", "modern", "cyber", "solar", "wasteland", "future")      # the styles of buildings
+        "gothic", "steam", "diesel", "modern", "cyber", "solar", "wasteland", "future",
+        "alien", "swarm", "living", "whispers", "spores", "arcane", "dreams", "elements")      # the styles of buildings
 TABS = {"buildings": ERAS, **{g: (g,) for g in ("cities", "vehicles", "decor", "machines", "nature", "water", "crops", "animals", "monsters")}}
 AGEING = {*ERAS, "cities", "water", "crops", "decor", "monsters"}    # groups that can be overgrown or ruined
 WORKING = {*(g for g in GROUPS if g not in ("machines", "vehicles", "animals", "monsters", "nature", "water"))}      # where there may be doors, lamps and gates
@@ -140,8 +152,8 @@ def kind(key: str, biomes: tuple = (), place: str = "ground"):
 
 def load() -> dict[str, Kind]:
     """All kinds, in the order of the window."""
-    from . import (abyss, adventure, ancient, animals, arabia, clouds, contraptions, crops, cyber, decor, deeps, dwarves, east, elves, fields, follies, future, houses,  # noqa: F401
-                   inferno, knights, lairs, machines, marsh, marvels, modern, nature, necropolis, north, orcs, pirates, plots, realms, sites, solar,
-                   steam, tales, trades, trinkets, vehicles, voyages, wasteland, water, west, wilds, wonders)
+    from . import (abyss, adventure, ancient, animals, arabia, armada, beyond, clouds, contraptions, crops, cyber, decor, deeps, dwarves, east, elves, fields, follies, future, houses,  # noqa: F401
+                   inferno, kindred, knights, lairs, machines, marsh, marvels, modern, nature, necropolis, north, orcs, organs, pirates, plots, realms, sites, solar, sorcery, spores,
+                   steam, swarm, tales, trades, trinkets, vehicles, visitors, voyages, wasteland, water, west, wilds, wonders)
     from . import cities  # noqa: F401  it needs all the others
     return {key: KINDS[key] for keys in ORDER.values() for key in keys}

@@ -259,7 +259,7 @@ def _finish(b: Build, config: Config, seed: int) -> Structure:
             b.cells[p] = s.with_(persistent=True)
         elif s.name in ("grass_block", "dirt_path", "farmland") and B.is_full(b.get(p[0], p[1] + 1, p[2]).name):
             b.cells[p] = State("dirt")
-        elif s.name == "barrel":           # the game puts it in last, so nothing can cling to it
+        elif s.name in ("barrel", "dispenser", "dropper"):     # the game puts them in last, so nothing can cling to them
             for dx, dy, dz in B.FACES.values():
                 near = (p[0] + dx, p[1] + dy, p[2] + dz)
                 if b.get(*near).name in ("vine", "snow", "moss_carpet", "pale_moss_carpet"):

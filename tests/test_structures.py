@@ -11,6 +11,7 @@ import unittest
 from mcgen import blocks as B
 from mcgen import nbt
 from mcgen.animals import ANIMALS
+from mcgen.armada import SHIPS
 from mcgen.assets import Assets, find_jars
 from mcgen.events import EVENTS, FITS
 from mcgen.gadgets import GADGETS
@@ -78,7 +79,7 @@ class Structures(unittest.TestCase):
                     self.assertTrue(self.assets.known(state))
 
     def test_nothing_hangs_in_the_air(self):
-        magic = ("balloon", "wizard_tower", "portal", "spawner", "floating_island", "ufo", "hover_house")
+        magic = (*(k for era in ("alien", "arcane", "dreams", "elements", "whispers", "spores") for k in ORDER[era]), "balloon", "wizard_tower", "portal", "spawner", "floating_island", "ufo", "hover_house", "star_fighter", "hover_bike", "space_freighter", *SHIPS)
         for i, kind in part(k for k in SINGLE if k not in magic):
             s = generate(Config(kind=kind, size=SIZES[i % 3], wear="new"), i)
             solid = {p for p, b in s.cells.items() if b != B.AIR}

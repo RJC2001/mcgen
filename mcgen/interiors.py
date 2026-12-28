@@ -17,7 +17,7 @@ _DEAD = ("skull", "candles", "pots", "cobweb", "soul_lamp", "shelf:bone_block", 
 _WILD = ("logs", "hay", "campfire_", "skull", "pots", "stack", "hay", "bed", "tank", "shelf:bone_block", "armour:leather", "banner")
 _RICH = ("banner", "counter", "pots", "gold_", "shelves", "seat", "plant", "candles", "armour:golden", "bed", "shelf", "counter")
 _SHIP = ("stack", "stack", "hay", "bed", "cartography_table", "bell_", "barrel_", "tank", "candles", "armour:leather", "logs", "crafting_table")
-_LAB = ("copper_bulb[lit=true,powered=false]", "shelf:iron_block", "tank", "lamp_", "iron_block", "brewing_stand", "lectern", "observer[facing=south,powered=false]", "lamp_", "cauldron", "smoker", "bed", "crafting_table")
+_LAB = ("chiseled_copper", "shelf:iron_block", "tank", "lamp_", "iron_block", "brewing_stand", "lectern", "observer[facing=south,powered=false]", "lamp_", "cauldron", "smoker", "bed", "crafting_table")
 _CITY = ("shelf:{wood}", "counter", "oven", "bed", "lamp_", "plant", "tank", "shelves", "seat", "cake_", "jukebox[has_record=false]", "loom", "lamp_", "plant")
 
 # What stands in the rooms and yards of a style.
@@ -46,6 +46,14 @@ THEMES = {
     "solar": (_CITY + ("composter[level=5]", "plant"), ("flowers", "bench", "flowers", "bin")),
     "wasteland": (_WILD[:3] + _LAB[2:5] + _HOME[:5], ("bin", "stack", "fire", "bones", "pipes")),
     "future": (_LAB, ("pipes", "crystal", "bin")),
+    "alien": (("shelf:iron_block", "tank", "lamp_", "sniffer_egg[hatch=0]", "brewing_stand", "observer[facing=south,powered=false]", "shelf:amethyst_block", "chiseled_copper", "slime_block", "cauldron", "sponge", "lamp_"), ("crystal", "pipes")),
+    "swarm": (("shelf:honeycomb_block", "sniffer_egg[hatch=1]", "hay", "pots", "shelf:honeycomb_block", "turtle_egg[eggs=4,hatch=0]", "cobweb", "sniffer_egg[hatch=0]", "composter[level=5]", "shelf:hay_block[axis=y]", "candles"), ("hay", "bones")),
+    "living": (("bone_block[axis=y]", "shelf:nether_wart_block", "skull", "cauldron", "shelf:bone_block", "candles", "cobweb", "shelf:pink_wool", "pots", "sniffer_egg[hatch=2]"), ("bones", "skulls")),
+    "whispers": (("candles", "lectern", "skull", "shelf:sculk", "soul_lamp", "shelves", "crying_obsidian", "cobweb", "chiseled_polished_blackstone", "brewing_stand", "shelf", "bed"), ("skulls", "bones", "crystal")),
+    "spores": (("shelf:red_mushroom_block", "bed", "plant:red_mushroom", "stack", "brewing_stand", "shelf:brown_mushroom_block", "plant:brown_mushroom", "pots", "candles", "composter[level=5]", "seat", "counter", "plant:warped_fungus"), ("pots_", "logs")),
+    "arcane": (_MAGIC + ("bed", "candles", "jukebox[has_record=false]"), ("crystal", "pots_")),
+    "dreams": (("bed", "shelf:pink_wool", "jukebox[has_record=false]", "candles", "shelves", "cake_", "plant:pink_tulip", "seat", "pots", "bed:pink", "shelf:light_blue_wool", "lectern", "loom"), ("flowers", "pots_", "carpets")),
+    "elements": (("brewing_stand", "shelf:raw_copper_block", "cauldron", "candles", "shelf:amethyst_block", "blast_furnace", "pots", "lectern", "bed", "raw_iron_block", "enchanting_table", "stack"), ("crystal", "ore")),
     "water": (_SHIP, ("stack", "logs", "pots_")),
     "crops": (_HOME, ("hay", "stack", "cart", "scarecrow")),
     "machines": (_HOME[:5] + _LAB[:4], ("stack", "bench")),

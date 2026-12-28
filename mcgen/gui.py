@@ -50,7 +50,9 @@ ERA_ICONS = {"medieval": "item:bread", "sword": "item:iron_sword", "elves": "ite
              "ancient": "block:chiseled_sandstone", "orient": "block:cherry_leaves", "viking": "item:iron_axe",
              "pirate": "item:filled_map", "west": "item:lead", "fairy": "block:red_mushroom_block", "gothic": "block:carved_pumpkin[facing=south]",
              "steam": "block:waxed_copper_bulb[lit=true]", "diesel": "block:blast_furnace[facing=south,lit=true]", "modern": "block:light_blue_stained_glass", "cyber": "item:end_crystal",
-             "solar": "block:azalea", "wasteland": "item:bone", "future": "item:nether_star"}
+             "solar": "block:azalea", "wasteland": "item:bone", "future": "item:nether_star",
+             "alien": "block:sculk_shrieker[can_summon=false,shrieking=false]", "swarm": "item:honeycomb", "living": "item:spider_eye", "whispers": "item:echo_shard", "spores": "block:brown_mushroom_block",
+             "arcane": "item:amethyst_shard", "dreams": "block:pink_wool", "elements": "item:fire_charge"}
 THEME_ICONS = {"roads": "item:minecart", "trails": "item:saddle", "waves": "item:oak_boat", "enchanted": "item:enchanted_book", "engines": "block:furnace[facing=south,lit=true]", "fleet": "item:nether_star",
                "ports": "item:fishing_rod", "depths": "item:tropical_fish", "sunken": "item:nautilus_shell", "steel": "block:iron_block",
                "fields": "item:wheat", "spells": "item:nether_wart", "harvest": "block:glass",
@@ -260,7 +262,7 @@ class Grid(tk.Frame):
 
     def __init__(self, master, across: int, gap: int, high: float = 1, bg: str = PANEL):
         super().__init__(master, bg=bg)
-        self.most = across
+        self.most, self.tall, self.stacked, self.lead = across, high, False, 0
         self.across, self.gap, self.high, self.items, self.side = across, gap, high, [], 0
         self.app_u = lambda n: round(n * high / 60)        # tabs shrink from 60 units
         self.bind("<Configure>", lambda e: self.lay(e.width))
@@ -268,23 +270,26 @@ class Grid(tk.Frame):
     def add(self, button: Button) -> Button:
         n = len(self.items)
         self.items.append(button)
+        self.stacked |= button.stacked
         button.grid(row=n // self.across, column=n % self.across, padx=(0, self.gap), pady=(0, self.gap))
         return button
 
     def _fit(self, wide: int):
         """Words are never cut: fewer buttons across, still in full rows, when the longest one does not fit."""
         need = max((b.need for b in self.items if b.words), default=0)
-        across = self.most
+        many, across = len(self.items), self.most
         while across > 1 and wide // across - self.gap < need:
-            across = next(n for n in range(across - 1, 0, -1) if len(self.items) % n == 0)
+            across = next(n for n in range(across - 1, 0, -1) if many % n == 0 or many % n == 1)
         if across != self.across:
             self.across, self.side = across, 0
-            if self.items[0].stacked and across < 4:       # little room: icons beside the words
-                self.high = self.app_u(34)
+            self.lead = int(across > 1 and many % across == 1)     # the first one takes a whole row
+            if self.stacked:                               # little room: icons beside the words
+                self.high = self.app_u(34) if across < 4 else self.tall
                 for button in self.items:
-                    button.stacked = False
+                    button.stacked = across >= 4
             for n, button in enumerate(self.items):
-                button.grid(row=n // across, column=n % across)
+                n += self.lead * (across - 1) if n else 0
+                button.grid(row=n // across, column=n % across, columnspan=across if self.lead and not n else 1)
 
     def lay(self, wide: int):
         """``high`` is a share of the width, or a height of its own when over 4."""
@@ -292,8 +297,8 @@ class Grid(tk.Frame):
         side = wide // self.across - self.gap
         if side != self.side and side > 8:
             self.side = side
-            for button in self.items:
-                button.resize(side, int(self.high) if self.high > 4 else round(side * self.high))
+            for n, button in enumerate(self.items):
+                button.resize(side if n or not self.lead else side * self.across + self.gap * (self.across - 1), int(self.high) if self.high > 4 else round(side * self.high))
 
 
 class ScrollFrame(tk.Frame):
@@ -312,7 +317,7 @@ class ScrollFrame(tk.Frame):
         self.canvas.bind("<Leave>", lambda e: self.canvas.unbind_all("<MouseWheel>"))
 
     def _wheel(self, event):
-        if self.inner.winfo_height() > self.canvas.winfo_height():
+        if self.winfo_exists() and self.inner.winfo_height() > self.canvas.winfo_height():
             self.canvas.yview_scroll(int(-event.delta / 120), "units")
 
 
@@ -586,8 +591,10 @@ class App(tk.Tk):
             del self.buttons[key]
         box, self.kind_word = self._section(self.gallery, tab)
         if themes := TAB_THEMES.get(tab):
-            eras = Grid(box, {24: 4, 4: 2, 2: 2}.get(len(themes), 3), u(4), u(27))
+            eras = Grid(box, {4: 2, 2: 2}.get(len(themes), 3), u(4), u(27))
             eras.pack(fill="x", padx=(u(8), u(4)), pady=(0, u(4)))
+            if tab == "buildings":         # with the die the rows are full
+                eras.add(Button(eras, self, lambda: self._choose_group(random.choice(themes)), self.tr(RANDOM), DIE, side=u(20), wide=u(108), high=u(27), bg=PANEL))
             for key in themes:
                 self.buttons["group", key] = eras.add(Button(
                     eras, self, lambda k=key: self._choose_group(k), self.tr(key), {**ERA_ICONS, **THEME_ICONS}[key], GENRES.get(key, ""), side=u(20), wide=u(108), high=u(27), bg=PANEL))

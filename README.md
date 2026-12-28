@@ -46,20 +46,26 @@ load them. The newest creatures and biomes need a newer game; the window says so
 
 ## What it builds
 
-- 384 buildings in 24 styles, at least 15 in each: Quiet village, Sword and magic, Elven woods,
+- 504 buildings in 32 styles, at least 15 in each: Quiet village, Sword and magic, Elven woods,
   Mountain halls, Cloud kingdom, Necropolis, Pit of hell, Orc horde, Misty
   marshes, Arabian nights, Old gods, Imperial East, Northern saga, Black flag,
   Wild West, Fairyland, House of horror, Brass and steam (steampunk), Oil and
   steel (dieselpunk), Big city, Neon night (cyberpunk), Green tomorrow
   (solarpunk), After the end and Space age.
+- Eight of the styles were not built by human hands: Alien worlds, Great swarm,
+  Living flesh, Abyssal whispers, Fungal wilds, Pure magic, Dreamscape and Wrath
+  of elements, from a toadstool palace and a beating heart to a tripod, a house
+  in a flask and stairs without end.
 - Rooms are furnished, and redstone works inside: doors with buttons, lamps with
   switches, gates and footbridges moved by pistons. It can be turned off.
-- 31 cities and labyrinths larger than one structure can be: on land with walls
-  and gates, in the sky, on the water, under it, and below the ground.
+- 47 cities, fleets and labyrinths larger than one structure can be: on land with
+  walls and gates, in the sky, on the water, under it, and below the ground. A
+  star fleet hangs over the land without any support, and a beam of light leads
+  aboard its flagship.
 - The other tabs are divided into themes as well, 15 things or more in each:
-  - **Vehicles** (57): City streets, Knights' road, Under sail, Magic rides, Age
+  - **Vehicles** (65): City streets, Knights' road, Under sail, Magic rides, Age
     of steam and Star fleet, from a hay cart and a galley to a hut on hen's legs
-    and a star cruiser.
+    and star ships that hang in the sky.
   - **Decor** (68): Green parks, Giants' toys, Days of old, Old wonders, Dark
     secrets and Future lights.
   - **Water** (52): Ports and lakes, The deep, Sunken kingdoms, Steel and brine.

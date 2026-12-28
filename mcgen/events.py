@@ -185,12 +185,15 @@ def _come(who: str, many: int, noise: str) -> list[str]:
 FOES = {"clouds": "phantom", "marsh": "bogged", "medieval": "pillager", "sword": "vindicator", "elves": "witch", "dwarves": "cave_spider", "necropolis": "skeleton", "inferno": "magma_cube",
         "orcs": "vindicator", "arabia": "husk", "ancient": "husk", "orient": "zombie", "viking": "stray", "pirate": "drowned", "west": "pillager",
         "fairy": "witch", "gothic": "vex", "steam": "silverfish", "diesel": "zombie", "modern": "zombie", "cyber": "endermite", "solar": "slime",
-        "wasteland": "husk", "future": "phantom", "decor": "skeleton"}
+        "wasteland": "husk", "future": "phantom", "alien": "endermite", "swarm": "silverfish", "living": "magma_cube", "whispers": "vex", "spores": "slime", "arcane": "vex",
+        "dreams": "phantom", "elements": "blaze", "decor": "skeleton"}
 FRIENDS = {"clouds": "allay", "marsh": "frog", "medieval": "villager", "sword": "wolf", "elves": "fox", "dwarves": "goat", "necropolis": "bat", "inferno": "strider", "orcs": "wolf", "arabia": "camel",
            "ancient": "camel", "orient": "fox", "viking": "goat", "pirate": "parrot", "west": "horse",
            "fairy": "rabbit", "gothic": "bat", "steam": "armadillo", "diesel": "cat", "modern": "cat", "cyber": "allay", "solar": "bee",
-           "wasteland": "donkey", "future": "allay", "crops": "chicken", "decor": "cat", "nature": "fox"}
-LOOT = {"clouds": "end_city_treasure", "marsh": "jungle_temple", "pirate": "buried_treasure", "viking": "shipwreck_supply", "west": "abandoned_mineshaft", "gothic": "woodland_mansion", "ancient": "desert_pyramid",
+           "wasteland": "donkey", "future": "allay", "alien": "axolotl", "swarm": "bee", "living": "frog", "whispers": "bat", "spores": "mooshroom", "arcane": "allay",
+           "dreams": "sheep", "elements": "fox", "crops": "chicken", "decor": "cat", "nature": "fox"}
+LOOT = {"alien": "end_city_treasure", "swarm": "simple_dungeon", "living": "nether_bridge", "whispers": "ancient_city", "spores": "simple_dungeon", "arcane": "stronghold_library", "dreams": "woodland_mansion", "elements": "ruined_portal",
+        "clouds": "end_city_treasure", "marsh": "jungle_temple", "pirate": "buried_treasure", "viking": "shipwreck_supply", "west": "abandoned_mineshaft", "gothic": "woodland_mansion", "ancient": "desert_pyramid",
         "fairy": "igloo_chest", "sword": "stronghold_corridor", "wasteland": "simple_dungeon", "dwarves": "abandoned_mineshaft", "necropolis": "ancient_city",
         "inferno": "nether_bridge", "orcs": "pillager_outpost", "arabia": "buried_treasure", "decor": "simple_dungeon", "vehicles": "shipwreck_treasure", "machines": "simple_dungeon"}
 FOOD = (("cooked_beef", 5, 4), ("bread", 5, 6), ("cooked_chicken", 5, 5), ("pumpkin_pie", 4, 4), ("cookie", 4, 12), ("cake", 2, 1), ("mushroom_stew", 2, 1), ("honey_bottle", 2, 3))
@@ -293,15 +296,32 @@ _FOUND = {
             "marsh_watch marsh_gate sultan_palace caravanserai sand_spire sand_gate pyramid tomb temple baths colosseum amphitheatre "
             "triumphal_arch shogun_castle zen_garden dragon_gate east_spire east_gate palisade_fort north_watch north_gate north_sled "
             "skull_rock cannon_fort sea_watch sea_gate west_watch west_gate fairy_castle fairy_spire fairy_gate dread_gate steam_spire "
-            "steam_gate oil_tower oil_gate neon_relay neon_gate green_tower green_gate scrap_tower scrap_gate garden border_gate arena "
-            "piston_gate",
+            "steam_gate oil_tower oil_gate neon_relay neon_gate green_tower green_gate scrap_tower scrap_gate star_temple orb_colony star_egg "
+            "specimen_dome pod_cluster alien_council clone_lab alien_beacon queen_chamber termite_spire honeycomb_house silk_cocoon "
+            "beetle_shell larva_nest swarm_hall jelly_works drone_tower beating_heart giant_eye rib_hall thinking_house cocoon_spine "
+            "breathing_house living_hall gland_works throat_tower void_spire thousand_eyes sleeping_god whisper_cathedral cultist_house "
+            "cult_hall dream_distillery watcher_tower morel_tower puffball_house bracket_village mycelium_mound spore_chimney toadstool_home "
+            "spore_hall spore_brewery toadstool_tower ringed_spire crystal_palace potion_house apprentice_house spell_hall elixir_works "
+            "upside_down_house cloud_bed crooked_home lullaby_hall dream_works pillow_tower flame_palace ice_palace wave_house whirlwind_tower "
+            "stone_hand storm_spire element_home element_hall element_works element_tower garden border_gate piston_gate arena",
     "lights": "unicorn_glade moon_well living_gate ent great_forge rune_vault stone_golem titan angel_gate storm_altar necro_castle lich_tower "
             "black_pyramid infernal_fortress hell_tower demon_gate hellforge imp_burrow hydra witch_cauldron cave_of_wonders rune_stones "
             "haunted_tree clockwork_spider shop cinema neon_tower megablock noodle_bar arcade hacker_den hologram sky_car neon_home neon_hall "
             "neon_shop neon_relay neon_gate neon_bridge neon_tram solar_house algae_tanks solar_flower capsule_house hover_house rover "
-            "moon_base laboratory reactor energy_tower teleporter hangar rocket ufo space_station mech taxi police_car ambulance fire_engine "
-            "monster_truck nether_garden vertical_farm cave volcano maze carousel border_gate monolith learning_stone knowledge_tree "
-            "youth_fountain star_axis fortune_wheel",
+            "moon_base laboratory reactor energy_tower teleporter hangar rocket ufo space_station mech star_temple tripod hanging_pyramid "
+            "orb_colony star_egg specimen_dome pod_cluster alien_council clone_lab alien_beacon alien_gate alien_bridge alien_bazaar "
+            "alien_reliquary queen_chamber termite_spire honeycomb_house paper_nest silk_cocoon ant_city beetle_shell larva_nest swarm_hall "
+            "jelly_works drone_tower swarm_gate swarm_bridge nectar_fair pheromone_shrine beating_heart giant_eye rib_hall maw_gate "
+            "thinking_house hungry_stomach cocoon_spine breathing_house living_hall gland_works throat_tower bone_gate sinew_bridge tissue_fair "
+            "pulse_shrine tentacle_temple void_spire thousand_eyes sleeping_god whisper_cathedral rift_house chained_orb cultist_house "
+            "cult_hall dream_distillery watcher_tower whisper_gate tentacle_bridge forbidden_fair whisper_altar toadstool_palace puffball_house "
+            "mycelium_mound spore_chimney toadstool_home spore_hall spore_brewery toadstool_tower spore_gate spore_bridge spore_fair "
+            "spore_shrine ringed_spire flying_academy crystal_palace summoning_circle frozen_fall potion_house apprentice_house spell_hall "
+            "elixir_works arcane_gate arcane_bridge scroll_fair mana_well endless_stairs tilted_cube moon_house doors_to_nowhere crooked_home "
+            "lullaby_hall dream_works pillow_tower dream_gate dream_bridge wish_fair moon_shrine flame_palace ice_palace wave_house storm_spire "
+            "sun_temple element_home element_hall element_works element_tower element_gate element_bridge element_fair element_shrine taxi "
+            "police_car ambulance fire_engine monster_truck nether_garden vertical_farm cave volcano maze carousel border_gate monolith "
+            "learning_stone knowledge_tree youth_fountain star_axis fortune_wheel",
     "fire": "cottage tavern blacksmith butcher bakery inn bathhouse brewery pottery tannery hunter_lodge charcoal_burner alchemist armoury "
             "war_camp hall_of_heroes elf_bowyer dwarf_hall mountain_gate great_forge rune_vault dwarf_king dwarf_mint dwarf_train sky_forge "
             "mausoleum grave_shop imp_burrow hell_shop orc_fort orc_hut cyclops_cave orc_totem orc_smith mud_fort witch_cauldron marsh_shop "
@@ -309,7 +329,7 @@ _FOUND = {
             "west_train teapot_house fairy_shop witch_house vampire_castle crypt dread_lab inventor_house steam_factory great_engine "
             "clockwork_spider steam_home steam_hall steam_shop steam_spire steam_gate steam_train foundry tank armoured_train oil_home oil_hall "
             "oil_shop oil_tower oil_gate factory neon_shop green_shop scrap_shelter bus_home scrap_wall crashed_plane broken_highway scrap_shop "
-            "reactor camper ferry houseboat apiary geyser hot_springs camp balloon train refugee_camp",
+            "reactor sun_temple camper ferry houseboat apiary hot_springs geyser camp balloon train refugee_camp",
     "xray": "cottage tavern town_hall church library market warehouse blacksmith mason tailor butcher bakery mill stable cartographer inn manor "
             "guildhall monastery village_square bathhouse barn granary dovecote sawmill brewery pottery tannery hunter_lodge toll_house castle "
             "watchtower gate prison wizard_tower alchemist tree_house keep royal_palace barracks archery_range armoury treasury mage_guild "
@@ -339,8 +359,20 @@ _FOUND = {
             "vertical_forest solar_house hanging_gardens algae_tanks wind_turbine solar_flower living_bridge green_home green_hall green_shop "
             "green_fair green_tower green_gate green_bridge green_train bus_home crashed_plane broken_highway dud_bomb scrap_home scrap_hall "
             "scrap_shop scrap_tower scrap_gate scrap_bridge scrap_buggy capsule_house hover_house rover habitat_dome moon_base laboratory "
-            "reactor energy_tower observatory teleporter hangar rocket ufo space_station mech fisher stilt_house water_mill lighthouse ship "
-            "yacht oil_rig submarine",
+            "reactor energy_tower observatory teleporter hangar rocket ufo space_station mech star_temple tripod hanging_pyramid orb_colony "
+            "gate_of_stars specimen_dome pod_cluster alien_council clone_lab alien_beacon alien_gate alien_bridge alien_bazaar alien_reliquary "
+            "queen_chamber termite_spire honeycomb_house paper_nest silk_cocoon ant_city beetle_shell larva_nest swarm_hall jelly_works "
+            "drone_tower swarm_gate swarm_bridge nectar_fair pheromone_shrine beating_heart giant_eye rib_hall maw_gate thinking_house "
+            "hungry_stomach cocoon_spine breathing_house living_hall gland_works throat_tower bone_gate sinew_bridge tissue_fair pulse_shrine "
+            "tentacle_temple void_spire thousand_eyes sleeping_god whisper_cathedral rift_house chained_orb cultist_house cult_hall "
+            "dream_distillery watcher_tower whisper_gate tentacle_bridge forbidden_fair whisper_altar toadstool_palace morel_tower "
+            "puffball_house bracket_village mycelium_mound spore_chimney myconid toadstool_home spore_hall toadstool_tower spore_gate "
+            "spore_bridge spore_fair spore_shrine ringed_spire flying_academy tower_of_books summoning_circle frozen_fall potion_house "
+            "apprentice_house spell_hall elixir_works arcane_gate arcane_bridge scroll_fair mana_well upside_down_house endless_stairs "
+            "tilted_cube moon_house doors_to_nowhere cloud_bed sky_fish crooked_home lullaby_hall dream_works pillow_tower dream_gate "
+            "dream_bridge wish_fair moon_shrine flame_palace ice_palace wave_house whirlwind_tower stone_hand storm_spire sun_temple "
+            "element_home element_hall element_works element_tower element_gate element_bridge element_fair element_shrine fisher stilt_house "
+            "water_mill lighthouse ship yacht oil_rig submarine",
     "paint": "barn tournament war_camp siege_tower unicorn_glade moon_well elf_fair elf_airship mountain_gate dwarf_king dwarf_fair sky_fair "
             "sky_ship grave_fair demon_statue hell_fair orc_fort orc_hut fighting_pit war_drums orc_totem orc_home orc_hall orc_smith orc_fair "
             "orc_watch orc_gate hydra serpent_nest frog_idol witch_cauldron marsh_fair marsh_turtle sultan_palace minaret bazaar caravanserai "
@@ -351,11 +383,17 @@ _FOUND = {
             "modern_house apartments shop restaurant school hospital fire_station gas_station train_station cinema swimming_pool radio_tower "
             "crane neon_tower megablock noodle_bar arcade hacker_den sky_car neon_home neon_hall neon_fair neon_relay neon_gate solar_flower "
             "green_fair scrap_shelter bus_home scrap_wall crashed_plane broken_highway dud_bomb scrap_home scrap_hall scrap_shop scrap_fair "
-            "scrap_tower scrap_gate scrap_buggy rover reactor rocket mech car taxi police_car ambulance fire_engine camper bus truck "
-            "monster_truck race_car motorcycle bicycle tractor excavator locomotive helicopter aeroplane sailboat motorboat ferry lighthouse "
-            "yacht oil_rig submarine buoy whale sea_turtle pumpkin_patch orchard vineyard giant_vegetables geyser termite_mounds giant_item "
-            "camp playground carousel balloon train merchant_wagon refugee_camp key_tent border_gate youth_fountain snowman open_book "
-            "shooting_range",
+            "scrap_tower scrap_gate scrap_buggy rover reactor rocket mech tripod gate_of_stars alien_bridge alien_bazaar queen_chamber "
+            "termite_spire honeycomb_house paper_nest ant_city beetle_shell swarm_hall swarm_gate swarm_bridge nectar_fair beating_heart "
+            "giant_eye rib_hall maw_gate thinking_house hungry_stomach cocoon_spine breathing_house living_hall gland_works throat_tower "
+            "bone_gate sinew_bridge tissue_fair pulse_shrine tentacle_temple forbidden_fair morel_tower bracket_village spore_chimney "
+            "toadstool_home spore_hall spore_fair ringed_spire tower_of_books summoning_circle potion_house scroll_fair endless_stairs "
+            "tilted_cube moon_house doors_to_nowhere cloud_bed sky_fish crooked_home lullaby_hall dream_works pillow_tower dream_gate "
+            "dream_bridge wish_fair moon_shrine flame_palace wave_house storm_spire sun_temple element_bridge element_fair car taxi police_car "
+            "ambulance fire_engine bus camper truck excavator tractor race_car monster_truck motorcycle bicycle helicopter aeroplane sailboat "
+            "motorboat ferry locomotive lighthouse buoy yacht whale sea_turtle oil_rig submarine pumpkin_patch orchard vineyard "
+            "giant_vegetables termite_mounds geyser camp giant_item playground carousel balloon train snowman open_book merchant_wagon "
+            "refugee_camp key_tent border_gate youth_fountain shooting_range",
     "bloom": "bakery manor guildhall monastery village_square bathhouse barn granary dovecote sawmill brewery tannery hunter_lodge "
             "charcoal_burner watchtower wizard_tower tree_house royal_palace archery_range griffin_tower signal_tower war_camp dungeon_entrance "
             "hall_of_heroes elf_house elf_tower elf_palace unicorn_glade moon_well living_gate ent elf_home elf_council elf_bowyer elf_watch "
@@ -367,8 +405,8 @@ _FOUND = {
             "haunted_house witch_house vampire_castle dread_gate inventor_house steam_gate oil_gate modern_house apartments restaurant school "
             "hospital neon_gate vertical_forest solar_house hanging_gardens algae_tanks wind_turbine solar_flower living_bridge green_home "
             "green_hall green_shop green_tower green_gate scrap_home scrap_gate habitat_dome water_mill orchard vineyard cocoa_farm apiary "
-            "tea_garden great_tree grove fallen_tree hill pond oasis waterfall stream canyon bog island baobab garden maze playground signpost "
-            "merchant_wagon refugee_camp knowledge_tree swan_pond topiary lantern_tree",
-    "grow": "alchemist solar_house habitat_dome farm berry_field nether_garden terraces greenhouse vertical_farm hay_field herb_garden",
+            "tea_garden great_tree grove fallen_tree baobab pond stream waterfall bog oasis island hill canyon garden maze signpost swan_pond "
+            "topiary playground merchant_wagon refugee_camp knowledge_tree lantern_tree",
+    "grow": "alchemist solar_house habitat_dome farm berry_field terraces hay_field nether_garden herb_garden greenhouse vertical_farm",
 }
 FITS: dict[str, frozenset] = {k: frozenset(v.split() if isinstance(v, str) else v) for k, v in {**_PICKED, **_FOUND}.items()}

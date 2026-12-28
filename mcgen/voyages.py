@@ -24,6 +24,11 @@ def done(b: Build) -> None:
     surroundings(b, 2)
 
 
+def rise(b: Build, up: int) -> None:
+    """Lifts what has been drawn off the ground."""
+    b.cells, b.data = {(x, y + up, z): s for (x, y, z), s in b.cells.items()}, {(x, y + up, z): d for (x, y, z), d in b.data.items()}
+
+
 def pad(b: Build, margin: int = 1, edge: str = "yellow_concrete", floor: str = "gray_concrete") -> None:
     """A landing place below what stands here."""
     x0, _, z0, x1, _, z1 = b.bounds()
@@ -809,47 +814,13 @@ def star_fighter(b: Build) -> None:
             f.dot(math.cos(t) * 6.6, y + 1.6 + math.sin(t) * 6.6, -4, hull_ if i % 10 else mark), f.dot(math.cos(t) * 6.6, y + 1.6 + math.sin(t) * 6.6, -5, hull_)
         f.bar(1, y, -4, 6.4, y + 1, -4, mark, twin=True), f.bar(0, y, -4, 0, y + 8, -4, mark)
     f.tube(0, y, -9, -8, 1.2, "polished_deepslate"), f.dot(0, y, -10, glow)
-    for x, z in ((2, -6), (-2, -6), (0, 6)):
-        f.box(x, 0, z, x, y - .6, z, "iron_block", keep=True), f.box(x - .8, 0, z, x + .8, 0, z, "polished_deepslate")
+    if b.chance(.3):                       # it has landed
+        for x, z in ((2, -6), (-2, -6), (0, 6)):
+            f.box(x, 0, z, x, y - .6, z, "iron_block", keep=True), f.box(x - .8, 0, z, x + .8, 0, z, "polished_deepslate")
+    else:
+        rise(b, b.pick(3, 5, 6))
     pad(b), b.chest(b.bounds()[3] - 1, 1, b.bounds()[2] + 1, "south", "village/village_weaponsmith") if b.empty(b.bounds()[3] - 1, 1, b.bounds()[2] + 1) else None
     done(b)
-
-
-@kind("star_cruiser", STARS)
-def star_cruiser(b: Build) -> None:
-    """A long ship like a blade, with a bridge on its back and a hall inside."""
-    f = Mould(b, .72, 1, 1.35)
-    a, (hue, glow) = light_of(b)
-    k = f.k
-    n, y0 = 10, 4
-    grey = (("light_gray_concrete", 7), ("white_concrete", 3), ("smooth_stone", 1))
-    for z in range(round(-n * k), round((n + 1) * k) + 1):         # a wedge
-        t = (z / k + n) / (2 * n + 1)
-        w, h = (1 - t) * 8 * k + .6, (1 - t) * 3.4 * k + .5
-        for x in range(-math.ceil(w), math.ceil(w) + 1):
-            if abs(x) > w + .3:
-                continue
-            e = h * (1 - abs(x) / (w + .5))
-            up, down = round(e), round(e * .6)
-            y = 1 + round(y0 * k)
-            for yy in range(y - down, y + up + 1):
-                b.set(x, yy, z, a + "_concrete" if yy == y and abs(x) > w - 1 else b.mix(grey))
-                if yy == y and abs(x) > w - .8 and z % 3 == 0:
-                    b.set(x, yy, z, "sea_lantern")
-    y = f.at(0, y0 + 3, 0)[1]
-    f.box(-2, y0 + 3, -8, 2, y0 + 5, -4, "light_gray_concrete"), f.box(-1, y0 + 5, -8, 1, y0 + 7, -6, "white_concrete"), f.box(-4, y0 + 7, -8, 4, y0 + 9, -5, "light_gray_concrete"), f.box(-3, y0 + 8, -5, 3, y0 + 8, -5, hue + "_stained_glass"), f.box(-3, y0 + 8, -7, 3, y0 + 8, -6, "air"), f.on_top(0, -7, "lightning_rod[facing=up]"), f.dot(3, y0 + 10, -7, a + "_concrete", twin=True)
-    for x in (0, 3.6, -3.6):
-        f.tube(x, y0 + .6, -12, -n, 1.3, "polished_deepslate"), f.dot(x, y0 + .6, -12, glow), f.dot(x, y0 + 1.4, -12, glow)
-    q, z0, z1 = round(3 * k), round(-8 * k), round(0 * k)          # the hall
-    fl = f.at(0, y0 - 1, 0)[1]
-    b.fill(-q, fl + 1, z0 + 1, q, fl + 2 + (k > 1), z1, "air"), b.fill(-q, fl, z0 + 1, q, fl, z1, "gray_concrete", keep=True)
-    b.fill(0, 1, z1 - 1, 0, fl - 1, z1 - 1, "iron_block")           # a way in from below
-    for y in range(1, fl + 1):
-        b.set(0, y, z1, "ladder[facing=south]")
-    b.set(-q, fl + 1, z0 + 1, "chest[facing=south]"), b.chest(-q, fl + 1, z0 + 1, "south", "end_city_treasure"), b.bed(q, fl + 1, z0 + 1, "south"), b.set(q, fl + 1, z1, "crafting_table"), b.set(-q, fl + 1, z1, "lectern[facing=east]")
-    for x, z in ((3, -7), (-3, -7), (0, 6)):
-        f.box(x, 0, z, x, y0, z, "iron_block", keep=True), f.box(x - 1, 0, z - 1, x + 1, 0, z + 1, "polished_deepslate")
-    pad(b), done(b)
 
 
 @kind("space_freighter", STARS)
@@ -857,7 +828,8 @@ def space_freighter(b: Build) -> None:
     """A cargo ship with containers on its back and a cabin in front."""
     w, n = b.pick(2, 3, 4), b.pick(14, 20, 28)
     a, (hue, glow) = light_of(b)
-    y, box = b.pick(3, 4, 5), b.pick(3, 5, 7)
+    stands = b.chance(.3)
+    y, box = b.pick(3, 4, 5) if stands else b.pick(7, 10, 12), b.pick(3, 5, 7)
     b.fill(-w, y, 0, w, y, n - 5, "gray_concrete"), b.fill(-1, y + 1, 0, 1, y + 1, n - 5, "iron_block")
     z = 2
     dyes = b.rng.sample(DYES, 8)
@@ -881,7 +853,7 @@ def space_freighter(b: Build) -> None:
     for half, dy in (("lower", 0), ("upper", 1)):
         b.set(w, y + 1 + dy, zz, sign("iron_door", facing="west", half=half, hinge="left", open=True))
     for yy in range(1, y + 1):
-        b.set(w + 1, yy, zz - 1, "iron_block"), b.set(w + 1, yy, zz, "ladder[facing=south]")
+        b.set(w + 1, yy, zz - 1, "iron_block" if stands else hue + "_stained_glass"), b.set(w + 1, yy, zz, "ladder[facing=south]")
     r = b.pick(1, 1.4, 2)                  # engines
     for s in (-1, 1):
         x = s * (w + 1 + round(r))
@@ -891,9 +863,10 @@ def space_freighter(b: Build) -> None:
                     if math.hypot(dx, dy) <= r + .3:
                         b.set(x + dx, y + 1 + dy, z, (glow if math.hypot(dx, dy) < r else "polished_deepslate") if z == -1 else "white_concrete" if z % 4 else a + "_concrete")
         b.fill(s * w, y, 1, x, y, 3, "gray_concrete")
-        for z in (1, n - 7):
+        for z in (1, n - 7) if stands else ():
             b.fill(s * w, 1, z, s * w, y - 1, z, "iron_block"), b.fill(s * w - 1, 1, z - 1, s * w + 1, 1, z + 1, "polished_deepslate")
-    b.fill(0, 1, n - 1, 0, y - 1, n - 1, "iron_block")
+    if stands:
+        b.fill(0, 1, n - 1, 0, y - 1, n - 1, "iron_block")
     pad(b), done(b)
 
 
@@ -908,13 +881,6 @@ def hover_bike(b: Build) -> None:
     f.box(0, y + 2, -4, 0, y + 2, -1, "black_wool"), f.dot(0, y + 3, -4, "black_wool"), f.bar(0, y + 2, 2, 0, y + 4, 1, "iron_block"), f.box(-2, y + 4, 1, 2, y + 4, 1, "polished_deepslate"), f.box(-1, y + 1, 3, 1, y + 4, 3, hue + "_stained_glass")
     f.wings([(1, y, 5), (4, y - 1, 7), (4, y - 1, 5), (1, y, 3)], body), f.wings([(1, y, -3), (4, y - 1, -5), (4, y - 1, -8), (1, y, -6)], body)
     f.bar(4, y - 1, 5, 4, y - 1, 7, glow, twin=True), f.bar(4, y - 1, -8, 4, y - 1, -5, glow, twin=True), f.bar(0, y, 8, 0, y, 10, glow)
-    for z in (-5, 1, 6):
-        x, y1, z1 = f.at(0, y - 1, z)
-        for yy in range(1, y1 + 9):
-            if b.empty(x, yy, z1):
-                b.set(x, yy, z1, hue + "_stained_glass")
-            else:
-                break
     pad(b, 1, glow), done(b)
 
 

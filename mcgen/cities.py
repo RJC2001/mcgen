@@ -12,8 +12,11 @@ import random
 from dataclasses import dataclass
 
 from . import blocks as B
+from .armada import FLEETS, gather
 from .blocks import AIR, State
 from .build import Build
+from .kindred import FOLK
+from .kindred import begin as _dress
 from .kinds import KINDS, ORDER, kind
 from .kit import flag
 from .parts import lamp_post, plant, tree
@@ -63,6 +66,15 @@ PLANS = {
     "garden_city": Plan("solar", ("bicycle", "vertical_farm", "greenhouse", "herb_garden", "flower_field"), ("vertical_forest",), street="stone"),
     "survivor_town": Plan("wasteland", ("camp", "monster_truck", "dead_grove", "refugee_camp"), ("survivor_tower",), True, street="asphalt"),
     "space_colony": Plan("future", ("space_shuttle", "vertical_farm", "crater", "crystal_field"), ("moon_base", "habitat_dome"), street="stone"),
+    "alien_city": Plan("alien", ("crater", "crystal_field", "alien_plants", "ufo"), ("star_temple", "orb_colony", "gate_of_stars")),
+    "swarm_city": Plan("swarm", ("termite_mounds", "apiary", "bog"), ("queen_chamber", "termite_spire")),
+    "living_city": Plan("living", ("fossil", "giant_skull", "bog"), ("beating_heart", "thinking_house")),
+    "whisper_city": Plan("whispers", ("sculk_rift", "monolith", "dead_grove"), ("whisper_cathedral", "chained_orb", "sleeping_god"), True),
+    "spore_city": Plan("spores", ("big_mushrooms", "mushroom_farm", "mushroom_house"), ("toadstool_palace", "spore_chimney")),
+    "arcane_city": Plan("arcane", ("crystal_field", "wizard_tower", "elemental_altar", "learning_stone", "singing_flowers"), ("crystal_palace", "summoning_circle", "ringed_spire")),
+    "dream_city": Plan("dreams", ("piano", "carousel", "candy_field", "rainbow"), ("endless_stairs", "moon_house")),
+    "element_city": Plan("elements", ("geyser", "elemental_altar", "waterfall"), ("sun_temple", "storm_spire", "flame_palace", "ice_palace")),
+    **{key: Plan(way="fleet") for key in FLEETS},
     "sky_city": Plan("clouds", ("fountain", "statue", "crystal_pond"), ("cloud_castle", "sky_temple"), way="sky"),
     "sky_islands": Plan("", ("elf_house", "tree_house", "wizard_tower", "windmill", "mill", "cottage", "grove", "pond", "waterfall", "balloon", "airship", "great_tree", "elf_airship", "shrine",
                              "mushroom_house", "observatory", "flower_hill", "crystal_field", "apiary", "giant_vegetables"), way="sky"),
@@ -86,7 +98,7 @@ def pool(plan: Plan, biome: str) -> list[str]:
 
 def suits(key: str) -> tuple:
     plan = PLANS[key]
-    if plan.way == "sky":
+    if plan.way in ("sky", "fleet"):
         return (*LAND, "end")
     if plan.way == "water":
         return ("ocean", "beach", "swamp", "mangrove")
@@ -111,6 +123,8 @@ class City:
             style = STYLES["plains"] if self.plan.way == "sky" and config.biome != "end" else style
         self.b = Build(style, self.rng, config.size, config.loot == "yes")
         self.look = _begin(self.b, self.plan.era) if self.plan.era in LOOKS else None
+        if self.plan.era in FOLK:
+            _dress(self.b, self.plan.era)
         self.home = style.key if self.plan.way != "water" else {"ocean": "beach", "warm_ocean": "beach", "frozen_ocean": "snowy"}.get(style.key, style.key)
         self.m = 8 if self.plan.wall else 0
         self.whole = self.n * LOT + 2 * self.m
@@ -315,6 +329,10 @@ class City:
                         for p in ((x + q, z), (x + 7 - q, z + 7), (x, z + 7 - q), (x + 7, z + q)):
                             b.set(p[0], 12, p[1], whole)
                     flag(b, x + 4, 12, z + 4, 6)
+
+    def fleet(self) -> None:
+        self.cross = self.whole // 2
+        gather(self)
 
     # -- in the air ----------------------------------------------------------------
     def sky(self) -> None:
@@ -667,7 +685,7 @@ def raise_city(config, seed: int):
     lane = [(k + 1, 1 + y, z) for y in range(4) for z in range(k + 3, k + 15)]   # here the command blocks stand
     below = city.plan.way == "tomb"
     lift = -RISE if city.plan.way == "sky" else 0
-    away = city.plan.way in ("sky", "tomb")    # nothing of the city covers them there
+    away = city.plan.way in ("sky", "tomb", "fleet")    # nothing of the city covers them there
     fluid = State("water") if city.plan.way == "sea" else AIR
     for p in lane if not away else ():
         if p not in b.cells:

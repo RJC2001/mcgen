@@ -68,7 +68,7 @@ def weather_tower(b: Build) -> None:
     furnish(top, ["lamp", "lectern", "chest:village/village_cartographer"])
     for room in rooms[:-1]:
         furnish(room, b.rng.sample(["shelf", "table", "barrel:village/village_plains_house", "plant", "loom", "cartography_table", "bed", "shelves"], 5) + ["lamp"])
-    b.set(4, b.top + 1, 4, "lightning_rod[facing=up]")
+    b.set(4, max(y for x, y, z in b.cells if (x, z) == (4, 4) and not b.empty(x, y, z)) + 1, 4, "lightning_rod[facing=up]")
     surroundings(b, 2, trees=1)
 
 
