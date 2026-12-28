@@ -56,11 +56,17 @@ load them. The newest creatures and biomes need a newer game; the window says so
   switches, gates and footbridges moved by pistons. It can be turned off.
 - 31 cities and labyrinths larger than one structure can be: on land with walls
   and gates, in the sky, on the water, under it, and below the ground.
-- 23 vehicles, from a bicycle to a space shuttle.
-- On and under the water: 31 kinds, from a raft to a mermaid palace.
-- Crops: 23 kinds. Terrain: 39 kinds, such as canyons, a volcano or a floating island.
-- Decorations and places of adventure (39) and redstone machines that work (23),
-  such as a code lock, a melon harvester, a wheel of fortune or a firework show.
+- The other tabs are divided into themes as well, 15 things or more in each:
+  - **Vehicles** (57): City streets, Knights' road, Under sail, Magic rides, Age
+    of steam and Star fleet, from a hay cart and a galley to a hut on hen's legs
+    and a star cruiser.
+  - **Decor** (68): Green parks, Giants' toys, Days of old, Old wonders, Dark
+    secrets and Future lights.
+  - **Water** (52): Ports and lakes, The deep, Sunken kingdoms, Steel and brine.
+  - **Crops** (38): Golden fields, Witch garden, Future harvest.
+  - **Land** (45): The wilds, Rocks and peaks, Marvels.
+  - **Redstone** that works (29): Cogs and pistons, Games and traps, such as a code
+    lock, a melon harvester, a wheel of fortune or a corridor of darts.
 - 13 magic buttons, such as healing, weather or fireworks: a post by any
   building, whatever its kind. 15 events happen only where they fit: gates open,
   lights go out, walls turn to glass, raiders or guests come. A turned or mirrored

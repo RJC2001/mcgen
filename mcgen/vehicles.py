@@ -385,10 +385,10 @@ def motorcycle(b: Build) -> None:
 
 @kind("bicycle", ROADS)
 def bicycle(b: Build) -> None:
-    """A bicycle, a penny-farthing or a tandem."""
+    """A bicycle or a tandem."""
     a, _ = paint(b)
-    k = b.pick(2, 3, 4)
-    what = b.rng.choice(("bicycle", "penny", "tandem"))
+    what = b.rng.choice(("bicycle", "tandem"))
+    k = b.pick(2, 3, 4 if what == "bicycle" else 3)
     tube = a + "_concrete"
 
     def ring_(z, r, y):
@@ -399,34 +399,20 @@ def bicycle(b: Build) -> None:
             for i in range(1, r):
                 b.set(0, y + dy * i, z + dz * i, "iron_bars")
         b.set(0, y, z, "light_gray_concrete")
-    if what == "penny":
-        r, s = k * 2, k
-        n = r + s + 2
-        road(b, 2, -s, n + r)
-        ring_(n, r, r + 1), ring_(0, s, s + 1)
-        top = 2 * r + 2
-        line(b, (0, r + 1, n), (0, top + 1, n - 1), tube)
-        for i in range(12):                # the backbone follows the great wheel
-            t = i / 11 * 1.35
-            line(b, (0, r + 1 + math.cos(t) * (r + 1), n - math.sin(t) * (r + 1.4)), (0, r + 1 + math.cos(t) * (r + 1), n - math.sin(t) * (r + 1.4)), tube)
-        line(b, (0, s + 1, 0), (0, r + 1, n - r - 1), tube)
-        b.set(0, top + 1, n - 3, "brown_wool"), b.set(0, top, n - 3, tube), b.fill(-1, top + 2, n - 1, 1, top + 2, n - 1, "gray_concrete"), b.set(0, top + 1, n - 1, tube)
-        b.fill(1, r + 1, n, 1, r + 1, n, "gray_concrete")
-    else:
-        more = k * 2 + 1 if what == "tandem" else 0
-        n = k * 4 + 1 + more
-        road(b, 2, -k, n + k)
-        ring_(0, k, k + 1), ring_(n, k, k + 1)
-        y1 = 2 * k + 3
-        line(b, (0, k + 1, 0), (0, k + 1, n // 2), tube), line(b, (0, k + 1, 0), (0, y1, k + 1), tube), line(b, (0, k + 1, n // 2), (0, y1, k + 1), tube)
-        line(b, (0, y1, k + 1), (0, y1, n - k), tube), line(b, (0, k + 1, n // 2), (0, y1, n - k), tube), line(b, (0, k + 1, n), (0, y1 + 1, n - k), tube)
-        for z in [k + 1] + ([k + 1 + more] if more else []):
-            b.set(0, y1 + 1, z, "gray_concrete"), b.set(0, y1 + 2, z, "brown_wool"), b.set(0, y1 + 2, z - 1, "brown_wool")
-        for z in [n - k] + ([n - k - more] if more else []):
-            b.set(0, y1 + 1, z, tube), b.fill(-2, y1 + 2, z, 2, y1 + 2, z, "gray_concrete")
-        b.set(0, y1 + 1, n - k + 1, "ochre_froglight[axis=z]"), b.set(0, 2 * k + 2, -1, "redstone_block"), b.set(1, k + 1, n // 2, "gray_concrete"), b.set(-1, k, n // 2, "gray_concrete")
-        if b.chance(.5):
-            b.set(0, 2 * k + 2, 0, tube), b.set(0, 2 * k + 3, 0, "barrel[facing=up]")
+    more = k * 2 + 1 if what == "tandem" else 0
+    n = k * 4 + 1 + more
+    road(b, 2, -k, n + k)
+    ring_(0, k, k + 1), ring_(n, k, k + 1)
+    y1 = 2 * k + 3
+    line(b, (0, k + 1, 0), (0, k + 1, n // 2), tube), line(b, (0, k + 1, 0), (0, y1, k + 1), tube), line(b, (0, k + 1, n // 2), (0, y1, k + 1), tube)
+    line(b, (0, y1, k + 1), (0, y1, n - k), tube), line(b, (0, k + 1, n // 2), (0, y1, n - k), tube), line(b, (0, k + 1, n), (0, y1 + 1, n - k), tube)
+    for z in [k + 1] + ([k + 1 + more] if more else []):
+        b.set(0, y1 + 1, z, "gray_concrete"), b.set(0, y1 + 2, z, "brown_wool"), b.set(0, y1 + 2, z - 1, "brown_wool")
+    for z in [n - k] + ([n - k - more] if more else []):
+        b.set(0, y1 + 1, z, tube), b.fill(-2, y1 + 2, z, 2, y1 + 2, z, "gray_concrete")
+    b.set(0, y1 + 1, n - k + 1, "ochre_froglight[axis=z]"), b.set(0, 2 * k + 2, -1, "redstone_block"), b.set(1, k + 1, n // 2, "gray_concrete"), b.set(-1, k, n // 2, "gray_concrete")
+    if b.chance(.5):
+        b.set(0, 2 * k + 2, 0, tube), b.set(0, 2 * k + 3, 0, "barrel[facing=up]")
     b.fill(1, 1, b.pick(3, 4, 6), 1, k, b.pick(3, 4, 6), "iron_bars")
     flags(b, 0)
 

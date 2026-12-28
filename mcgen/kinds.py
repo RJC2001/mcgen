@@ -6,7 +6,7 @@ from typing import Callable, NamedTuple
 
 from .places import places
 
-# Every list has a length that fills whole rows of eight together with the dice.
+# Every list shown has a length that fills whole rows of eight together with the dice.
 ORDER = {
     "medieval": ("cottage", "tavern", "town_hall", "church", "library", "market", "warehouse", "blacksmith",
                  "mason", "tailor", "butcher", "bakery", "mill", "stable", "cartographer",
@@ -44,32 +44,71 @@ ORDER = {
                "marsh_town", "sultan_city", "ancient_city", "emperor_city", "viking_town", "cowboy_town", "fairy_kingdom", "cursed_town",
                "steam_city", "factory_city", "metropolis", "neon_city", "garden_city", "survivor_town", "space_colony", "fun_park",
                "sky_city", "sky_islands", "canal_city", "pirate_haven", "sea_city", "labyrinth", "hedge_labyrinth", "catacombs"),
-    "vehicles": ("car", "taxi", "police_car", "ambulance", "fire_engine", "camper", "bus",
-                 "truck", "monster_truck", "race_car", "motorcycle", "bicycle", "tractor", "excavator", "dump_truck",
-                 "hay_cart", "locomotive", "helicopter", "aeroplane", "space_shuttle", "sailboat", "motorboat", "ferry"),
-    "water": ("fisher", "stilt_house", "water_mill", "lighthouse", "pier", "ship", "yacht",
-              "oil_rig", "submarine", "sea_dome", "sea_base", "shipwreck", "sunken_temple", "giant_shell", "coral_reef",
-              "raft", "houseboat", "fish_farm", "harbour", "buoy", "sea_stacks", "whale", "sea_turtle",
-              "jellyfish", "octopus", "kelp_forest", "sea_vents", "mermaid_palace", "sunken_statue", "sunken_village", "giant_anchor"),
-    "crops": ("farm", "pumpkin_patch", "berry_field", "sugar_cane", "bamboo_farm", "cactus_farm", "nether_garden",
-              "orchard", "vineyard", "cocoa_farm", "apiary", "mushroom_farm", "terraces", "greenhouse", "vertical_farm",
-              "hay_field", "flower_field", "rice_paddies", "tea_garden", "herb_garden", "giant_vegetables", "glow_berries", "chorus_farm"),
-    "nature": ("great_tree", "grove", "fallen_tree", "big_mushrooms", "flower_hill", "hill", "rocks",
-               "mountain", "cliff", "rock_arch", "spires", "cave", "ore_outcrop", "geode", "fossil",
-               "pond", "oasis", "geyser", "lava_pool", "volcano", "crater", "iceberg", "floating_island",
-               "waterfall", "stream", "canyon", "sinkhole", "hot_springs", "bog", "island", "glacier",
-               "mesa", "balanced_rock", "basalt_columns", "dunes", "crystal_field", "termite_mounds", "baobab", "dead_grove"),
-    "decor": ("well", "fountain", "statue", "giant_item", "garden", "pavilion", "maze",
-              "bridge", "camp", "graveyard", "portal", "playground", "carousel", "balloon", "train",
-              "signpost", "merchant_wagon", "refugee_camp", "treasure_hoard", "key_tent", "border_gate", "monolith", "learning_stone",
-              "knowledge_tree", "youth_fountain", "swan_pond", "crystal_pond", "star_axis", "elemental_altar", "sundial", "wishing_idol",
-              "topiary", "chessboard", "snowman", "hourglass", "piano", "rainbow", "lantern_tree", "open_book"),
-    "machines": ("auto_farm", "smelter", "bubble_lift", "night_light", "vault_door", "arrow_trap", "roller_coaster",
-                 "magic_hut", "weather_tower", "teleport_tower", "fortune_wheel", "arena", "secret_house", "music_box", "shooting_range",
-                 "piston_gate", "vanishing_bridge", "code_lock", "lamp_board", "trapdoor_pit", "firework_show", "melon_machine", "egg_machine"),
     "animals": ("habitat",),
     "monsters": ("spawner",),
 }
+# The other tabs are divided by theme; every theme has things of its own and may show what is at home elsewhere.
+THEMES = {
+    "vehicles": {
+        "roads": (("car", "taxi", "police_car", "ambulance", "fire_engine", "bus", "tram", "limousine", "camper", "truck", "concrete_mixer", "dump_truck", "excavator", "tractor", "snowplough",
+                   "race_car", "monster_truck", "motorcycle", "bicycle", "helicopter", "aeroplane", "jet_fighter"), ("scrap_buggy",)),
+        "trails": (("hay_cart", "royal_coach", "ox_wagon", "cage_wagon", "war_chariot", "battering_ram", "ballista_cart"),
+                   ("siege_tower", "trebuchet", "covered_wagon", "merchant_wagon", "sand_litter", "north_sled", "orc_mammoth", "dread_coach")),
+        "waves": (("sailboat", "motorboat", "ferry", "paddle_steamer", "galley", "swan_boat", "ghost_ship"),
+                  ("drakkar", "pirate_ship", "sea_sloop", "east_junk", "raft", "houseboat", "ship", "yacht")),
+        "enchanted": (("snail_house", "walking_hut", "dragon_rider", "giant_bee", "caterpillar_train", "witch_broom", "cloud_chariot"),
+                      ("fairy_coach", "flying_carpet", "elf_airship", "sky_ship", "marsh_turtle", "hell_beast", "grave_hearse", "pegasus")),
+        "engines": (("locomotive", "steam_car", "penny_farthing", "gyrocopter", "drill_machine", "steam_walker"),
+                    ("steam_train", "west_train", "dwarf_train", "armoured_train", "airship", "oil_zeppelin", "biplane", "tank", "clockwork_spider")),
+        "fleet": (("space_shuttle", "star_fighter", "star_cruiser", "space_freighter", "hover_bike", "star_walker", "moon_lander", "escape_pod"),
+                  ("rocket", "ufo", "rover", "mech", "sky_car", "neon_tram", "green_train")),
+    },
+    "water": {
+        "ports": (("fisher", "stilt_house", "water_mill", "lighthouse", "pier", "harbour", "fish_farm", "buoy", "raft", "houseboat", "ship", "yacht"), ("sailboat", "motorboat", "ferry")),
+        "depths": (("coral_reef", "kelp_forest", "sea_vents", "sea_stacks", "whale", "sea_turtle", "octopus", "jellyfish", "shark", "manta", "seahorse", "giant_crab", "anglerfish", "sea_snake", "starfish"), ()),
+        "sunken": (("shipwreck", "sunken_temple", "sunken_statue", "sunken_village", "mermaid_palace", "giant_shell", "giant_anchor",
+                    "sea_throne", "sunken_arena", "trident_gate", "pearl_altar", "sunken_library", "siren_rock", "sunken_galleon"), ("kraken",)),
+        "steel": (("oil_rig", "submarine", "sea_dome", "sea_base", "bathysphere", "tidal_turbine", "sea_tunnel", "sea_crawler", "floating_base", "kelp_lab", "sonar_station"),
+                  ("paddle_steamer", "motorboat", "ferry", "yacht")),
+    },
+    "crops": {
+        "fields": (("farm", "pumpkin_patch", "berry_field", "sugar_cane", "bamboo_farm", "cactus_farm", "orchard", "vineyard", "cocoa_farm", "apiary", "terraces",
+                    "hay_field", "flower_field", "rice_paddies", "tea_garden"), ()),
+        "spells": (("nether_garden", "mushroom_farm", "herb_garden", "giant_vegetables", "glow_berries", "chorus_farm",
+                    "candy_field", "sculk_garden", "crystal_garden", "singing_flowers", "giant_sunflower", "potion_farm", "mandrake_patch", "star_orchard"), ("beanstalk",)),
+        "harvest": (("greenhouse", "vertical_farm", "dome_farm", "water_garden", "mars_farm", "sprinkler_field", "farm_robot", "seed_vault", "grain_silo"),
+                    ("auto_farm", "melon_machine", "egg_machine", "algae_tanks", "hanging_gardens", "vertical_forest")),
+    },
+    "nature": {
+        "wilds": (("great_tree", "grove", "fallen_tree", "big_mushrooms", "flower_hill", "baobab", "dead_grove", "pond", "stream", "waterfall", "bog", "oasis", "hot_springs", "island", "termite_mounds"), ()),
+        "peaks": (("hill", "rocks", "mountain", "cliff", "rock_arch", "spires", "cave", "ore_outcrop", "geode", "canyon", "sinkhole", "mesa", "balanced_rock", "basalt_columns", "dunes"), ()),
+        "marvels": (("floating_island", "volcano", "lava_pool", "geyser", "crater", "iceberg", "glacier", "crystal_field", "fossil",
+                     "alien_plants", "meteor", "sculk_rift", "petrified_giant", "spiral_rock", "glowing_grove"), ()),
+    },
+    "decor": {
+        "parks": (("well", "fountain", "statue", "garden", "pavilion", "maze", "bridge", "camp", "signpost", "swan_pond", "topiary", "chessboard", "sundial", "market_cross", "flower_clock"), ()),
+        "toys": (("giant_item", "playground", "carousel", "balloon", "train", "snowman", "hourglass", "piano", "rainbow", "open_book",
+                  "teddy_bear", "giant_crown", "ice_cream", "rubber_duck", "toy_soldier"), ()),
+        "relics": (("pillory", "knight_statue", "broken_columns", "sword_in_stone", "stone_head", "clay_army", "war_trophy"),
+                   ("obelisk", "stone_circle", "triumphal_arch", "rune_stones", "burial_mound", "war_drums", "orc_totem", "frog_idol")),
+        "sorcery": (("merchant_wagon", "refugee_camp", "treasure_hoard", "key_tent", "border_gate", "monolith", "learning_stone",
+                     "knowledge_tree", "youth_fountain", "crystal_pond", "star_axis", "elemental_altar", "wishing_idol", "lantern_tree", "portal"), ()),
+        "gloom": (("graveyard", "giant_pumpkin", "giant_skull", "great_coffin", "spider_web", "bone_throne", "raven", "cursed_mirror"),
+                  ("haunted_tree", "reaper", "bone_dragon", "soul_altar", "witch_cauldron", "demon_statue", "demon_gate")),
+        "tomorrow": (("robot_statue", "satellite_dish", "planet_model", "neon_sign", "charging_station", "laser_fountain", "dna_helix", "arcade_machine"),
+                     ("hologram", "teleporter", "energy_tower", "solar_flower", "algae_tanks", "wind_turbine", "brass_telescope")),
+    },
+    "machines": {
+        "workshop": (("auto_farm", "smelter", "bubble_lift", "night_light", "vault_door", "piston_gate", "vanishing_bridge", "code_lock", "lamp_board", "trapdoor_pit", "arrow_trap",
+                      "melon_machine", "egg_machine", "music_box", "secret_house"), ()),
+        "games": (("roller_coaster", "fortune_wheel", "arena", "shooting_range", "firework_show", "magic_hut", "weather_tower", "teleport_tower",
+                   "disco_floor", "airlock", "portcullis_tower", "dart_corridor", "launch_pad", "bell_tower"), ("drawbridge",)),
+    },
+}
+for _tab, _themes in THEMES.items():
+    ORDER[_tab] = tuple(key for own, _ in _themes.values() for key in own)
+SHOWN = {theme: (*own, *guests) for themes in THEMES.values() for theme, (own, guests) in themes.items()}      # what a theme shows
+TAB_OF = {theme: tab for tab, themes in THEMES.items() for theme in themes}
 GROUPS = tuple(ORDER)
 ERAS = ("medieval", "sword", "elves", "dwarves", "clouds", "necropolis", "inferno", "orcs", "marsh", "arabia", "ancient", "orient", "viking", "pirate", "west", "fairy",
         "gothic", "steam", "diesel", "modern", "cyber", "solar", "wasteland", "future")      # the styles of buildings
@@ -101,8 +140,8 @@ def kind(key: str, biomes: tuple = (), place: str = "ground"):
 
 def load() -> dict[str, Kind]:
     """All kinds, in the order of the window."""
-    from . import (adventure, ancient, animals, arabia, clouds, contraptions, crops, cyber, decor, deeps, dwarves, east, elves, fields, follies, future, houses,  # noqa: F401
-                   inferno, knights, lairs, machines, marsh, modern, nature, necropolis, north, orcs, pirates, realms, sites, solar,
-                   steam, tales, trades, vehicles, wasteland, water, west, wilds, wonders)
+    from . import (abyss, adventure, ancient, animals, arabia, clouds, contraptions, crops, cyber, decor, deeps, dwarves, east, elves, fields, follies, future, houses,  # noqa: F401
+                   inferno, knights, lairs, machines, marsh, marvels, modern, nature, necropolis, north, orcs, pirates, plots, realms, sites, solar,
+                   steam, tales, trades, trinkets, vehicles, voyages, wasteland, water, west, wilds, wonders)
     from . import cities  # noqa: F401  it needs all the others
     return {key: KINDS[key] for keys in ORDER.values() for key in keys}

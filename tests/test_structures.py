@@ -15,7 +15,7 @@ from mcgen.assets import Assets, find_jars
 from mcgen.events import EVENTS, FITS
 from mcgen.gadgets import GADGETS
 from mcgen.generator import KINDS, SIZES, WEARS, Config, files, generate, give_command, place, suited, to_nbt
-from mcgen.kinds import ERAS, ORDER, TABS
+from mcgen.kinds import ERAS, ORDER, SHOWN, TABS, THEMES
 from mcgen.lairs import LAIRS
 from mcgen.paths import find_game_dir, structure_name
 from mcgen.styles import STYLES
@@ -92,15 +92,21 @@ class Structures(unittest.TestCase):
             self.assertEqual({s.cells[p].name for p in solid}, set(), kind)
 
     def test_rows_are_full(self):
-        for keys in ORDER.values():
+        for keys in (*SHOWN.values(), *(keys for group, keys in ORDER.items() if group not in THEMES)):
+            self.assertEqual(len(keys), len(set(keys)))
             self.assertTrue(len(keys) == 1 or (len(keys) + 1) % 8 == 0)
         for table, row in ((LAIRS, 16), (ANIMALS, 15), (STYLES, 15)):
             self.assertEqual((len(table) + 1) % row, 0)
 
     def test_random_kind_stays_in_its_tab(self):
-        for group in (*TABS, *ERAS):
+        for tab, themes in THEMES.items():             # every kind of a tab has its theme
+            self.assertEqual({k for theme in themes for k in SHOWN[theme]} & set(ORDER[tab]), set(ORDER[tab]))
+        for group in (*TABS, *ERAS, *SHOWN):
             for seed in range(6):
                 s = generate(Config(group=group, size="small"), seed)
+                if group in SHOWN:
+                    self.assertIn(s.config.kind, SHOWN[group])
+                    continue
                 self.assertIn(s.config.group, TABS.get(group, (group,)))
 
     def test_biomes_make_sense(self):

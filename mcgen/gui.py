@@ -7,6 +7,7 @@ and thumbnails are made in threads of their own, so the window never waits.
 
 from __future__ import annotations
 
+import gc
 import hashlib
 import queue
 import random
@@ -27,7 +28,7 @@ from .gadgets import GADGETS
 from .generator import (gadgets_fit, KINDS, RANDOM, SIZES, WEARS, Config, Structure, files, generate, give_command, needs, place_command, suited,
                         world_folders)
 from .i18n import LANGUAGES, tr
-from .kinds import AGEING, CELLARS, ERAS, GROUPS, ORDER, TABS, WORKING
+from .kinds import AGEING, CELLARS, ERAS, GROUPS, ORDER, SHOWN, TAB_OF, TABS, THEMES, WORKING
 from .lairs import LAIRS
 from .paths import app_data_dir, find_game_dir, load_json, save_json, settings_path, structure_name, worlds
 from .render import Mesh
@@ -50,6 +51,13 @@ ERA_ICONS = {"medieval": "item:bread", "sword": "item:iron_sword", "elves": "ite
              "pirate": "item:filled_map", "west": "item:lead", "fairy": "block:red_mushroom_block", "gothic": "block:carved_pumpkin[facing=south]",
              "steam": "block:waxed_copper_bulb[lit=true]", "diesel": "block:blast_furnace[facing=south,lit=true]", "modern": "block:light_blue_stained_glass", "cyber": "item:end_crystal",
              "solar": "block:azalea", "wasteland": "item:bone", "future": "item:nether_star"}
+THEME_ICONS = {"roads": "item:minecart", "trails": "item:saddle", "waves": "item:oak_boat", "enchanted": "item:enchanted_book", "engines": "block:furnace[facing=south,lit=true]", "fleet": "item:nether_star",
+               "ports": "item:fishing_rod", "depths": "item:tropical_fish", "sunken": "item:nautilus_shell", "steel": "block:iron_block",
+               "fields": "item:wheat", "spells": "item:nether_wart", "harvest": "block:glass",
+               "wilds": "block:oak_leaves", "peaks": "block:stone", "marvels": "block:amethyst_block",
+               "parks": "item:poppy", "toys": "block:slime_block", "relics": "item:iron_sword", "sorcery": "item:ender_pearl", "gloom": "block:carved_pumpkin[facing=south]", "tomorrow": "block:sea_lantern",
+               "workshop": "item:repeater", "games": "block:target"}
+TAB_THEMES = {"buildings": ERAS, **{tab: tuple(themes) for tab, themes in THEMES.items()}}         # the buttons below a tab's name
 GENRES = {"steam": "Steampunk", "diesel": "Dieselpunk", "cyber": "Cyberpunk", "solar": "Solarpunk"}
 GADGET_ICONS = {"gate": "item:iron_door", "lights": "block:glowstone", "fire": "item:campfire", "xray": "block:glass", "paint": "item:brush", "bloom": "block:cherry_leaves",
                 "grow": "item:bone_meal", "guests": "item:carrot_on_a_stick", "raid": "item:crossbow_standby", "alarm": "item:bell", "treasure": "block:chest", "feast": "item:cooked_beef",
@@ -363,19 +371,32 @@ class App(tk.Tk):
         self._build()
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.bind("<Escape>", lambda e: self.close())
+        gc.disable()                       # a picture of Tk must not be thrown away by another thread: that one would wait for the window
+        self.after(2000, self._tidy)
         threading.Thread(target=self._draw_orders, daemon=True).start()
         threading.Thread(target=self._make_thumbnails, daemon=True).start()
         self.after(40, self._poll)
+
+    def _tidy(self):
+        gc.collect(1)
+        self.after(2000, self._tidy)
 
     def _sort_out(self):
         """Makes the choices agree with each other."""
         c = self.choices
         if c["kind"] in KINDS:
             c["group"] = KINDS[c["kind"]].group
-        elif c["group"] not in GROUPS:
+        elif c["group"] not in (*GROUPS, *SHOWN):
             c["group"] = ERAS[0]
         self.last = {c["group"]: (c["kind"], c["mob"])}                    # what was chosen in every tab
-        self.era = c["group"] if c["group"] in ERAS else ERAS[0]
+        self.theme = {tab: keys[0] for tab, keys in TAB_THEMES.items()}    # what was open in every tab
+        if self._tab() in self.theme:
+            self.theme[self._tab()] = c["group"]
+
+    def _tab(self) -> str:
+        """The tab that holds the chosen group."""
+        group = self.choices["group"]
+        return "buildings" if group in ERAS else TAB_OF.get(group, group)
 
     # -- small helpers -----------------------------------------------------
     def u(self, n: int) -> int:
@@ -513,7 +534,7 @@ class App(tk.Tk):
         self.tabs.pack(fill="x", pady=(0, u(6)))
         for key in TABS:
             self.buttons["tab", key] = self.tabs.add(Button(
-                self.tabs, self, lambda k=key: self._choose_group(self.era if k == "buildings" else k), self.tr(key),
+                self.tabs, self, lambda k=key: self._choose_group(self.theme.get(k, k)), self.tr(key),
                 TAB_ICONS[key], side=u(24), wide=u(108), high=u(60), stacked=True))
         self.gallery = tk.Frame(parent, bg=BG)
         self.gallery.pack(fill="x")
@@ -558,18 +579,18 @@ class App(tk.Tk):
 
     def _fill_gallery(self):
         """What can be made in the chosen tab."""
-        u, group = self.u, self.choices["group"]
+        u, group, tab = self.u, self.choices["group"], self._tab()
         for child in self.gallery.winfo_children():
             child.destroy()
         for key in [k for k in self.buttons if k[0] in ("group", "kind", "mob")]:
             del self.buttons[key]
-        box, self.kind_word = self._section(self.gallery, "buildings" if group in ERAS else group)
-        if group in ERAS:
-            eras = Grid(box, 4, u(4), u(27))
+        box, self.kind_word = self._section(self.gallery, tab)
+        if themes := TAB_THEMES.get(tab):
+            eras = Grid(box, {24: 4, 4: 2, 2: 2}.get(len(themes), 3), u(4), u(27))
             eras.pack(fill="x", padx=(u(8), u(4)), pady=(0, u(4)))
-            for key in ERAS:
+            for key in themes:
                 self.buttons["group", key] = eras.add(Button(
-                    eras, self, lambda k=key: self._choose_group(k), self.tr(key), ERA_ICONS[key], GENRES.get(key, ""), side=u(20), wide=u(108), high=u(27), bg=PANEL))
+                    eras, self, lambda k=key: self._choose_group(k), self.tr(key), {**ERA_ICONS, **THEME_ICONS}[key], GENRES.get(key, ""), side=u(20), wide=u(108), high=u(27), bg=PANEL))
         if group in LIVING:
             grid = Grid(box, 16 if group == "monsters" else 15, u(3))
             for key in (RANDOM, *LIVING[group][1]):
@@ -578,7 +599,7 @@ class App(tk.Tk):
                     tip=self.tr(key), side=u(32), wide=u(36), high=u(36), bg=PANEL))
         else:
             grid = Grid(box, 8, u(4), .94)
-            for key in (RANDOM, *ORDER[group]):
+            for key in (RANDOM, *SHOWN.get(group, ORDER.get(group, ()))):
                 button = Button(grid, self, lambda k=key: self._choose_kind(k), icon=DIE if key == RANDOM else "block:scaffolding",
                                 tip=self.tr(key), side=u(40), wide=u(60), high=u(56), bg=PANEL)
                 if key in self.thumbnails:
@@ -653,8 +674,8 @@ class App(tk.Tk):
         self.last[self.choices["group"]] = self.choices["kind"], self.choices["mob"]
         kind, mob = self.last.get(group, (LIVING[group][0] if group in LIVING else RANDOM, RANDOM))
         self.choices.update(group=group, kind=kind, mob=mob)
-        if group in ERAS:
-            self.era = group
+        if self._tab() in self.theme:
+            self.theme[self._tab()] = group
         self._fill_gallery()
         self._refresh()
 
@@ -671,7 +692,7 @@ class App(tk.Tk):
         self._refresh()
 
     def _refresh(self):
-        group = self.choices["group"]
+        group, tab = self.choices["group"], self._tab()
         fitting = suited(Config(**{**self.choices, "biome": RANDOM}))
         if self.choices["biome"] not in fitting:
             self.choices["biome"] = RANDOM
@@ -679,7 +700,7 @@ class App(tk.Tk):
             known = not self.assets.zip or self.assets.known(State(STYLES[key].ground)) and self.assets.known(State(STYLES[key].icon))
             self.buttons["biome", key].enable(key in fitting and known)
         for (what, key), button in self.buttons.items():
-            button.choose(group in TABS[key] if what == "tab" else self.choices[what] == key)
+            button.choose(key == tab if what == "tab" else self.choices[what] == key)
         self.kind_word.say(self.tr(self.choices["mob" if group in LIVING else "kind"]))
         self.biome_word.say(self.tr(self.choices["biome"]))
         for key in (*GADGETS, *EVENTS):    # only what can happen there
@@ -694,7 +715,7 @@ class App(tk.Tk):
             fill="x", pady=(0, self.u(10)), padx=(0, self.u(6)), before=self.option_box))()
         for what, groups in (("wear", AGEING), ("cellar", CELLARS), ("redstone", WORKING)):    # only where it means something
             for widget in self.rows[what]:
-                widget.grid() if group in groups else widget.grid_remove()
+                widget.grid() if TAB_OF.get(group, group) in groups else widget.grid_remove()
 
     # -- making ------------------------------------------------------------
     def start(self):
@@ -731,6 +752,7 @@ class App(tk.Tk):
 
     def _done(self):
         self.busy = False
+        gc.collect()
         self.generate_button.enable(True)
         self.canvas.configure(cursor=self.pointer("look"))
 
@@ -880,7 +902,8 @@ class App(tk.Tk):
         side = self.u(96)
         left = [k for k, kind in KINDS.items() if kind.group not in LIVING]
         while left:
-            key = min(left, key=lambda k: KINDS[k].group != self.choices["group"])               # what can be seen now comes first
+            group = self.choices["group"]
+            key = min(left, key=lambda k: k not in SHOWN.get(group, ORDER.get(group, ())))       # what can be seen now comes first
             left.remove(key)
             kind = KINDS[key]
             path = folder / f"{key}.png"
@@ -989,10 +1012,9 @@ class App(tk.Tk):
             return
         self.name.set(name)
         where = KINDS[self.structure.config.kind].place
-        Dialog(self, f"{self.tr('saved')}: {name}", self.tr("how_to") + ("\n" + self.tr("at_" + where) if where != "ground" else "") +
-               ("\n" + self.tr("needs").format(v=since) if (since := needs(self.structure.config)) else "") +
-               ("\n" + self.tr("reload") if old else "") +
-               ("\n" + self.tr("commands") if self.structure.parts or any("command_block" in s.name for s in self.structure.cells.values()) else ""),
+        since = needs(self.structure.config)
+        hints = [self.tr("at_" + where) if where != "ground" else "", self.tr("needs").format(v=since) if since else "", self.tr("reload") if old else ""]
+        Dialog(self, f"{self.tr('saved')}: {name}", "\n".join(h for h in hints if h),
                copy=((self.tr("at_once"), place_command(name, self.structure)), (self.tr("with_block"), give_command(name, self.structure))))
 
     # -- the bar above -----------------------------------------------------
@@ -1028,7 +1050,7 @@ class Dialog(tk.Toplevel):
         self.title("MCgen")
         self.resizable(False, False)
         Words(self, app, title, GREEN if copy else GOLD).pack(anchor="w", padx=u(20), pady=(u(16), u(8)))
-        for line in words_.split("\n"):
+        for line in words_.split("\n") if words_ else ():
             Words(self, app, line).pack(anchor="w", padx=u(20), pady=u(1))
         for what, command in copy:
             Words(self, app, what, GOLD).pack(anchor="w", padx=u(20), pady=(u(12), u(4)))

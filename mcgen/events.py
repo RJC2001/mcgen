@@ -192,7 +192,7 @@ FRIENDS = {"clouds": "allay", "marsh": "frog", "medieval": "villager", "sword": 
            "wasteland": "donkey", "future": "allay", "crops": "chicken", "decor": "cat", "nature": "fox"}
 LOOT = {"clouds": "end_city_treasure", "marsh": "jungle_temple", "pirate": "buried_treasure", "viking": "shipwreck_supply", "west": "abandoned_mineshaft", "gothic": "woodland_mansion", "ancient": "desert_pyramid",
         "fairy": "igloo_chest", "sword": "stronghold_corridor", "wasteland": "simple_dungeon", "dwarves": "abandoned_mineshaft", "necropolis": "ancient_city",
-        "inferno": "nether_bridge", "orcs": "pillager_outpost", "arabia": "buried_treasure", "decor": "simple_dungeon"}
+        "inferno": "nether_bridge", "orcs": "pillager_outpost", "arabia": "buried_treasure", "decor": "simple_dungeon", "vehicles": "shipwreck_treasure", "machines": "simple_dungeon"}
 FOOD = (("cooked_beef", 5, 4), ("bread", 5, 6), ("cooked_chicken", 5, 5), ("pumpkin_pie", 4, 4), ("cookie", 4, 12), ("cake", 2, 1), ("mushroom_stew", 2, 1), ("honey_bottle", 2, 3))
 PUFF = "particle minecraft:%s ~ ~5 ~ %s"
 
@@ -261,24 +261,30 @@ _PICKED = {
     "guests": [k for g in FRIENDS for k in ORDER[g]],
     "alarm": "town_hall church castle watchtower gate prison great_wall shogun_castle palisade_fort cannon_fort sheriff bank clock_tower bunker armoured_train hospital "
              "police_car ambulance fire_engine fire_station hacker_den survivor_tower scrap_wall moon_base laboratory reactor lighthouse spawner monastery village_square toll_house keep royal_palace "
-             "barracks treasury drawbridge signal_tower war_camp mountain_gate necro_castle infernal_fortress orc_fort border_gate cloud_castle mud_fort",
+             "barracks treasury drawbridge signal_tower war_camp mountain_gate necro_castle infernal_fortress orc_fort border_gate cloud_castle mud_fort "
+             "sonar_station star_cruiser portcullis_tower royal_coach",
     "treasure": "castle pyramid sphinx tomb ziggurat step_pyramid longhouse burial_mound drakkar pirate_ship hull_tavern skull_rock cannon_fort crows_nest treasure_dig "
                 "bank gold_mine beanstalk dragon_nest haunted_house vampire_castle crypt survivor_tower crashed_plane keep royal_palace treasury dungeon_entrance "
                 "hall_of_heroes mountain_gate crystal_mine rune_vault dwarf_king necro_castle mausoleum black_pyramid bone_dragon infernal_fortress lava_altar "
                 "orc_fort cyclops_cave sultan_palace genie_lamp cave_of_wonders treasure_hoard key_tent wishing_idol cloud_castle sky_temple titan "
-                "hydra serpent_nest frog_idol mud_fort",
+                "hydra serpent_nest frog_idol mud_fort "
+                "dragon_rider ghost_ship clay_army giant_skull great_coffin bone_throne giant_crown dart_corridor",
     "feast": "camper hay_cart cottage tavern butcher bakery market roman_villa tea_house longhouse hull_tavern saloon covered_wagon tipi_camp candy_house restaurant cinema noodle_bar "
              "solar_house bus_home fisher farm orchard camp inn manor monastery village_square brewery hunter_lodge royal_palace war_camp tournament elf_house "
-             "dwarf_hall orc_hut bazaar caravanserai sultan_palace merchant_wagon refugee_camp lizard_hut witch_cauldron",
+             "dwarf_hall orc_hut bazaar caravanserai sultan_palace merchant_wagon refugee_camp lizard_hut witch_cauldron "
+             "walking_hut steam_walker paddle_steamer market_cross ice_cream candy_field potion_farm galley",
     "scare": "prison wizard_tower tomb pyramid stone_circle burial_mound skull_rock haunted_house witch_house vampire_castle gothic_cathedral crypt haunted_tree reaper "
              "crashed_plane cave graveyard dungeon_entrance necro_castle lich_tower bone_tower mausoleum black_pyramid soul_altar bone_dragon demon_gate "
              "demon_statue hell_tower imp_burrow cyclops_cave cave_of_wonders monolith gargoyle_tower storm_altar "
-             "hydra serpent_nest witch_cauldron boardwalk",
+             "hydra serpent_nest witch_cauldron boardwalk "
+             "ghost_ship walking_hut giant_skull great_coffin spider_web bone_throne raven cursed_mirror giant_pumpkin sculk_garden sculk_rift dart_corridor mandrake_patch pillory",
     "salvo": "castle great_wall pirate_ship cannon_fort great_engine foundry bunker tank armoured_train dud_bomb mech ship volcano geyser "
-             "keep trebuchet siege_tower war_camp great_forge hellforge infernal_fortress orc_fort war_drums",
+             "keep trebuchet siege_tower war_camp great_forge hellforge infernal_fortress orc_fort war_drums "
+             "galley battering_ram ballista_cart jet_fighter star_fighter star_cruiser star_walker toy_soldier meteor war_trophy",
     "launch": "helicopter aeroplane space_shuttle dragon_nest beanstalk airship biplane wind_turbine sky_car radio_tower hover_house teleporter hangar rocket ufo space_station moon_base balloon floating_island "
               "griffin_tower mage_guild star_axis flying_carpet genie_lamp monolith bone_dragon cloud_castle sky_temple titan pegasus "
-              "angel_gate storm_altar",
+              "angel_gate storm_altar "
+              "jet_fighter gyrocopter star_fighter star_cruiser space_freighter moon_lander escape_pod hover_bike dragon_rider witch_broom cloud_chariot giant_bee launch_pad airlock",
 }
 # Those that need a gate, lamps, leaves and the like: the kinds that have them in most biomes and sizes.
 _FOUND = {

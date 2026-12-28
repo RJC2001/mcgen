@@ -10,7 +10,7 @@ from .animals import ANIMALS
 from .events import EVENTS
 from .gadgets import GADGETS
 from .generator import KINDS, RANDOM, SIZES, WEARS, Config, files, generate, give_command, place_command, world_folders
-from .kinds import GROUPS, TABS
+from .kinds import GROUPS, SHOWN, TABS
 from .lairs import LAIRS
 from .paths import find_game_dir, structure_name
 from .styles import STYLES
@@ -18,7 +18,7 @@ from .styles import STYLES
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="mcgen", description="Random structures for Minecraft's structure block.")
-    for name, values in (("group", (*GROUPS, *TABS)), ("kind", KINDS), ("mob", {**LAIRS, **ANIMALS}), ("biome", STYLES), ("size", SIZES), ("wear", WEARS),
+    for name, values in (("group", (*GROUPS, *TABS, *SHOWN)), ("kind", KINDS), ("mob", {**LAIRS, **ANIMALS}), ("biome", STYLES), ("size", SIZES), ("wear", WEARS),
                          ("cellar", ("yes", "no")), ("loot", ("yes", "no")), ("redstone", ("yes", "no")), ("gadget", ("no", *GADGETS, *EVENTS))):
         p.add_argument("--" + name, choices=[RANDOM, *values], default={"loot": "yes", "redstone": "yes", "gadget": "no"}.get(name, RANDOM),
                        metavar=name.upper(), help=", ".join(values))

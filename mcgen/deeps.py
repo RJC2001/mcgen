@@ -447,7 +447,7 @@ def sunken_statue(b: Build) -> None:
     """The head and the hand of a giant that once stood by the shore."""
     k = b.pick(.7, 1, 1.45)
     stone = [("stone_bricks", 3), ("mossy_stone_bricks", 2), ("cracked_stone_bricks", 1), ("prismarine", 1)]
-    if b.chance(.4):
+    if b.chance(.4) and b.style.ground == "sand":
         stone = [("smooth_sandstone", 3), ("cut_sandstone", 2), ("prismarine", 1)]
     y = round(3 * k)
     shape(b, [(0, y + 1, 0, 4 * k, 5.5 * k, 4.4 * k)], lambda *_: b.mix(stone))

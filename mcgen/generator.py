@@ -15,7 +15,7 @@ from .build import LIMIT, Build
 from .animals import ANIMALS
 from .events import EVENTS, FITS
 from .gadgets import GADGETS, post
-from .kinds import AGEING, CELLARS, GROUPS, TABS, load
+from .kinds import AGEING, CELLARS, GROUPS, SHOWN, TABS, load
 from .lairs import LAIRS
 from .places import with_kin
 from .styles import STYLES, Style
@@ -42,7 +42,7 @@ class Config:
     gadget: str = RANDOM              # what a post with a button does: a key of GADGETS or no
 
     def errors(self) -> list[str]:
-        allowed = {"kind": KINDS, "group": (*GROUPS, *TABS), "biome": STYLES, "size": SIZES, "wear": WEARS, "loot": ("yes", "no"),
+        allowed = {"kind": KINDS, "group": (*GROUPS, *TABS, *SHOWN), "biome": STYLES, "size": SIZES, "wear": WEARS, "loot": ("yes", "no"),
                    "cellar": ("yes", "no"), "redstone": ("yes", "no"), "mob": {**LAIRS, **ANIMALS}, "gadget": ("no", *GADGETS, *EVENTS)}
         return [f"{key}: {getattr(self, key)}" for key, values in allowed.items()
                 if getattr(self, key) != RANDOM and getattr(self, key) not in values] or (
@@ -58,7 +58,7 @@ def _homes(config: Config) -> dict[tuple, tuple]:
     found = {}
     for key, kind in KINDS.items():
         table = {"spawner": LAIRS, "habitat": ANIMALS}.get(key)
-        if c.kind not in (RANDOM, key) or c.kind == RANDOM and (c.mob == RANDOM and kind.group not in groups or c.mob != RANDOM and not table):
+        if c.kind not in (RANDOM, key) or c.kind == RANDOM and (c.mob == RANDOM and (key not in SHOWN[c.group] if c.group in SHOWN else kind.group not in groups) or c.mob != RANDOM and not table):
             continue
         if table is None:
             found[key, ""] = kind.biomes
@@ -224,11 +224,15 @@ def _put_out(b: Build) -> None:
             b.set(*p, "air")
 
 
+DRY = ("sea_dome", "sea_base", "sea_tunnel", "bathysphere", "sea_crawler", "kelp_lab")      # full of air on the seabed
+SEA_LIFE = ("water", "seagrass", "tall_seagrass", "kelp", "kelp_plant")
+
+
 def _keep_dry(b: Build, kind) -> None:
     """Rooms below the water: the game soaks some blocks on loading, and they would flood the room."""
     if kind.place == "ground":
         return
-    if kind.key in ("sea_dome", "sea_base"):
+    if kind.key in DRY:
         for (x, y, z), s in list(b.cells.items()):
             if s == B.AIR:                 # a gap in the shell
                 for dx, dy, dz in B.FACES.values():
@@ -236,8 +240,11 @@ def _keep_dry(b: Build, kind) -> None:
                         b.set(x + dx, y + dy, z + dz, "sea_lantern")
     for p, s in list(b.cells.items()):
         if (kind.place == "seabed" or p[1] <= 0) and any(
-                b.cells.get((p[0] + dx, p[1] + dy, p[2] + dz)) == B.AIR for way, (dx, dy, dz) in B.FACES.items() if way != "up"):
+                near == B.AIR or kind.key in DRY and near and not B.is_full(near.name) and near.get("waterlogged") != "true" and near.name not in SEA_LIFE
+                for near in (b.cells.get((p[0] + dx, p[1] + dy, p[2] + dz)) for way, (dx, dy, dz) in B.FACES.items() if way != "up")):
             tight = B.dry(s)
+            if s.name == "lantern" and b.get(p[0], p[1] + 1, p[2]).name == "chain":
+                tight = B.AIR              # its chain goes, and it would hang on nothing
             if tight is not None:
                 b.cells[p] = tight
                 if tight.name != "barrel":
@@ -268,7 +275,7 @@ def _finish(b: Build, config: Config, seed: int) -> Structure:
     B.join(b.cells)
     while b.settle():
         B.join(b.cells)
-    if KINDS[config.kind].place == "seabed" and config.kind not in ("sea_dome", "sea_base"):
+    if KINDS[config.kind].place == "seabed" and config.kind not in DRY:
         for p in [p for p, s in b.cells.items() if s == B.AIR]:
             b.drop(*p)                     # the sea fills these
     x0, y0, z0, x1, y1, z1 = b.bounds()
