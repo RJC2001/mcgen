@@ -26,6 +26,7 @@ class Build:
         self.cells: dict[tuple, State] = {}
         self.data: dict[tuple, dict] = {}
         self.entities: list[tuple] = []            # (cell, turn, tags)
+        self.ropes: set[tuple] = set()             # a way up for those who furnish the rooms; it goes away again
         self.fixed: set[tuple] = set()             # never worn away
 
     # -- numbers -----------------------------------------------------------
@@ -187,6 +188,19 @@ class Build:
     def bounds(self) -> tuple:
         xs, ys, zs = zip(*(p for p, s in self.cells.items() if s != AIR))
         return min(xs), min(ys), min(zs), max(xs), max(ys), max(zs)
+
+    def rope(self, x: int, y0: int, y1: int, z: int, back: str = "glass") -> None:
+        """Joins a room in the air with the ground while it is being furnished."""
+        for y in range(y0, y1 + 1):
+            if self.empty(x, y, z):
+                self.set(x, y, z, "ladder[facing=south]"), self.ropes.add((x, y, z))
+                if self.empty(x, y, z - 1):
+                    self.set(x, y, z - 1, back), self.ropes.add((x, y, z - 1))
+
+    def let_go(self) -> None:
+        for p in self.ropes:
+            self.drop(*p)
+        self.ropes = set()
 
     def settle(self) -> int:
         """Takes away whatever would fall off in the game; tells how much it was."""

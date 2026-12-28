@@ -58,7 +58,7 @@ def isle(f: Form, x, y, z, r, deep, top: str = "", stone=None) -> None:
 
 def stones(b: Build, x: int, y1: int, z0: int, z1: int, dye: str) -> None:
     """Slabs afloat, one after the other, that lead up to ``y1`` at ``z1`` from the south."""
-    n = y1
+    n, old = y1, set(b.cells)
     for i in range(n):
         z = z0 - i
         for dx in (-1, 0, 1):
@@ -69,6 +69,7 @@ def stones(b: Build, x: int, y1: int, z0: int, z1: int, dye: str) -> None:
     for z in range(z1, z0 - n + 1):
         for dx in (-1, 0, 1):
             b.set(x + dx, y1, z, "purpur_block") if b.get(x + dx, y1, z).name in ("air", "purpur_stairs") else None
+    b.ropes |= set(b.cells) - old          # only for those who furnish the rooms
 
 
 # ---------------------------------------------------------------------------
@@ -94,11 +95,11 @@ def ringed_spire(b: Build) -> None:
 
 @grown("flying_academy", HOME)
 def flying_academy(b: Build) -> None:
-    """A school of magic on an island of its own; stairs of light lead up."""
+    """A school of magic on an island of its own in the sky."""
     dye = begin(b)
     f = Form(b, .8, 1, 1.25)
     y0 = f.n(9)
-    isle(f, 0, 9, -1, 10.6, 9)
+    isle(f, 0, 9, -1, 10.6, b.pick(3.6, 6, 6))
     look = [("calcite", 5), ("diorite", 1), ("white_terracotta", 1)]
     for x, z, q, h in ((0, -3, 3.4, 12), (-6.4, -1, 2.4, 8), (6.4, -2, 2.4, 9.4))[:b.pick(2, 3, 3)]:
         cx, cz, q = f.n(x), f.n(z), max(3, f.n(q))
@@ -119,9 +120,6 @@ def flying_academy(b: Build) -> None:
     stones(b, 0, y0, front + y0, front + 1, dye)
     for x, z, h in ((-10, 7, 13), (10, 5, 15), (9, -9, 5), (-10, -8, 6))[:b.pick(2, 3, 4)]:
         shard(f, x, h, z, 1.2, 3, 3)
-    shard(f, 0, 0, -1, 2.4, 5, 1)          # what holds the island up
-    for x, z in ((3, 1), (-3, -4), (-1, 3)):
-        shard(f, x, 0, z, 1.2, 3, 1)
     b.entry = (0, front + y0 + 1)
     surroundings(b, 1, lamps=0)
 
@@ -410,24 +408,20 @@ def endless_stairs(b: Build) -> None:
 
 @grown("tilted_cube", DREAM)
 def tilted_cube(b: Build) -> None:
-    """A cube that has come to rest on one corner; the floors inside have stayed level."""
+    """A cube that has stopped in the air on one corner; the floors inside have stayed level."""
     a, c = doze(b)
     f = Form(b)
-    f.turned(0, 11, 0, 7, .785, .955, 0)
+    f.turned(0, 16, 0, 7, .785, .955, 0)
     face = b.rng.choice((("white_concrete", a + "_concrete"), ("birch_planks", a + "_terracotta"), ("quartz_block", a + "_wool")))
-    f.raise_(lambda x, y, z: face[(math.floor(x / 3) + math.floor(y / 3) + math.floor(z / 3)) % 2], (6, 11, 16), "cherry_planks", (0, 0))
-    f.spots(1, a + "_stained_glass", lambda x, y, z: y % 5 in (3, 4) and (x * 3 + z * 7) % 11 == 0 and y > f.n(6))
+    f.raise_(lambda x, y, z: face[(math.floor(x / 3) + math.floor(y / 3) + math.floor(z / 3)) % 2], (11, 16, 21), "cherry_planks", (0, 0))
+    f.spots(1, a + "_stained_glass", lambda x, y, z: y % 5 in (3, 4) and (x * 3 + z * 7) % 11 == 0 and y > f.n(11))
     f.spots(.05, "pearlescent_froglight[axis=y]")
     r = f.n(5)
     b.disc(0, 0, r, 0, 0, "diorite"), b.disc(0, 0, r - 1, 0, 0, c + "_concrete", inner=r - 2)
-    for y in range(1, f.n(6) + 1):         # up through the corner
+    low = min(y for x, y, z in f.shell if x == z == 0)
+    for y in range(low, f.n(11) + 1):      # up through the corner
         b.set(0, y, 0, "ladder[facing=south]"), b.set(0, y, -1, face[1])
-        for z in range(1, 4):
-            if y < 4 and (0, y, z) in f.shell | f.hollow:
-                b.set(0, y, z, "air")
-    for i in range(4):                     # threads that hold it
-        x, z = ((-1, -1), (1, -1), (1, 1), (-1, 1))[i]
-        f.vein([(x * 9.4, 0, z * 9.4), (x * 8, 4, z * 8), (x * 5.4, 9, z * 5.4)], [("white_wool", 3), (a + "_wool", 1)], 0, keep=True), f.orb(x * 9.4, 1, z * 9.4, .8, a + "_concrete")
+    b.rope(0, 1, low - 1, 0)
     b.entry = (0, r + 1)
     surroundings(b, 2, lamps=0)
 
@@ -452,9 +446,6 @@ def moon_house(b: Build) -> None:
     gable(b, cx - w, -d, cx + w, d, y0 + 4, "warped", "birch", "white_terracotta", "x")
     b.set(cx - w + 1, y0 + 2, d, b.style.glass), b.set(cx + w - 1, y0 + 2, d, b.style.glass), b.door(cx, y0 + 1, d)
     b.fill(cx - 1, y0, d + 1, cx + 1, y0, d + 1, "birch_planks")
-    for y in range(1, y0 + 1):             # a rope ladder
-        b.set(cx, y, d + 2, "ladder[facing=south]"), b.set(cx, y, d + 1, "birch_planks" if y == y0 or y % 3 else "yellow_wool")
-    b.set(cx, y0 + 1, d + 2, "air")
     for x, y, z, r in ((-7, 3, 2, 4), (6, 2, -3, 4), (0, 1.6, -4, 3.6), (9, 17, 1, 2.6)):
         cloud(b, x * f.k, y * f.k, z * f.k, r * f.k)
     for x, y, h in ((-3, 23, 3), (5, 24, 5), (9, 10, 4))[:b.pick(2, 3, 3)]:                            # stars on strings
@@ -549,7 +540,7 @@ def cloud_bed(b: Build) -> None:
 
 @grown("sky_fish", DREAM)
 def sky_fish(b: Build) -> None:
-    """A fish that swims through the air with a lit cabin in its belly; an anchor keeps it here."""
+    """A fish that swims through the air with a lit cabin in its belly."""
     a, c = doze(b)
     f = Form(b)
     cy = 14
@@ -571,15 +562,11 @@ def sky_fish(b: Build) -> None:
             b.fill(-1 + i, f.n(cy - 2) - i // 2, s * (f.n(4.4) + i // 2 + 1), 1 + i, f.n(cy - 2) - i // 2, s * (f.n(4.4) + i // 2 + 1), fins)
         f.orb(-8.6, cy + 1.4, s * 3, 1.5, "white_concrete"), f.orb(-9, cy + 1.4, s * 4.2, .7, "black_concrete")
     b.fill(-f.n(11) - 1, f.n(cy - 2), -1, -f.n(11), f.n(cy - 2) + 1, 1, "pink_concrete"), b.set(-f.n(11) - 1, f.n(cy - 2), 0, "black_concrete")
-    y0 = f.n(cy - 3)            # a ladder and a hatch
-    for y in range(1, y0 + 1):
+    y0 = f.n(cy - 3)                       # a hatch
+    low = min(y for x, y, z in b.cells if (x, z) == (0, 1) and y > 0)
+    for y in range(low, y0 + 1):
         b.set(0, y, 1, "ladder[facing=south]"), b.set(0, y, 0, "stripped_birch_log[axis=y]")
-    b.set(0, y0 + 1, 1, "air")
-    x = f.n(-8)
-    for y in range(3, f.n(cy)):            # the anchor
-        if b.empty(x, y, 0):
-            b.set(x, y, 0, "chain[axis=y]")
-    b.set(x, 2, 0, "iron_block"), b.fill(x - 2, 1, 0, x + 2, 1, 0, "iron_block"), b.set(x - 2, 2, 0, "iron_block"), b.set(x + 2, 2, 0, "iron_block")
+    b.set(0, y0 + 1, 1, "air"), b.rope(0, 1, low - 1, 1)
     cloud(b, f.n(6), 2, f.n(-4), 3.6 * k), cloud(b, f.n(-4), f.n(21) + 1, f.n(-3), 2.4 * k)
     b.entry = (0, 4)
     surroundings(b, 2, lamps=0)

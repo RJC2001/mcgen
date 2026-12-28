@@ -21,6 +21,7 @@ from PIL import Image, ImageTk
 
 from . import sounds
 from .assets import Assets, find_jars, words
+from .aloft import HOVER
 from .animals import ANIMALS
 from .blocks import State
 from .events import EVENTS
@@ -28,7 +29,7 @@ from .gadgets import GADGETS
 from .generator import (gadgets_fit, KINDS, RANDOM, SIZES, WEARS, Config, Structure, files, generate, give_command, needs, place_command, suited,
                         world_folders)
 from .i18n import LANGUAGES, tr
-from .kinds import AGEING, CELLARS, ERAS, GROUPS, ORDER, SHOWN, TAB_OF, TABS, THEMES, WORKING
+from .kinds import AGEING, CELLARS, ERAS, GROUPS, ORDER, SHOWN, STANDING, TAB_OF, TABS, THEMES, WORKING
 from .lairs import LAIRS
 from .paths import app_data_dir, find_game_dir, load_json, save_json, settings_path, structure_name, worlds
 from .render import Mesh
@@ -39,6 +40,7 @@ BG, PANEL, DARK, EDGE = "#262a24", "#30352d", "#171a16", "#4a5145"
 YAW, PITCH = -35, 30
 SIZE_ICONS = {"small": "cubes:1", "medium": "cubes:2", "large": "cubes:3"}
 WEAR_ICONS = {"new": "block:stone_bricks", "overgrown": "block:mossy_stone_bricks", "ruined": "block:cracked_stone_bricks"}
+STAND_ICONS = {"ground": "block:grass_block", "island": "block:end_stone", "air": "item:feather"}
 YES_NO = {"yes": "gui:pending_invite/accept", "no": "gui:pending_invite/reject"}
 DIE = "block:mcgen_die"
 LOGO = "block:structure_block[mode=load]"
@@ -349,7 +351,7 @@ class App(tk.Tk):
         self.pointers = self.skin.pointers(app_data_dir() / "pointers")
         self.lock = self.skin.lock                       # the models are read by one thread at a time
         kept = self.settings.get("choices", {})
-        self.choices = {k: kept.get(k, RANDOM) for k in ("group", "kind", "mob", "biome", "size", "wear", "cellar", "gadget")}
+        self.choices = {k: kept.get(k, RANDOM) for k in ("group", "kind", "mob", "biome", "size", "wear", "cellar", "stand", "gadget")}
         self.choices |= {k: kept.get(k, "yes") for k in ("loot", "redstone")}
         self.choices |= {"group": ERAS[0], "kind": RANDOM, "mob": RANDOM, "gadget": "no"}       # every start is in the village, without commands
         if Config(**self.choices).errors():
@@ -563,7 +565,7 @@ class App(tk.Tk):
         grid = tk.Frame(box, bg=PANEL)
         grid.pack(fill="x", padx=u(10), pady=(0, u(8)))
         rows = (("size", "item:spyglass", {k: SIZE_ICONS[k] for k in SIZES}),
-                ("wear", "item:brush", {k: WEAR_ICONS[k] for k in WEARS}),
+                ("wear", "item:brush", {k: WEAR_ICONS[k] for k in WEARS}), ("stand", "item:elytra", STAND_ICONS),
                 ("redstone", "item:redstone", YES_NO), ("loot", "block:chest", YES_NO), ("cellar", "block:ladder[facing=south]", YES_NO))
         self.rows: dict[str, list] = {}
         for r, (what, icon, options) in enumerate(rows):
@@ -580,7 +582,26 @@ class App(tk.Tk):
                 button = Button(line, self, lambda w=what, k=key: self._choose(w, k), "" if key == RANDOM else self.tr(key),
                                 picture, tip=self.tr(key) if key == RANDOM else "", side=u(20), high=u(30), bg=PANEL)
                 button.pack(side="left", padx=(0, u(4)))
+                button.full = button.wide, button.icon
                 self.buttons[what, key] = button
+        grid.bind("<Configure>", lambda e: self._fit_options(e.width))
+
+    def _fit_options(self, room: int):
+        """Where the window is narrow the words of the options go without pictures."""
+        lines = [line for _, _, line in self.rows.values()]
+        room -= max(name.winfo_reqwidth() for _, name, _ in self.rows.values()) + self.u(46)
+        slim = any(sum(b.full[0] + self.u(4) for b in line.winfo_children()) > room for line in lines)
+        for label, name, _ in self.rows.values():
+            label.configure(image="" if slim else label.photo)
+            if name.grid_info():           # a row that is hidden stays so
+                name.grid_configure(padx=(0 if slim else self.u(8), self.u(6 if slim else 14)))
+        for line in lines:
+            for b in line.winfo_children():
+                wide, icon = b.full
+                want = icon if not (slim and b.words) else ""
+                if b.icon != want:
+                    b.icon = want
+                    b.resize(wide if want else wide - b.side - self.u(6), b.high)
 
     def _fill_gallery(self):
         """What can be made in the chosen tab."""
@@ -720,7 +741,7 @@ class App(tk.Tk):
         self.gadget_word.say(self.tr("gadget_" + gadget if gadget != RANDOM else gadget))
         (self.gadget_box.pack_forget if group == "cities" else lambda: self.gadget_box.pack(
             fill="x", pady=(0, self.u(10)), padx=(0, self.u(6)), before=self.option_box))()
-        for what, groups in (("wear", AGEING), ("cellar", CELLARS), ("redstone", WORKING)):    # only where it means something
+        for what, groups in (("wear", AGEING), ("cellar", CELLARS), ("stand", STANDING), ("redstone", WORKING)):    # only where it means something
             for widget in self.rows[what]:
                 widget.grid() if TAB_OF.get(group, group) in groups else widget.grid_remove()
 
@@ -919,7 +940,7 @@ class App(tk.Tk):
             except OSError:
                 biome = kind.biomes[0] if kind.biomes else "plains"
                 size = "small" if kind.group == "cities" or key in ("maze", "market", "farm", "graveyard", "camp", "garden") else "medium"
-                s = generate(Config(kind=key, biome=biome, size=size, wear="new", cellar="no", gadget="no"), 3)
+                s = generate(Config(kind=key, biome=biome, size=size, wear="new", cellar="no", gadget="no", stand="air" if key in HOVER else "ground"), 3)
                 with self.lock:
                     mesh = Mesh(self.assets, s.scene(), s.style)
                 picture = mesh.draw(side, side, YAW, PITCH, smooth=2)

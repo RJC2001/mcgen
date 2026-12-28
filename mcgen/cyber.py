@@ -251,17 +251,11 @@ def hologram(b: Build) -> None:
 
 @kind("sky_car", CITY)
 def sky_car(b: Build) -> None:
-    """A car that has forgotten what wheels are for, at its landing."""
+    """A car that has forgotten what wheels are for, at a landing in the air."""
     one, two = night(b)
     h, r = b.pick(4, 8, 13), b.pick(5, 6, 8)
-    b.disc(0, 0, 3, 0, 0, "gray_concrete"), b.disc(0, 0, 2, 0, h, "black_concrete"), b.disc(0, 0, 1, 1, h - 1, "air")
-    for y in range(1, h + 1):
-        b.set(0, y, -1, "ladder[facing=south]")
-    for y in range(2, h, 3):
-        b.disc(0, 0, 2, y, y, NEON[one], inner=1.4)
     b.disc(0, 0, r, h, h, "polished_blackstone"), b.disc(0, 0, r - 1, h, h, "gray_concrete"), b.disc(0, 0, r - 2, h, h, NEON[two], inner=r - 2.9)
-    b.set(0, h, -1, "ladder[facing=south]")
-    b.fill(0, 1, 2, 0, 2, 2, "air"), b.set(0, 1, 2, "air")
+    b.disc(0, 0, r - 3, h - 1, h - 1, "black_concrete"), b.disc(0, 0, r - 4, h - 2, h - 2, NEON[one])
     for a in range(0, 360, 20):
         x, z = round(math.cos(math.radians(a)) * r), round(math.sin(math.radians(a)) * r)
         b.set(x, h + 1, z, "iron_bars")
@@ -282,5 +276,5 @@ def sky_car(b: Build) -> None:
         for z in (-k + 1, k - 2):
             b.set(s * w, y - 1, zc + z, NEON[one]), b.set(s * w, h + 1, zc + z, one + "_stained_glass")
     b.chest(2 if r < 6 else 3, h + 1, -r + 2, "south", LAB), b.set(-2, h + 1, -r + 2, "polished_blackstone"), b.set(-2, h + 2, -r + 2, sign("lever", face="floor", facing="north"))
-    b.entry = (0, 4)
+    b.entry = None
     surroundings(b, 2, lamps=0)

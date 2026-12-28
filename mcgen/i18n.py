@@ -37,6 +37,7 @@ WORDS = {
     "size": ("Wielkość", "Size"), "small": ("Mała", "Small"), "medium": ("Średnia", "Medium"), "large": ("Duża", "Large"),
     "wear": ("Stan", "Condition"), "new": ("Nowa", "New"), "overgrown": ("Zarośnięta", "Overgrown"),
     "ruined": ("Ruina", "Ruined"),
+    "stand": ("Podłoże", "Base"), "ground": ("Ziemia", "Ground"), "island": ("Wyspa", "Island"), "air": ("Powietrze", "Air"),
     "loot": ("Łup", "Loot"), "cellar": ("Piwnica", "Cellar"),
     "gadget": ("Magiczny przycisk", "Magic button"), "gadget_no": ("Bez przycisku", "None"), "gadget_heal": ("Leczenie", "Healing"),
     "gadget_speed": ("Szybkość", "Speed"), "gadget_jump": ("Wysoki skok", "High jump"), "gadget_night_eyes": ("Widzenie w ciemności", "Night vision"),
@@ -75,6 +76,8 @@ WORDS = {
 }
 
 KIND_NAMES = {
+    "sky_archipelago": ("Podniebny archipelag", "Sky archipelago"), "falls_island": ("Wyspa wodospadów", "Island of falls"), "shattered_tower": ("Rozerwana wieża", "Shattered tower"), "sky_stairs": ("Schody w powietrzu", "Stairs in the air"),
+    "floating_ruins": ("Lewitujące ruiny", "Floating ruins"), "asteroid_field": ("Pole asteroid", "Asteroid field"), "cube_islands": ("Wyspy sześciany", "Cube islands"), "mirror_mountain": ("Góra i jej odbicie", "Mountain and its mirror"),
     "star_battleship": ("Gwiezdny pancernik", "Star battleship"), "star_carrier": ("Gwiezdny lotniskowiec", "Star carrier"), "ring_ship": ("Arka z pierścieniem", "Ring ark"), "star_explorer": ("Statek odkrywców", "Explorers' ship"),
     "battle_moon": ("Bojowy księżyc", "Battle moon"), "bio_ship": ("Żywy statek", "Living ship"), "fighter_squadron": ("Eskadra myśliwców", "Fighter squadron"), "space_battle": ("Potyczka w kosmosie", "Space skirmish"),
     "star_armada": ("Gwiezdna armada", "Star armada"), "carrier_fleet": ("Flota lotniskowca", "Carrier fleet"), "explorer_fleet": ("Flota odkrywców", "Explorers' fleet"), "ark_fleet": ("Flota kolonistów", "Colony fleet"),

@@ -10,8 +10,8 @@ import unittest
 
 from mcgen import blocks as B
 from mcgen import nbt
+from mcgen.aloft import HOVER, NATIVE, SOARING, STANDS
 from mcgen.animals import ANIMALS
-from mcgen.armada import SHIPS
 from mcgen.assets import Assets, find_jars
 from mcgen.events import EVENTS, FITS
 from mcgen.gadgets import GADGETS
@@ -79,18 +79,46 @@ class Structures(unittest.TestCase):
                     self.assertTrue(self.assets.known(state))
 
     def test_nothing_hangs_in_the_air(self):
-        magic = (*(k for era in ("alien", "arcane", "dreams", "elements", "whispers", "spores") for k in ORDER[era]), "balloon", "wizard_tower", "portal", "spawner", "floating_island", "ufo", "hover_house", "star_fighter", "hover_bike", "space_freighter", *SHIPS)
+        magic = (*(k for era in ("alien", "arcane", "dreams", "elements", "whispers", "spores") for k in ORDER[era]), "wizard_tower", "portal", "spawner", "ghost_ship", *HOVER, *SOARING, *NATIVE)
         for i, kind in part(k for k in SINGLE if k not in magic):
-            s = generate(Config(kind=kind, size=SIZES[i % 3], wear="new"), i)
-            solid = {p for p, b in s.cells.items() if b != B.AIR}
-            queue = [p for p in solid if p[1] <= s.ground]
-            solid -= set(queue)
-            while queue:
-                x, y, z = queue.pop()
-                near = {(x + a, y + b, z + c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)} & solid
-                solid -= near
-                queue += near
-            self.assertEqual({s.cells[p].name for p in solid}, set(), kind)
+            s = generate(Config(kind=kind, size=SIZES[i % 3], wear="new", stand="ground"), i)
+            self.assertEqual({s.cells[p].name for p in self._loose(s)}, set(), kind)
+
+    def test_up_in_the_air(self):
+        """An island or a building without land holds together: nothing in it would fall or run out in the game."""
+        found = {"island": 0, "air": 0}
+        for i, kind in part(k for k, v in SINGLE.items() if v.place == "ground"):
+            how = STANDS[1 + (i + i // 8) % 2]
+            s = generate(Config(kind=kind, size=SIZES[i % 3], stand=how), i)
+            found[s.config.stand] += 1
+            self.assertLess(s.ground, 0, kind)
+            self.assertLess(place(s)[1], 49, kind)           # as far as a structure block reaches
+            for (x, y, z), b in s.cells.items():
+                below = s.cells.get((x, y - 1, z), B.AIR)
+                if b.name in B.FALLING or b.name.endswith("_concrete_powder"):
+                    self.assertNotEqual(below, B.AIR, (kind, b.name))
+                if b.name in ("water", "lava") and kind != "falls_island":
+                    self.assertIn((x, y - 1, z), s.cells, (kind, b.name))
+        self.assertGreater(min(found.values()), 0)
+
+    def test_nothing_holds_up_what_flies(self):
+        """No mast, ladder or tube between the land and what hovers over it."""
+        for i, kind in part(k for k in HOVER if k not in ("balloon", "cloud_bed", "cloud_chariot", "moon_house", "hover_bike", "star_fighter", "space_freighter")):
+            s = generate(Config(kind=kind, size=SIZES[i % 3], stand="ground", wear="new", gadget="no"), i)
+            self.assertGreater(len(self._loose(s)), 60, kind)
+
+    @staticmethod
+    def _loose(s) -> set:
+        """What has no way to the ground through other blocks."""
+        solid = {p for p, b in s.cells.items() if b != B.AIR}
+        queue = [p for p in solid if p[1] <= s.ground]
+        solid -= set(queue)
+        while queue:
+            x, y, z = queue.pop()
+            near = {(x + a, y + b, z + c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)} & solid
+            solid -= near
+            queue += near
+        return solid
 
     def test_rows_are_full(self):
         for keys in (*SHOWN.values(), *(keys for group, keys in ORDER.items() if group not in THEMES)):
@@ -200,6 +228,9 @@ class Structures(unittest.TestCase):
             s = generate(Config(kind=key, size="small"), i)
             to_nbt(s)
             x, y, z = (-n for n in place(s))
+            if s.ground < 0:               # it hangs above the structure block
+                self.assertLess(y, 0, key)
+                continue
             self.assertEqual(y, s.ground + 1)
             self.assertIn((x, y, z), s.cells, key)
             self.assertIn(s.cells[x, y, z].name, ("air", "water"), key)

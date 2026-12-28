@@ -143,7 +143,7 @@ class City:
             if (key, size, w) in self.over:
                 continue
             try:
-                s = generate(Config(kind=key, biome=biome, size=size, wear=self.c.wear, loot=self.c.loot, cellar="no", redstone=self.c.redstone, gadget="no"), self.rng.randrange(2 ** 32), (w, h, d))
+                s = generate(Config(kind=key, biome=biome, size=size, wear=self.c.wear, loot=self.c.loot, cellar="no", redstone=self.c.redstone, gadget="no", stand="ground"), self.rng.randrange(2 ** 32), (w, h, d))
             except TooBig:
                 self.over.add((key, size, w))
                 continue
@@ -374,32 +374,12 @@ class City:
                             if (x, 0, z) not in b.cells:
                                 b.set(x, 0, z, deck if abs(w) < 2 else B.full(st.trim))
                                 b.set(x, 1, z, rail if abs(w) == 2 else "air")
-        k = self.cross                     # a round place in the middle, with a lift from the ground
+        k = self.cross                     # a round place in the middle
         b.disc(k, k, 6, 0, 0, deck, keep=True), b.disc(k, k, 6, -1, -1, B.full(st.trim), inner=-1, keep=True)
         for x in range(k - 7, k + 8):
             for z in range(k - 7, k + 8):
                 if 5.4 < math.hypot(x - k, z - k) <= 6.4 and b.empty(x, 1, z) and any((x + dx, 0, z + dz) not in b.cells for dx, _, dz in B.SIDES.values()):
                     b.set(x, 1, z, rail)
-        self.lift(k, k)
-
-    def lift(self, x0: int, z0: int) -> None:
-        """Two shafts of water: up over soul sand, down over magma."""
-        b = self.b
-        glass = "white_stained_glass"
-        b.fill(x0 - 3, -RISE, z0 - 3, x0 + 3, -RISE, z0 + 3, B.full(b.style.stone))
-        for x in range(x0 - 2, x0 + 3):
-            for z in range(z0 - 1, z0 + 2):
-                shaft = z == z0 and x in (x0 - 1, x0 + 1)
-                for y in range(-RISE + 1, 1):
-                    b.set(x, y, z, sign("bubble_column", drag=x > x0) if shaft else B.full(b.style.stone) if (y + RISE) % 6 == 0 or x in (x0 - 2, x0 + 2) and z != z0 else glass)
-                if shaft:
-                    b.set(x, -RISE, z, "magma_block" if x > x0 else "soul_sand")
-                    b.set(x, 1, z, "air")
-        for x in (x0 - 1, x0 + 1):
-            b.door(x, -RISE + 1, z0 + 1, "north", wood="spruce"), b.set(x, -RISE + 3, z0 + 1, B.full(b.style.stone))
-            b.set(x, 0, z0 + 1, B.full(b.style.floor)), b.set(x, 0, z0 - 1, B.full(b.style.floor))
-        b.set(x0, 1, z0, B.full(b.style.stone)), b.lamp(x0, 2, z0)
-        b.lamp(x0 - 3, -RISE + 1, z0 + 3), b.lamp(x0 + 3, -RISE + 1, z0 + 3)
 
     # -- on and under water ----------------------------------------------------------
     def water(self) -> None:

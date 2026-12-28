@@ -154,7 +154,7 @@ def clock_tower(b: Build) -> None:
 
 @kind("airship")
 def airship(b: Build) -> None:
-    """It hangs at its mast, ready to leave."""
+    """It hangs in the air over the place where it was loaded."""
     brass(b)
     st = b.style
     long, r = b.pick((8, 4), (12, 5), (15, 6))
@@ -187,15 +187,7 @@ def airship(b: Build) -> None:
     b.set(k - 1, gy + 1, 0, "lectern[facing=west]"), b.chest(-k + 1, gy + 1, 0, "east", SMITH), b.set(-k + 1, gy + 1, 1, "blast_furnace[facing=north,lit=true]"), b.barrel(-k + 1, gy + 1, -1, "up", SMITH)
     if k > 3:
         b.set(0, gy + 1, -1, "crafting_table"), b.bed(1, gy + 1, 1, "east", "orange")
-    mx = k + 3                             # the mast with a gangway
-    b.fill(mx, 0, 0, mx, gy + 2, 0, "polished_deepslate" if not st.hot else "polished_blackstone"), b.disc(mx, 0, 2.3, 0, 0, B.full(st.base))
-    for y in range(1, gy + 1):
-        b.set(mx, y, 1, "ladder[facing=south]")
-        if y % 4 == 0:
-            b.set(mx - 1, y, 0, "waxed_copper_block"), b.set(mx + 1, y, 0, "waxed_copper_block")
-    b.fill(k + 1, gy, -1, mx + 1, gy, 2, "waxed_copper_grate", keep=True), b.set(mx, gy, 1, "ladder[facing=south]")
-    b.set(k, gy + 1, 0, "air"), b.set(k, gy + 1, 1, "air"), b.set(k - 1, gy + 1, 0, "air"), b.set(k - 1, gy + 1, -1, "lectern[facing=west]")
-    b.set(mx, gy + 3, 0, "lantern[hanging=false]")
+    b.set(k - 1, gy + 1, 0, "air"), b.set(k - 1, gy + 1, -1, "lectern[facing=west]")
     b.disc(0, 0, b.pick(4, 5, 6), 0, 0, [("polished_deepslate", 1), ("gravel", 2)], keep=True)
     b.barrel(-2, 1, 1, "up", SMITH), b.set(-1, 1, 1, "barrel[facing=south]"), b.set(-2, 1, -1, "coal_block")
     b.entry = None

@@ -10,6 +10,8 @@ from pathlib import Path
 
 from . import blocks as B
 from . import interiors, nbt, wear, works
+from .aloft import HOVER, NATIVE, SOARING, STANDS
+from .aloft import stand as _stand
 from .blocks import AIR, State
 from .build import LIMIT, Build
 from .animals import ANIMALS
@@ -39,11 +41,12 @@ class Config:
     cellar: str = RANDOM
     mob: str = RANDOM
     redstone: str = "yes"             # doors, lamps and gates that work: yes, no or random
+    stand: str = RANDOM               # on the ground, on an island in the sky or in the air without any land
     gadget: str = RANDOM              # what a post with a button does: a key of GADGETS or no
 
     def errors(self) -> list[str]:
         allowed = {"kind": KINDS, "group": (*GROUPS, *TABS, *SHOWN), "biome": STYLES, "size": SIZES, "wear": WEARS, "loot": ("yes", "no"),
-                   "cellar": ("yes", "no"), "redstone": ("yes", "no"), "mob": {**LAIRS, **ANIMALS}, "gadget": ("no", *GADGETS, *EVENTS)}
+                   "cellar": ("yes", "no"), "redstone": ("yes", "no"), "stand": STANDS, "mob": {**LAIRS, **ANIMALS}, "gadget": ("no", *GADGETS, *EVENTS)}
         return [f"{key}: {getattr(self, key)}" for key, values in allowed.items()
                 if getattr(self, key) != RANDOM and getattr(self, key) not in values] or (
                     [f"{self.biome}: not for {self.mob if self.mob != RANDOM else self.kind if self.kind != RANDOM else self.group}"]
@@ -152,6 +155,14 @@ def decide(config: Config, rng: random.Random) -> Config:
         c = replace(c, gadget=rng.choice([*GADGETS, *(e for e in EVENTS if c.kind in FITS[e])]) if rng.random() < .35 else "no")
     if not gadgets_fit(c):
         c = replace(c, gadget="no")
+    if KINDS[c.kind].place != "ground" or c.group == "cities" or c.kind in NATIVE:
+        c = replace(c, stand="air" if c.kind in NATIVE else "ground")
+    elif c.stand == RANDOM and c.group == "animals":       # they would walk over the edge
+        c = replace(c, stand="ground")
+    elif c.stand == RANDOM:
+        c = replace(c, stand=rng.choices(STANDS, (4, 0, 6) if c.kind in HOVER else (15, 4, 1))[0])
+    if c.stand == "air":
+        c = replace(c, cellar="no", stand="island" if c.gadget != "no" else "air")
     return c
 
 
@@ -184,6 +195,7 @@ def generate(config: Config, seed: int | None = None, fit: tuple = ()) -> Struct
         if c.group in ("nature", "water"):
             wear.crumbs(b)
         _finish_rooms(b, c)
+        b.let_go()
         if c.gadget == "no" or post(b, {**GADGETS, **EVENTS}[c.gadget], KINDS[c.kind].place == "ground"):
             break
         c = replace(c, gadget="no")
@@ -193,6 +205,11 @@ def generate(config: Config, seed: int | None = None, fit: tuple = ()) -> Struct
         wear.ruin(b)
     if b.style.cold:
         wear.snowfall(b)
+    if c.stand != "ground" or c.kind in (*HOVER, *SOARING) and not fit:
+        B.join(b.cells)
+        b.settle()
+        how = _stand(b, "ground" if c.kind in NATIVE else c.stand, c.kind)
+        c = c if c.kind in NATIVE else replace(c, stand=how)
     return _finish(b, c, seed)
 
 
@@ -297,7 +314,7 @@ def _finish(b: Build, config: Config, seed: int) -> Structure:
 def to_nbt(structure: Structure) -> bytes:
     """The structure as the game's structure block would save it."""
     kind = KINDS[structure.config.kind]
-    if kind.group != "cities" and kind.place != "surface" and (spot := _spot(structure)) not in structure.cells:
+    if kind.group != "cities" and kind.place != "surface" and structure.ground >= 0 and (spot := _spot(structure)) not in structure.cells:
         structure.size = (structure.size[0], max(structure.size[1], spot[1] + 1), structure.size[2])
         structure.cells[spot] = AIR if kind.place == "ground" else State("water")              # it takes away the structure block
     palette, numbers, blocks = [], {}, []
@@ -376,6 +393,8 @@ def place(structure: Structure) -> tuple[int, int, int]:
     """Where the structure begins, seen from the structure block."""
     if KINDS[structure.config.kind].place == "surface" and not structure.parts:            # this one stands on the shore
         return 1, -1 - structure.ground, 0
+    if structure.ground < 0 and not structure.parts:       # it hangs over the structure block, which stays below
+        return -(structure.size[0] // 2), -1 - structure.ground, -(structure.size[2] // 2)
     return tuple(-n for n in _spot(structure))
 
 

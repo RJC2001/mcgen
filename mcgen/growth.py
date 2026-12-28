@@ -242,7 +242,7 @@ def grown(key: str, biomes: tuple = ()):
                 x0, y0, z0, x1, y1, z1 = b.bounds()
                 if x1 - x0 < LIMIT and z1 - z0 < LIMIT and y1 - y0 < LIMIT - 1:              # snow may lie on top
                     return
-                b.cells, b.data, b.entities, b.style, b.entry = {}, {}, [], style, None
+                b.cells, b.data, b.entities, b.style, b.entry, b.ropes = {}, {}, [], style, None, set()
             raise ValueError(f"{key} does not fit")
         build.__doc__ = make.__doc__
         kind(key, biomes)(build)

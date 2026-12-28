@@ -235,12 +235,6 @@ def flying_carpet(b: Build) -> None:
                 b.set(cx + x, y, z + (1 if i == 0 else -1), edge + "_wool")
     i = long // 2
     b.set(cx, yy(i), d + 3 - i, "gold_block"), b.set(cx - 1, yy(i - 1), d + 4 - i, "orange_wool"), b.set(cx + 1, yy(i + 1), d + 2 - i, "lantern")
-    for x in (-a, a):        # strings that keep it from flying away
-        for i in (1, long - 2):
-            y, z = yy(i) - 2, d + 3 - i
-            while y > 0 and b.empty(cx + x, y, z):
-                b.set(cx + x, y, z, "chain[axis=y]")
-                y -= 1
     b.entry = (w // 2, d + 1)
     surroundings(b, 2)
 

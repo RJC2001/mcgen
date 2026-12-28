@@ -252,7 +252,7 @@ def giant_vegetables(b: Build) -> None:
                     for y in range(0, 7):
                         if math.hypot(dx, dz, (y - q * .8) * 1.1) <= q + .3:
                             b.set(x + dx, y, z + dz, "orange_terracotta" if round(math.atan2(dz, dx) * 2.5) % 2 else "orange_concrete")
-            b.set(x, round(q * 1.8) + 1, z, b.post())
+            b.fill(x, round(q * 1.8), z, x, round(q * 1.8) + 1, z, b.post())
         for s in (-1, 1):
             b.set(x + s * (step // 2 - 1), 1, z + step // 2 - 1, "composter[level=8]" if s > 0 else "hay_block[axis=y]") if b.chance(.5) else None
     b.entry = None

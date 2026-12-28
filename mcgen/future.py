@@ -74,17 +74,11 @@ def capsule_house(b: Build) -> None:
 
 @kind("hover_house")
 def hover_house(b: Build) -> None:
-    """A home that floats over a beam of light."""
+    """A home that floats over the land."""
     glow, glass = tomorrow(b)
     r, y = b.pick(5, 6, 8), b.pick(6, 8, 10)
     b.disc(0, 0, 3, 0, 0, "smooth_quartz")
     b.disc(0, 0, 2, 0, 0, glow)
-    b.fill(0, 1, 0, 0, y, 0, "light_gray_concrete")
-    for yy in range(1, y + 1):
-        b.set(0, yy, 1, "ladder[facing=south]")
-    for i in range(4):                     # rings of light get wider on the way up
-        yy = 1 + i * max(1, (y - 2) // 4)
-        b.disc(0, 0, 1.6 + i * .6, yy, yy, glass, inner=1 + i * .6)
     b.disc(0, 0, r - 2, y - 1, y - 1, "light_gray_concrete"), b.disc(0, 0, 2, y - 1, y - 1, glow, inner=1)
     b.disc(0, 0, r, y, y, "smooth_quartz")
     b.disc(0, 0, r, y + 1, y + 4, "air")
@@ -97,7 +91,7 @@ def hover_house(b: Build) -> None:
     b.disc(0, 0, r - 1, y + 6, y + 6, "white_concrete")
     b.disc(0, 0, r - 3, y + 7, y + 7, glass)
     b.fill(0, y - 1, 1, 0, y, 1, "ladder[facing=south]")
-    b.fill(0, y - 1, 0, 0, y, 0, "light_gray_concrete")
+    b.fill(0, y - 1, 0, 0, y, 0, "light_gray_concrete"), b.rope(0, 1, y - 2, 1)
     k = int(r * .62)
     room = Room(b, -k, -k, k, k, y + 1, 4)
     for x in (-1, 0, 1):
@@ -580,9 +574,6 @@ def ufo(b: Build) -> None:
     dome = [w for w in (math.sqrt(max(0, q * q - (dy / .8) ** 2)) for dy in range(0, 12)) if w >= 1]
     for dy, w in enumerate(dome):
         b.disc(0, 0, w, y + 2 + dy, y + 2 + dy, glass, inner=min(w - 1.1, dome[dy + 1]) if dy + 1 < len(dome) else -1)
-    for yy in range(1, y - 1):             # the beam, and what it takes along
-        w = 1.2 + (y - yy) * .28
-        b.disc(0, 0, w, yy, yy, glass, inner=w - .8)
     b.fill(0, 1, 0, 0, y - 3, 0, "air"), b.entity(0, 2, 0, "cow", turn=45, NoGravity=True)
     b.disc(0, 0, 1.2, y - 2, y - 1, "air"), b.disc(0, 0, 2, y - 2, y - 2, glow, inner=1.3)
     for z in (-1, 1):
@@ -591,10 +582,6 @@ def ufo(b: Build) -> None:
     room = Room(b, -k, -k, k, k, y, 2)
     room.keep(0, 0, 1)
     furnish(room, ["chest:" + LAB, "brewing_stand", "enchanting_table", "chest:" + LAB])
-    for i in range(3):                     # legs
-        a = i * 2 * math.pi / 3 + .5
-        line(b, (math.cos(a) * r * .65, y - 1, math.sin(a) * r * .65), (math.cos(a) * r * .85, 1, math.sin(a) * r * .85), "iron_block")
-        b.set(round(math.cos(a) * r * .85), 0, round(math.sin(a) * r * .85), "polished_deepslate")
     b.entry = None
     surroundings(b, 1)
 

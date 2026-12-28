@@ -59,9 +59,8 @@ load them. The newest creatures and biomes need a newer game; the window says so
 - Rooms are furnished, and redstone works inside: doors with buttons, lamps with
   switches, gates and footbridges moved by pistons. It can be turned off.
 - 47 cities, fleets and labyrinths larger than one structure can be: on land with
-  walls and gates, in the sky, on the water, under it, and below the ground. A
-  star fleet hangs over the land without any support, and a beam of light leads
-  aboard its flagship.
+  walls and gates, in the sky, on the water, under it, and below the ground. Star
+  fleets and cities in the sky hang there without any support.
 - The other tabs are divided into themes as well, 15 things or more in each:
   - **Vehicles** (65): City streets, Knights' road, Under sail, Magic rides, Age
     of steam and Star fleet, from a hay cart and a galley to a hut on hen's legs
@@ -70,7 +69,8 @@ load them. The newest creatures and biomes need a newer game; the window says so
     secrets and Future lights.
   - **Water** (52): Ports and lakes, The deep, Sunken kingdoms, Steel and brine.
   - **Crops** (38): Golden fields, Witch garden, Future harvest.
-  - **Land** (45): The wilds, Rocks and peaks, Marvels.
+  - **Land** (53): The wilds, Rocks and peaks, Marvels, such as islands in the sky,
+    a tower that broke into floating slices or a mountain with its mirror image.
   - **Redstone** that works (29): Cogs and pistons, Games and traps, such as a code
     lock, a melon harvester, a wheel of fortune or a corridor of darts.
 - 13 magic buttons, such as healing, weather or fireworks: a post by any
@@ -83,6 +83,9 @@ load them. The newest creatures and biomes need a newer game; the window says so
   and the Ender Dragon, which wreck the land.
 - 44 biomes, up to the ice caves of 26.4, with their own materials and plants. Each kind is offered only in
   the biomes where it makes sense.
+- Nearly everything can stand on the ground, on an island in the sky, or hang in
+  the air with no ground at all. Only sand, gravel and the like fall in the game,
+  so islands and buildings in the air have none of these over a gap.
 - Three sizes; new, overgrown or ruined; with or without loot and a cellar.
 - Any choice can be left to the dice.
 - Only the building and its ground are saved, so the land around stays as it is.

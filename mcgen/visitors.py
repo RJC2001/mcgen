@@ -80,15 +80,17 @@ def tripod(b: Build) -> None:
     for i in range(3):                     # feelers under it
         a = i * 2.094 + 1.57
         f.vein([(math.cos(a) * 3, 15.4, math.sin(a) * 3), (math.cos(a) * 4, 11, math.sin(a) * 4), (math.cos(a + .6) * 5.6, 7, math.sin(a + .6) * 5.6)], [("iron_block", 2), ("gray_concrete", 2)], 0)
-    for y in range(1, f.n(17) + 1):        # one gets in through the beam
-        b.set(0, y, 0, "ladder[facing=south]"), b.set(0, y, -1, glass if y % 4 else glow)
+    low = min(y for x, y, z in f.shell if x == z == 0)
+    for y in range(low, f.n(17) + 1):      # a hatch below
+        b.set(0, y, 0, "ladder[facing=south]"), b.set(0, y, -1, glow)
+    b.rope(0, 1, low - 1, 0)
     b.entry = (0, 3)
     around(b)
 
 
 @grown("hanging_pyramid", HOME)
 def hanging_pyramid(b: Build) -> None:
-    """A pyramid upside down, held by nothing but the light below it."""
+    """A pyramid upside down, held by nothing at all."""
     hull, glow, glass = begin(b)
     f = Form(b, .75, 1, 1.3)
     top = 22
@@ -100,27 +102,22 @@ def hanging_pyramid(b: Build) -> None:
     f.raise_(glass, ())
     f.hollow = set()
     b.fill(-f.n(5), f.n(top) - 1, -f.n(5), f.n(5), f.n(top) - 1, f.n(5), "air", keep=True)
-    for y in range(1, f.n(11) + 1):        # the shaft of light
-        b.set(0, y, 0, "ladder[facing=south]"), b.set(0, y, -1, glass if y < f.n(6) else "polished_deepslate")
-        if y < f.n(6) and y % 2 == 0:
-            b.set(-1, y, -1, glass), b.set(1, y, -1, glass)
+    low = min(y for x, y, z in b.cells if x == z == 0 and y > 0)
+    for y in range(low, f.n(11) + 1):      # the way in is its tip
+        b.set(0, y, 0, "ladder[facing=south]"), b.set(0, y, -1, "polished_deepslate")
+    b.rope(0, 1, low - 1, 0)
     r = f.n(6)
     b.disc(0, 0, r, 0, 0, "polished_deepslate"), b.disc(0, 0, r - 1, 0, 0, glow, inner=r - 2.2)
-    for sx in (-1, 1):                     # what keeps it up
-        for sz in (-1, 1):
-            f.vein([(sx * 8, 0, sz * 8), (sx * 7, 3, sz * 7), (sx * 4.6, 5.4, sz * 4.6)], hull, .8, .3), b.set(f.n(sx * 4.6), f.n(5.4) + 1, f.n(sz * 4.6), "end_rod[facing=up]")
     b.entry = (0, r + 1)
     around(b)
 
 
 @grown("orb_colony", HOME)
 def orb_colony(b: Build) -> None:
-    """Globes on stalks, joined by tubes of glass; every one has weather of its own."""
+    """Globes in the air, joined by tubes of glass; every one has weather of its own."""
     hull, glow, glass = begin(b)
     f = Form(b)
     orbs = [(0, 4, 0, 5.2), (8, 10, -3, 4.2), (-7.6, 12, -2, 4.4), (0, 18.4, -5, 4.2)][:b.pick(3, 4, 4)]
-    for x, y, z, r in orbs[1:]:
-        f.vein([(x, 0, z), (x * 1.1, y * .5, z * 1.1), (x, y - r + 1, z)], hull, .9, .6), f.ball(x, 0, z, 2.4, 1.4, 2.4), f.solid(hull)
     for x, y, z, r in orbs:
         f.ball(x, y, z, r)
     for (x, y, z, r), (u, v, w, q) in ((orbs[0], orbs[1]), (orbs[0], orbs[2]), *(((orbs[2], orbs[3]),) if len(orbs) > 3 else ())):
@@ -133,8 +130,10 @@ def orb_colony(b: Build) -> None:
             b.set(x, y, z, "air")
     for x, y, z, r in orbs[1:]:            # a pole through the floor of each
         gx, gz, lv = f.n(x), f.n(z) + 2, f.n(y - r * .5)
-        for h in range(1, lv + 1):
+        low = min(q for u, q, v in b.cells if (u, v) == (gx, gz) and q > 0 and not b.empty(u, q, v))
+        for h in range(low, lv + 1):
             b.set(gx, h, gz, "ladder[facing=south]"), b.set(gx, h, gz - 1, "polished_deepslate" if h % 4 else glow)
+        b.rope(gx, 1, low - 1, gz)
     f.door(0, 0, frame="polished_deepslate")
     around(b, scorched=False)
 

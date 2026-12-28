@@ -852,8 +852,8 @@ def space_freighter(b: Build) -> None:
     b.fill(w, y + 1, zz, w, y + 2, zz, "air")
     for half, dy in (("lower", 0), ("upper", 1)):
         b.set(w, y + 1 + dy, zz, sign("iron_door", facing="west", half=half, hinge="left", open=True))
-    for yy in range(1, y + 1):
-        b.set(w + 1, yy, zz - 1, "iron_block" if stands else hue + "_stained_glass"), b.set(w + 1, yy, zz, "ladder[facing=south]")
+    for yy in range(1, y + 1) if stands else ():
+        b.set(w + 1, yy, zz - 1, "iron_block"), b.set(w + 1, yy, zz, "ladder[facing=south]")
     r = b.pick(1, 1.4, 2)                  # engines
     for s in (-1, 1):
         x = s * (w + 1 + round(r))

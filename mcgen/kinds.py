@@ -94,7 +94,8 @@ THEMES = {
         "wilds": (("great_tree", "grove", "fallen_tree", "big_mushrooms", "flower_hill", "baobab", "dead_grove", "pond", "stream", "waterfall", "bog", "oasis", "hot_springs", "island", "termite_mounds"), ()),
         "peaks": (("hill", "rocks", "mountain", "cliff", "rock_arch", "spires", "cave", "ore_outcrop", "geode", "canyon", "sinkhole", "mesa", "balanced_rock", "basalt_columns", "dunes"), ()),
         "marvels": (("floating_island", "volcano", "lava_pool", "geyser", "crater", "iceberg", "glacier", "crystal_field", "fossil",
-                     "alien_plants", "meteor", "sculk_rift", "petrified_giant", "spiral_rock", "glowing_grove"), ()),
+                     "alien_plants", "meteor", "sculk_rift", "petrified_giant", "spiral_rock", "glowing_grove",
+                     "sky_archipelago", "falls_island", "shattered_tower", "sky_stairs", "floating_ruins", "asteroid_field", "cube_islands", "mirror_mountain"), ()),
     },
     "decor": {
         "parks": (("well", "fountain", "statue", "garden", "pavilion", "maze", "bridge", "camp", "signpost", "swan_pond", "topiary", "chessboard", "sundial", "market_cross", "flower_clock"), ()),
@@ -127,6 +128,7 @@ ERAS = ("medieval", "sword", "elves", "dwarves", "clouds", "necropolis", "infern
 TABS = {"buildings": ERAS, **{g: (g,) for g in ("cities", "vehicles", "decor", "machines", "nature", "water", "crops", "animals", "monsters")}}
 AGEING = {*ERAS, "cities", "water", "crops", "decor", "monsters"}    # groups that can be overgrown or ruined
 WORKING = {*(g for g in GROUPS if g not in ("machines", "vehicles", "animals", "monsters", "nature", "water"))}      # where there may be doors, lamps and gates
+STANDING = {g for g in GROUPS if g not in ("cities", "water")}       # may go up into the air
 CELLARS = {"medieval", "sword", "west", "modern"}
 
 
@@ -152,7 +154,7 @@ def kind(key: str, biomes: tuple = (), place: str = "ground"):
 
 def load() -> dict[str, Kind]:
     """All kinds, in the order of the window."""
-    from . import (abyss, adventure, ancient, animals, arabia, armada, beyond, clouds, contraptions, crops, cyber, decor, deeps, dwarves, east, elves, fields, follies, future, houses,  # noqa: F401
+    from . import (abyss, adventure, aloft, ancient, animals, arabia, armada, beyond, clouds, contraptions, crops, cyber, decor, deeps, dwarves, east, elves, fields, follies, future, houses,  # noqa: F401
                    inferno, kindred, knights, lairs, machines, marsh, marvels, modern, nature, necropolis, north, orcs, organs, pirates, plots, realms, sites, solar, sorcery, spores,
                    steam, swarm, tales, trades, trinkets, vehicles, visitors, voyages, wasteland, water, west, wilds, wonders)
     from . import cities  # noqa: F401  it needs all the others

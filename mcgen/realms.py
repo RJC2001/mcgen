@@ -613,7 +613,7 @@ def wagon(b: Build, era: str) -> None:
 
 
 def flyer(b: Build, era: str) -> None:
-    """A ship below a balloon in the colours of the people, held by a mooring mast."""
+    """A ship below a balloon in the colours of the people."""
     look = _begin(b, era)
     n, r, up = b.pick((6, 2.6, 6), (8, 3.6, 7), (10, 4.6, 8))
     st = b.style
@@ -646,13 +646,7 @@ def flyer(b: Build, era: str) -> None:
                 for h in range(up + 2, y):
                     b.set(x, h, z, "air")
     b.set(0, up + 1, n - 1, b.fence()), b.lamp(0, up + 2, n - 1), b.barrel(1, up + 1, 1, "up", "village/village_plains_house")
-    m = 5                                  # the mast with a ladder and a gangway
-    b.fill(m, 0, 0, m, up, 0, look.corner if isinstance(look.corner, str) else b.post()), b.fill(m - 2, up, 0, m, up, 0, B.full(st.floor), keep=True)
-    for y in range(1, up + 1):
-        b.set(m, y, 1, "ladder[facing=south]")
-    b.fill(3, up + 1, 0, m, up + 2, 0, "air"), b.set(2, up + 1, 0, "air"), b.set(3, up + 1, 0, "air")
-    b.set(m + 1, up, 0, b.slab(st.floor, "top"), keep=True), b.fill(m - 1, 0, -1, m + 1, 0, 2, B.full(look.base))
-    b.entry = (m, 3)
+    b.entry = None
     surroundings(b, 1)
 
 

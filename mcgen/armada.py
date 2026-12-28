@@ -60,7 +60,7 @@ class Ship(Form):
         self._put(cells, cut)
 
     def decks(self, skin, z: float = 0, x: float = 0) -> None:
-        """Makes the hull hollow, with a deck every five blocks and a way up in a beam of light."""
+        """Makes the hull hollow, with a deck every five blocks and a ladder between them."""
         x, z = self.n(x), self.n(z)
         column = sorted(y for i, y, j in self.body if i == x and j == z)
         low = column[0]
@@ -75,14 +75,11 @@ class Ship(Form):
             self.hatch = (x, low, z)
 
     def ray(self) -> None:
-        """The beam that lifts guests aboard: a ladder in a shaft of light."""
+        """A hatch in the keel; until the ship is furnished a ladder leads up to it."""
         if not self.hatch:
             return
         b, (x, low, z) = self.b, self.hatch
-        for y in range(1, low + 1):
-            for i, j in ((x, z - 1), (x - 1, z), (x + 1, z)):
-                b.set(i, y, j, self.glow if y == low else self.glass) if y == low or (i, y, j) not in self.hollow else None
-            b.set(x, y, z, "ladder[facing=south]")
+        b.set(x, low, z, "ladder[facing=south]"), b.set(x, low, z - 1, self.glow), b.rope(x, 1, low - 1, z)
         if len(self.levels) < 2:
             b.fill(x, low + 1, z, x, low + 2, z, "air")
 
@@ -373,6 +370,7 @@ def launch(b: Build, key: str, k: float, colours: tuple, gap: int, guests: bool 
         clothes(b, f)
         B.join(b.cells)
         interiors.enrich(b, "living" if key == "bio_ship" else "future", False)
+        b.let_go()
         x, low, z = f.hatch
         spots = [(i, j, h) for i, j, h in sorted(f.hollow) if j == low + 1 and b.empty(i, j, h) and b.empty(i, j + 1, h) and max(abs(i - x), abs(h - z)) > 1 and B.is_full(b.get(i, j - 1, h).name)]
         if spots:
@@ -391,7 +389,7 @@ def _single(key: str):
             x0, _, z0, x1, y1, z1 = b.bounds()
             if x1 - x0 < LIMIT and z1 - z0 < LIMIT and y1 < LIMIT - 1:
                 break
-            b.cells, b.data, b.entities = {}, {}, []
+            b.cells, b.data, b.entities, b.ropes = {}, {}, [], set()
         else:
             raise ValueError(f"{key} does not fit")
         b.entry = None
