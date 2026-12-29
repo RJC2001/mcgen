@@ -2,7 +2,7 @@
 ; Build with packaging\build.ps1; the application is expected in build\out.
 
 #define AppName "MCgen"
-#define AppPublisher "MCgen contributors"
+#define AppPublisher "RJC"
 #define AppUrl "https://github.com/RJC2001/mcgen"
 
 [Setup]
