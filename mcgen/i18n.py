@@ -11,7 +11,7 @@ WORDS = {
     "random": ("Losowo", "Random"),
     "buildings": ("Budynki", "Buildings"), "water": ("Woda", "Water"), "crops": ("Uprawy", "Crops"),
     "nature": ("Teren", "Land"), "decor": ("Ozdoby", "Decor"), "machines": ("Redstone", "Redstone"),
-    "cities": ("Miasta", "Cities"), "vehicles": ("Pojazdy", "Vehicles"), "redstone": ("Mechanizmy", "Mechanisms"),
+    "cities": ("Miasta", "Cities"), "vehicles": ("Pojazdy", "Vehicles"), "redstone": ("Redstone", "Redstone"),
     "animals": ("Stworzenia", "Creatures"), "monsters": ("Potwory", "Monsters"),
     "medieval": ("Sielska wieś", "Quiet village"), "sword": ("Miecz i magia", "Sword and magic"), "ancient": ("Dawni bogowie", "Old gods"),
     "elves": ("Elfia puszcza", "Elven woods"), "dwarves": ("Pod Górą", "Mountain halls"), "necropolis": ("Nekropolia", "Necropolis"),

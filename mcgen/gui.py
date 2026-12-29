@@ -584,7 +584,8 @@ class App(tk.Tk):
         box, _ = self._section(parent, "options")
         self.option_box = box
         grid = tk.Frame(box, bg=PANEL)
-        grid.pack(fill="x", padx=u(10), pady=(0, u(8)))
+        grid.pack(fill="x", padx=(u(10), u(5)), pady=(0, u(8)))
+        grid.columnconfigure(2, weight=1)
         rows = (("size", "item:spyglass", {k: SIZE_ICONS[k] for k in SIZES}),
                 ("wear", "item:brush", {k: WEAR_ICONS[k] for k in WEARS}), ("stand", "item:elytra", STAND_ICONS),
                 ("redstone", "item:redstone", YES_NO), ("loot", "block:chest", YES_NO), ("cellar", "block:ladder[facing=south]", YES_NO))
@@ -601,28 +602,34 @@ class App(tk.Tk):
             self.rows[what] = [label, name, line]
             for key, picture in {RANDOM: DIE, **options}.items():
                 button = Button(line, self, lambda w=what, k=key: self._choose(w, k), "" if key == RANDOM else self.tr(key),
-                                picture, tip=self.tr(key) if key == RANDOM else "", side=u(20), high=u(30), bg=PANEL)
+                                picture, tip=self.tr(key) if key == RANDOM else "", side=u(20 if key == RANDOM else 16), high=u(30), bg=PANEL)
                 button.pack(side="left", padx=(0, u(4)))
-                button.full = button.wide, button.icon
+                button.full = picture
                 self.buttons[what, key] = button
+        # one width for all, the same in every language
+        self.option_word = max(self.skin.text(tr(code, key), scale=self.px).width for code in LANGUAGES for _, _, options in rows for key in options)
         grid.bind("<Configure>", lambda e: self._fit_options(e.width))
 
     def _fit_options(self, room: int):
-        """Where the window is narrow the words of the options go without pictures."""
-        lines = [line for _, _, line in self.rows.values()]
-        room -= max(name.winfo_reqwidth() for _, name, _ in self.rows.values()) + self.u(46)
-        slim = any(sum(b.full[0] + self.u(4) for b in line.winfo_children()) > room for line in lines)
-        for label, name, _ in self.rows.values():
-            label.configure(image="" if slim else label.photo)
-            if name.grid_info():           # a row that is hidden stays so
-                name.grid_configure(padx=(0 if slim else self.u(8), self.u(6 if slim else 14)))
-        for line in lines:
-            for b in line.winfo_children():
-                wide, icon = b.full
-                want = icon if not (slim and b.words) else ""
-                if b.icon != want:
-                    b.icon = want
-                    b.resize(wide if want else wide - b.side - self.u(6), b.high)
+        """Where the window is narrow a name goes over its buttons, and these may lose their pictures."""
+        u, frame = self.u, self.u(12)
+        names = max(name.winfo_reqwidth() for _, name, _ in self.rows.values())
+        room -= self.buttons["size", RANDOM].wide + u(16)              # the die and the gaps
+        full = self.option_word + self.buttons["size", "small"].side + u(6) + frame
+        beside = (room - names - u(40)) // 3 >= full
+        pictures = beside or room // 3 >= full
+        wide = min((full if pictures else self.option_word + frame) + u(4), (room - (names + u(40) if beside else 0)) // 3)
+        for r, (label, name, line) in enumerate(self.rows.values()):
+            hidden = not name.grid_info()
+            label.grid_configure(row=2 * r, sticky="" if beside else "w")
+            name.grid_configure(row=2 * r, padx=(u(6), u(10)))
+            line.grid_configure(row=2 * r + (not beside), column=2 if beside else 0, columnspan=1 if beside else 3)
+            if hidden:                     # a row that is hidden stays so
+                label.grid_remove(), name.grid_remove(), line.grid_remove()
+            for button in line.winfo_children():
+                if button.words and (button.wide != wide or bool(button.icon) != pictures):
+                    button.icon = button.full if pictures else ""
+                    button.resize(wide, button.high)
 
     def _fill_gallery(self):
         """What can be made in the chosen tab."""

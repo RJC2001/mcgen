@@ -1,6 +1,6 @@
 # MCgen
 
-Random structure generator for **Minecraft: Java Edition**: buildings,
+Random structure generator for **Minecraft: Java Edition 1.21.4 or newer**: buildings,
 terrain, vehicles, farms and machines of up to 32×32×32 blocks, and whole cities and labyrinths made of
 many such parts. They are saved as `.nbt` files that the game loads without any mods. A desktop window (Polish/English) shows the structure in 3D.
 
@@ -18,7 +18,7 @@ choose *More info*, then *Run anyway*.
 **Po polsku:** pobierz [instalator mcgen-setup.exe](https://github.com/RJC2001/mcgen/releases/latest/download/mcgen-setup.exe)
 i go uruchom. Python nie jest potrzebny. Jeśli Windows pokaże okno „System
 Windows ochronił ten komputer”, kliknij *Więcej informacji*, a potem *Uruchom
-mimo to*.
+mimo to*. Struktury działają w Minecrafcie Java Edition od wersji 1.21.4.
 
 ## Putting a structure into a world
 
