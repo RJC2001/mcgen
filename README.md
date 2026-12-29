@@ -32,8 +32,8 @@ mimo to*.
    the window says so.
 
 The three small buttons beside **Generate** keep your settings: the book and quill
-saves them (the program then starts with them), the green book brings them back
-and the arrow restores the defaults.
+saves them to a file, the green book loads such a file and the arrow restores the
+defaults. The program starts with the settings saved last.
 
 A **city** is a folder of parts in `generated/minecraft/structure/<name>`. Only
 `<name>/start` has to be loaded: its command blocks put all the others in their
@@ -45,9 +45,9 @@ komendy). Pierwsza stawia strukturę od razu, druga daje gotowy blok struktur:
 postaw go, kliknij i naciśnij *WCZYTAJ* — struktura go zastąpi. Miasto to folder
 wielu części, które rozstawia jedna, `start`.
 
-Trzy małe przyciski obok *Generuj* pilnują ustawień: książka z piórem je zapisuje
-(program będzie się z nimi uruchamiał), zielona księga wczytuje zapisane,
-a strzałka przywraca domyślne.
+Trzy małe przyciski obok *Generuj* pilnują ustawień: książka z piórem zapisuje
+je do pliku, zielona księga wczytuje taki plik, a strzałka przywraca domyślne.
+Program uruchamia się z ustawieniami zapisanymi ostatnio.
 
 Files are written for Minecraft 1.21.4; newer versions convert them when they
 load them. The newest creatures and biomes need a newer game; the window says so.

@@ -73,7 +73,9 @@ WORDS = {
     "copy": ("Kopiuj", "Copy"), "copied": ("Skopiowano", "Copied"), "close": ("Zamknij", "Close"),
     "sound_on": ("Dźwięk włączony", "Sound on"), "sound_off": ("Dźwięk wyciszony", "Sound off"),
     "language": ("Język", "Language"),
-    "keep": ("Zapisz ustawienia", "Save settings"), "recall": ("Wczytaj zapisane", "Load the saved ones"), "restore": ("Przywróć domyślne", "Restore defaults"),
+    "choices_files": ("Ustawienia MCgen", "MCgen settings"), "choices_name": ("ustawienia", "settings"),
+    "choices_bad": ("To nie są ustawienia MCgen albo plik jest uszkodzony.", "These are not MCgen settings, or the file is damaged."),
+    "keep": ("Zapisz ustawienia", "Save settings"), "recall": ("Wczytaj ustawienia", "Load settings"), "restore": ("Przywróć domyślne", "Restore defaults"),
 }
 
 KIND_NAMES = {

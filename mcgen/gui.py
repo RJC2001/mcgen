@@ -491,7 +491,7 @@ class App(tk.Tk):
         self.keep_button, self.recall_button, self.restore_button = (
             Button(row, self, command, icon=icon, tip=self.tr(tip), side=u(32), wide=u(48), high=u(48), pointer=pointer)
             for command, icon, tip, pointer in ((self._keep, "item:writable_book", "keep", "save"),
-                                                (lambda: self._take_choices(self._saved_choices()), "item:knowledge_book", "recall", "click"),
+                                                (self._recall, "item:knowledge_book", "recall", "click"),
                                                 (lambda: self._take_choices(DEFAULTS), "gui:restore", "restore", "click")))
         for button in (self.keep_button, self.recall_button, self.restore_button):
             button.pack(side="left", padx=(0, u(4)))
@@ -740,11 +740,40 @@ class App(tk.Tk):
         self.choices[what] = key
         self._refresh()
 
+    def _choices_file(self, ask, title: str, **more) -> str:
+        """The file of choices the player points at."""
+        folder = app_data_dir() / "options"
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            folder = Path.home()
+        return ask(parent=self, title=self.tr(title), initialdir=str(folder), defaultextension=".json",
+                   filetypes=[(self.tr("choices_files"), "*.json")], **more)
+
     def _keep(self):
-        """These choices come back at every start."""
+        """Writes these choices to a file; the last ones written come back at every start."""
+        path = self._choices_file(filedialog.asksaveasfilename, "keep", initialfile=self.tr("choices_name"))
+        if not path:
+            return
+        try:
+            save_json(path, {"mcgen": 1, **self.choices})
+        except OSError as error:
+            Dialog(self, self.tr("error"), str(error))
+            return
         self.settings["saved"] = dict(self.choices)
         self.remember()
         self._mark_choices()
+
+    def _recall(self):
+        path = self._choices_file(filedialog.askopenfilename, "recall")
+        if not path:
+            return
+        given = load_json(path, None)
+        choices = self._sound_choices(given) if isinstance(given, dict) and "mcgen" in given else None
+        if choices:
+            self._take_choices(choices)
+        else:
+            Dialog(self, self.tr("error"), self.tr("choices_bad"))
 
     def _take_choices(self, choices: dict | None):
         if choices:
@@ -754,10 +783,8 @@ class App(tk.Tk):
             self._refresh()
 
     def _mark_choices(self):
-        """The book is green when what it holds is what is chosen."""
-        saved = self._saved_choices()
-        self.keep_button.choose(self.choices == saved)
-        self.recall_button.enable(saved is not None and self.choices != saved)
+        """The book is green when what is chosen was the last to be written down."""
+        self.keep_button.choose(self.choices == self._saved_choices())
         self.restore_button.enable(self.choices != DEFAULTS)
 
     def _refresh(self):
