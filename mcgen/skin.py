@@ -42,6 +42,28 @@ SYSTEM_POINTERS = {"arrow": "arrow", "write": "xterm", "look": "hand2", "turn": 
 PLAIN_ITEMS = {"spyglass": "#c9803c", "name_tag": "#d9c9a0", "filled_map": "#d8cda0", "writable_book": "#7a4a2a"}
 
 
+# Signs the game does not have, in its manner: a letter is a colour, a dot is nothing.
+COLOURS = {"w": "#f4f4f4", "r": "#d4213d", "b": "#21407f", "k": "#1c1c1c", "g": "#8fd65a", "d": "#4f8a2c"}
+FLAGS = {
+    "pl": ("w" * 17,) * 5 + ("r" * 17,) * 6,
+    "en": ("rrwbbbwrrrwbbbwrr", "wrrwbbwrrrwbbwrrw", "bwwrrwwrrrwwrrwwb", "wwwwwwwrrrwwwwwww", "rrrrrrrrrrrrrrrrr", "rrrrrrrrrrrrrrrrr",
+           "rrrrrrrrrrrrrrrrr", "wwwwwwwrrrwwwwwww", "bwwrrwwrrrwwrrwwb", "wrrwbbwrrrwbbwrrw", "rrwbbbwrrrwbbbwrr"),
+}
+RESTORE = ("................", "......kkkkk..k..", "....kkgggggkkgk.", "...kggggggggggk.", "..kgggdkkkdgggk.", "..kggdk...kgggk.", ".kggdk...kggggk.",
+           ".kggk....kkkkkk.", ".kggk...........", ".kggdk.....kkk..", "..kggdk...kggk..", "..kgggdkkkdggk..", "...kggggggggk...", "....kkgggggk....",
+           "......kkkkk.....", "................")
+
+
+def drawn(rows: tuple) -> Image.Image:
+    """A picture written down in letters."""
+    picture = Image.new("RGBA", (len(rows[0]), len(rows)))
+    for y, row in enumerate(rows):
+        for x, letter in enumerate(row):
+            if letter != ".":
+                picture.putpixel((x, y), (*rgb(COLOURS[letter]), 255))
+    return picture
+
+
 def die_picture(value: int) -> np.ndarray:
     """A side of a die in 16 by 16 pixels."""
     side = np.zeros((16, 16, 4), np.uint8)
@@ -204,6 +226,12 @@ class Skin:
             self._kept[key] = picture
         return self._kept[key]
 
+    @staticmethod
+    def flag(code: str, scale: int = 2) -> Image.Image:
+        """The flag of a language."""
+        flag = drawn(FLAGS[code])
+        return flag.resize((flag.width * scale, flag.height * scale), Image.NEAREST)
+
     def scene(self, cells: dict, side: int, style=None) -> Image.Image:
         return Mesh(self.assets, cells, style).draw(side, side, 45, 30, smooth=3 if side < 200 else 2)
 
@@ -212,6 +240,8 @@ class Skin:
         picture = Image.new("RGBA", (16, 16))
         draw = ImageDraw.Draw(picture)
         word = what.rsplit("/", 1)[-1]
+        if word == "restore":
+            return drawn(RESTORE)
         if word.startswith("page_backward"):
             draw.polygon([(11, 2), (4, 8), (11, 14)], fill=TEXT)
         elif word.startswith("page_forward"):

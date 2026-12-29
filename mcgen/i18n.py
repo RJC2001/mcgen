@@ -73,6 +73,7 @@ WORDS = {
     "copy": ("Kopiuj", "Copy"), "copied": ("Skopiowano", "Copied"), "close": ("Zamknij", "Close"),
     "sound_on": ("Dźwięk włączony", "Sound on"), "sound_off": ("Dźwięk wyciszony", "Sound off"),
     "language": ("Język", "Language"),
+    "keep": ("Zapisz ustawienia", "Save settings"), "recall": ("Wczytaj zapisane", "Load the saved ones"), "restore": ("Przywróć domyślne", "Restore defaults"),
 }
 
 KIND_NAMES = {

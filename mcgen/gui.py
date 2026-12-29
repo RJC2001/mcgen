@@ -70,6 +70,8 @@ GADGET_ICONS = {"gate": "item:iron_door", "lights": "block:glowstone", "fire": "
                 "gills": "item:pufferfish", "unseen": "item:fermented_spider_eye", "float": "item:phantom_membrane", "day_night": "item:clock_00",
                 "weather": "item:water_bucket", "fireworks": "item:firework_rocket", "gift": "item:emerald", "music": "item:music_disc_cat",
                 "guard": "item:iron_golem_spawn_egg"}
+DEFAULTS = {**dict.fromkeys(("kind", "mob", "biome", "size", "wear", "cellar", "stand"), RANDOM),
+            "group": ERAS[0], "loot": "yes", "redstone": "yes", "gadget": "no"}        # the village, without commands
 LIVING = {"animals": ("habitat", ANIMALS), "monsters": ("spawner", LAIRS)}         # tabs of creatures, not of things
 
 
@@ -193,7 +195,7 @@ class Button(tk.Canvas):
             letters = letters.crop((0, box[1], letters.width, box[3]))
         room = max(8, min(self.wide, self.high - (letters.height + app.u(3) if box else 0)) - 2 * edge)
         own = self.picture_
-        if own and own.width != room:
+        if own and own.width == own.height != room:
             own = own.resize((room, room), Image.LANCZOS)
         picture = own or (skin.icon(self.icon, min(room, self.side)) if self.icon else None)
         total = (picture.width if picture else 0) + (letters.width if letters else 0) + \
@@ -350,12 +352,9 @@ class App(tk.Tk):
         self.skin = Skin(self.assets)
         self.pointers = self.skin.pointers(app_data_dir() / "pointers")
         self.lock = self.skin.lock                       # the models are read by one thread at a time
-        kept = self.settings.get("choices", {})
-        self.choices = {k: kept.get(k, RANDOM) for k in ("group", "kind", "mob", "biome", "size", "wear", "cellar", "stand", "gadget")}
-        self.choices |= {k: kept.get(k, "yes") for k in ("loot", "redstone")}
-        self.choices |= {"group": ERAS[0], "kind": RANDOM, "mob": RANDOM, "gadget": "no"}       # every start is in the village, without commands
-        if Config(**self.choices).errors():
-            self.choices = {**dict.fromkeys(self.choices, RANDOM), "loot": "yes", "redstone": "yes", "gadget": "no"}
+        # What was saved on purpose comes back whole; otherwise every start is in the village, without commands.
+        self.choices = self._saved_choices() or self._sound_choices(
+            {**self.settings.get("choices", {}), **{k: DEFAULTS[k] for k in ("group", "kind", "mob", "gadget")}}) or dict(DEFAULTS)
         self._sort_out()
         self.structure: Structure | None = None
         self.mesh: Mesh | None = None
@@ -388,10 +387,21 @@ class App(tk.Tk):
         gc.collect(1)
         self.after(2000, self._tidy)
 
+    @staticmethod
+    def _sound_choices(kept) -> dict | None:
+        """Choices read from the disk, if this program still knows them all."""
+        if not isinstance(kept, dict) or not kept:
+            return None
+        choices = {k: str(kept.get(k, v)) for k, v in DEFAULTS.items()}
+        return None if Config(**choices).errors() else choices
+
+    def _saved_choices(self) -> dict | None:
+        return self._sound_choices(self.settings.get("saved"))
+
     def _sort_out(self):
         """Makes the choices agree with each other."""
         c = self.choices
-        if c["kind"] in KINDS:
+        if c["kind"] in KINDS and c["kind"] not in SHOWN.get(c["group"], ()):
             c["group"] = KINDS[c["kind"]].group
         elif c["group"] not in (*GROUPS, *SHOWN):
             c["group"] = ERAS[0]
@@ -473,9 +483,18 @@ class App(tk.Tk):
         body.rowconfigure(0, weight=1)
         left = tk.Frame(body, bg=BG)
         left.grid(row=0, column=0, sticky="nsew", padx=(0, u(12)))
-        self.generate_button = Button(left, self, self.start, self.tr("generate"), "item:diamond_pickaxe",
+        row = tk.Frame(left, bg=BG)
+        row.pack(side="bottom", pady=(u(10), 0))
+        self.generate_button = Button(row, self, self.start, self.tr("generate"), "item:diamond_pickaxe",
                                       wide=u(320), high=u(48), side=u(32), main=True, pointer="build")
-        self.generate_button.pack(side="bottom", pady=(u(10), 0))
+        self.generate_button.pack(side="left", padx=(0, u(8)))
+        self.keep_button, self.recall_button, self.restore_button = (
+            Button(row, self, command, icon=icon, tip=self.tr(tip), side=u(32), wide=u(48), high=u(48), pointer=pointer)
+            for command, icon, tip, pointer in ((self._keep, "item:writable_book", "keep", "save"),
+                                                (lambda: self._take_choices(self._saved_choices()), "item:knowledge_book", "recall", "click"),
+                                                (lambda: self._take_choices(DEFAULTS), "gui:restore", "restore", "click")))
+        for button in (self.keep_button, self.recall_button, self.restore_button):
+            button.pack(side="left", padx=(0, u(4)))
         self.generate_button.enable(not self.busy)
         scroll = ScrollFrame(left)
         scroll.pack(fill="both", expand=True)
@@ -519,9 +538,11 @@ class App(tk.Tk):
         self.volume_slider.pack(side="left", padx=(0, u(14)))
         self.volume_slider.bind("<ButtonRelease-1>", lambda e: (self.click(), self.remember()))
         for code, name in LANGUAGES.items():
-            button = Button(tools, self, lambda c=code: self._language(c), name, high=u(28), bg=DARK)
+            flag = self.skin.flag(code, self.px)
+            button = Button(tools, self, lambda c=code: self._language(c), tip=name, wide=flag.width + u(14), high=flag.height + u(14), bg=DARK)
+            button.show(flag)
             button.choose(code == self.language)
-            button.pack(side="left")
+            button.pack(side="left", padx=(0, u(4)))
 
     def _section(self, parent, key: str) -> tuple[tk.Frame, Words]:
         u = self.u
@@ -719,6 +740,26 @@ class App(tk.Tk):
         self.choices[what] = key
         self._refresh()
 
+    def _keep(self):
+        """These choices come back at every start."""
+        self.settings["saved"] = dict(self.choices)
+        self.remember()
+        self._mark_choices()
+
+    def _take_choices(self, choices: dict | None):
+        if choices:
+            self.choices = dict(choices)
+            self._sort_out()
+            self._fill_gallery()
+            self._refresh()
+
+    def _mark_choices(self):
+        """The book is green when what it holds is what is chosen."""
+        saved = self._saved_choices()
+        self.keep_button.choose(self.choices == saved)
+        self.recall_button.enable(saved is not None and self.choices != saved)
+        self.restore_button.enable(self.choices != DEFAULTS)
+
     def _refresh(self):
         group, tab = self.choices["group"], self._tab()
         fitting = suited(Config(**{**self.choices, "biome": RANDOM}))
@@ -744,6 +785,7 @@ class App(tk.Tk):
         for what, groups in (("wear", AGEING), ("cellar", CELLARS), ("stand", STANDING), ("redstone", WORKING)):    # only where it means something
             for widget in self.rows[what]:
                 widget.grid() if TAB_OF.get(group, group) in groups else widget.grid_remove()
+        self._mark_choices()
 
     # -- making ------------------------------------------------------------
     def start(self):
