@@ -31,7 +31,7 @@ from .generator import (gadgets_fit, KINDS, RANDOM, SIZES, WEARS, Config, Struct
 from .i18n import LANGUAGES, tr
 from .kinds import AGEING, CELLARS, ERAS, GROUPS, ORDER, SHOWN, STANDING, TAB_OF, TABS, THEMES, WORKING
 from .lairs import LAIRS
-from .paths import app_data_dir, find_game_dir, load_json, save_json, settings_path, structure_name, worlds
+from .paths import app_data_dir, find_game_dir, load_json, save_json, settings_path, structure_name, system_language, worlds
 from .render import Mesh
 from .skin import GOLD, GREEN, MUTED, TEXT, Skin
 from .styles import STYLES
@@ -342,9 +342,9 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.settings = load_json(settings_path(), {})
-        self.language = self.settings.get("language", "pl")
+        self.language = self.settings.get("language")
         if self.language not in LANGUAGES:
-            self.language = "pl"
+            self.language = system_language()
         self.px = max(1, round(self.winfo_fpixels("1i") / 96 * 2))     # screen pixels for one of the game
         self.game = find_game_dir()
         jars = find_jars(self.game)
