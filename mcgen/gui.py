@@ -70,8 +70,8 @@ GADGET_ICONS = {"gate": "item:iron_door", "lights": "block:glowstone", "fire": "
                 "gills": "item:pufferfish", "unseen": "item:fermented_spider_eye", "float": "item:phantom_membrane", "day_night": "item:clock_00",
                 "weather": "item:water_bucket", "fireworks": "item:firework_rocket", "gift": "item:emerald", "music": "item:music_disc_cat",
                 "guard": "item:iron_golem_spawn_egg"}
-DEFAULTS = {**dict.fromkeys(("kind", "mob", "biome", "size", "wear", "cellar", "stand"), RANDOM),
-            "group": ERAS[0], "loot": "yes", "redstone": "yes", "gadget": "no"}        # the village, without commands
+DEFAULTS = {**dict.fromkeys(("kind", "mob", "biome", "size", "wear", "loot", "redstone", "cellar", "stand"), RANDOM),
+            "group": ERAS[0], "gadget": "no"}        # the village, without commands
 LIVING = {"animals": ("habitat", ANIMALS), "monsters": ("spawner", LAIRS)}         # tabs of creatures, not of things
 
 
@@ -354,7 +354,7 @@ class App(tk.Tk):
         self.lock = self.skin.lock                       # the models are read by one thread at a time
         # What was saved on purpose comes back whole; otherwise every start is in the village, without commands.
         self.choices = self._saved_choices() or self._sound_choices(
-            {**self.settings.get("choices", {}), **{k: DEFAULTS[k] for k in ("group", "kind", "mob", "gadget")}}) or dict(DEFAULTS)
+            {**self.settings.get("last", {}), **{k: DEFAULTS[k] for k in ("group", "kind", "mob", "gadget")}}) or dict(DEFAULTS)
         self._sort_out()
         self.structure: Structure | None = None
         self.mesh: Mesh | None = None
@@ -433,7 +433,7 @@ class App(tk.Tk):
         sounds.play(self.volume(), pitch)
 
     def remember(self):
-        self.settings.update(language=self.language, choices=self.choices)
+        self.settings.update(language=self.language, last=self.choices)
         try:
             save_json(settings_path(), self.settings)
         except OSError:

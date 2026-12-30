@@ -21,7 +21,7 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="mcgen", description="Random structures for Minecraft's structure block.")
     for name, values in (("group", (*GROUPS, *TABS, *SHOWN)), ("kind", KINDS), ("mob", {**LAIRS, **ANIMALS}), ("biome", STYLES), ("size", SIZES), ("wear", WEARS),
                          ("cellar", ("yes", "no")), ("loot", ("yes", "no")), ("redstone", ("yes", "no")), ("stand", STANDS), ("gadget", ("no", *GADGETS, *EVENTS))):
-        p.add_argument("--" + name, choices=[RANDOM, *values], default={"loot": "yes", "redstone": "yes", "gadget": "no"}.get(name, RANDOM),
+        p.add_argument("--" + name, choices=[RANDOM, *values], default={"gadget": "no"}.get(name, RANDOM),
                        metavar=name.upper(), help=", ".join(values))
     p.add_argument("--seed", type=int, help="the same seed and choices give the same structure")
     p.add_argument("--world", type=Path, help="folder of a world: the file goes where its structure blocks look")
