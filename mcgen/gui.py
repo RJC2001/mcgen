@@ -262,7 +262,7 @@ class Slider(tk.Canvas):
 
 
 class Grid(tk.Frame):
-    """Buttons in full rows: always the same number across, as big as there is room for."""
+    """Buttons in full rows: always the same number across, from one edge of the frame to the other."""
 
     def __init__(self, master, across: int, gap: int, high: float = 1, bg: str = PANEL):
         super().__init__(master, bg=bg)
@@ -275,14 +275,14 @@ class Grid(tk.Frame):
         n = len(self.items)
         self.items.append(button)
         self.stacked |= button.stacked
-        button.grid(row=n // self.across, column=n % self.across, padx=(0, self.gap), pady=(0, self.gap))
+        button.grid(row=n // self.across, column=n % self.across, padx=(0, self.gap if (n + 1) % self.across else 0), pady=(0, self.gap))
         return button
 
     def _fit(self, wide: int):
         """Words are never cut: fewer buttons across, still in full rows, when the longest one does not fit."""
         need = max((b.need for b in self.items if b.words), default=0)
         many, across = len(self.items), self.most
-        while across > 1 and wide // across - self.gap < need:
+        while across > 1 and (wide + self.gap) // across - self.gap < need:
             across = next(n for n in range(across - 1, 0, -1) if many % n == 0 or many % n == 1)
         if across != self.across:
             self.across, self.side = across, 0
@@ -294,15 +294,21 @@ class Grid(tk.Frame):
             for n, button in enumerate(self.items):
                 n += self.lead * (across - 1) if n else 0
                 button.grid(row=n // across, column=n % across, columnspan=across if self.lead and not n else 1)
+                last = n % across == across - 1 or self.lead and not n
+                button.grid(row=n // across, column=n % across, columnspan=across if self.lead and not n else 1, padx=(0, 0 if last else self.gap))
 
     def lay(self, wide: int):
         """``high`` is a share of the width, or a height of its own when over 4."""
         self._fit(wide)
-        side = wide // self.across - self.gap
-        if side != self.side and side > 8:
-            self.side = side
+        across, gap = self.across, self.gap
+        side = (wide + gap) // across - gap
+        if wide != self.side and side > 8:
+            self.side = wide
+            ends = [(wide + gap) * n // across for n in range(across + 1)]      # what is left over goes among the columns
             for n, button in enumerate(self.items):
-                button.resize(side if n or not self.lead else side * self.across + self.gap * (self.across - 1), int(self.high) if self.high > 4 else round(side * self.high))
+                n += self.lead * (across - 1) if n else 0
+                room = wide if self.lead and not n else ends[n % across + 1] - ends[n % across] - gap
+                button.resize(room, int(self.high) if self.high > 4 else round(side * self.high))
 
 
 class ScrollFrame(tk.Frame):
@@ -559,7 +565,7 @@ class App(tk.Tk):
         u = self.u
         self.buttons: dict[tuple, Button] = {}
         self.tabs = Grid(parent, 5, u(4), u(60), BG)
-        self.tabs.pack(fill="x", pady=(0, u(6)))
+        self.tabs.pack(fill="x", padx=(0, u(6)), pady=(0, u(6)))
         for key in TABS:
             self.buttons["tab", key] = self.tabs.add(Button(
                 self.tabs, self, lambda k=key: self._choose_group(self.theme.get(k, k)), self.tr(key),
@@ -569,14 +575,14 @@ class App(tk.Tk):
         self._fill_gallery()
         box, self.biome_word = self._section(parent, "biome")
         grid = Grid(box, 15, u(3))
-        grid.pack(fill="x", padx=(u(8), u(5)), pady=(0, u(6)))
+        grid.pack(fill="x", padx=u(8), pady=(0, u(6)))
         for key in (RANDOM, *STYLES):
             self.buttons["biome", key] = grid.add(Button(
                 grid, self, lambda k=key: self._choose("biome", k), icon=DIE if key == RANDOM else "block:" +
                 STYLES[key].icon, tip=self.tr(key), side=u(32), wide=u(36), high=u(36), bg=PANEL))
         self.gadget_box, self.gadget_word = self._section(parent, "gadget")
         grid = Grid(self.gadget_box, 15, u(3))
-        grid.pack(fill="x", padx=(u(8), u(5)), pady=(0, u(6)))
+        grid.pack(fill="x", padx=u(8), pady=(0, u(6)))
         for key in (RANDOM, "no", *GADGETS, *EVENTS):
             self.buttons["gadget", key] = grid.add(Button(
                 grid, self, lambda k=key: self._choose("gadget", k), icon=DIE if key == RANDOM else GADGET_ICONS[key],
@@ -584,7 +590,7 @@ class App(tk.Tk):
         box, _ = self._section(parent, "options")
         self.option_box = box
         grid = tk.Frame(box, bg=PANEL)
-        grid.pack(fill="x", padx=(u(10), u(5)), pady=(0, u(8)))
+        grid.pack(fill="x", padx=u(8), pady=(0, u(8)))
         grid.columnconfigure(2, weight=1)
         rows = (("size", "item:spyglass", {k: SIZE_ICONS[k] for k in SIZES}),
                 ("wear", "item:brush", {k: WEAR_ICONS[k] for k in WEARS}), ("stand", "item:elytra", STAND_ICONS),
@@ -614,11 +620,13 @@ class App(tk.Tk):
         """Where the window is narrow a name goes over its buttons, and these may lose their pictures."""
         u, frame = self.u, self.u(12)
         names = max(name.winfo_reqwidth() for _, name, _ in self.rows.values())
-        room -= self.buttons["size", RANDOM].wide + u(16)              # the die and the gaps
+        room -= self.buttons["size", RANDOM].wide + u(12)              # the die and the gaps
         full = self.option_word + self.buttons["size", "small"].side + u(6) + frame
         beside = (room - names - u(40)) // 3 >= full
         pictures = beside or room // 3 >= full
-        wide = min((full if pictures else self.option_word + frame) + u(4), (room - (names + u(40) if beside else 0)) // 3)
+        wide, rest = divmod(room - (names + u(40) if beside else 0), 3)
+        grid = self.rows["size"][0].master
+        grid.columnconfigure(0, minsize=u(24)), grid.columnconfigure(1, minsize=names + u(16) if beside else 0)     # the same when rows are hidden
         for r, (label, name, line) in enumerate(self.rows.values()):
             hidden = not name.grid_info()
             label.grid_configure(row=2 * r, sticky="" if beside else "w")
@@ -626,8 +634,11 @@ class App(tk.Tk):
             line.grid_configure(row=2 * r + (not beside), column=2 if beside else 0, columnspan=1 if beside else 3)
             if hidden:                     # a row that is hidden stays so
                 label.grid_remove(), name.grid_remove(), line.grid_remove()
-            for button in line.winfo_children():
-                if button.words and (button.wide != wide or bool(button.icon) != pictures):
+            die, *others = line.winfo_children()
+            die.pack_configure(padx=(0, u(4) + rest))
+            others[-1].pack_configure(padx=0)
+            for button in others:
+                if (button.wide != wide or bool(button.icon) != pictures):
                     button.icon = button.full if pictures else ""
                     button.resize(wide, button.high)
 
@@ -641,7 +652,7 @@ class App(tk.Tk):
         box, self.kind_word = self._section(self.gallery, tab)
         if themes := TAB_THEMES.get(tab):
             eras = Grid(box, {4: 2, 2: 2}.get(len(themes), 3), u(4), u(27))
-            eras.pack(fill="x", padx=(u(8), u(4)), pady=(0, u(4)))
+            eras.pack(fill="x", padx=u(8), pady=(0, u(4)))
             if tab == "buildings":         # with the die the rows are full
                 eras.add(Button(eras, self, lambda: self._choose_group(random.choice(themes)), self.tr(RANDOM), DIE, side=u(20), wide=u(108), high=u(27), bg=PANEL))
             for key in themes:
@@ -661,7 +672,7 @@ class App(tk.Tk):
                 if key in self.thumbnails:
                     button.show(self.thumbnails[key])
                 self.buttons["kind", key] = grid.add(button)
-        grid.pack(fill="x", padx=(u(8), u(4)), pady=(0, u(6)))
+        grid.pack(fill="x", padx=u(8), pady=(0, u(6)))
 
     def _preview(self, parent):
         u = self.u
